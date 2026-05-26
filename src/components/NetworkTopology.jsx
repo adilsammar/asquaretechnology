@@ -100,7 +100,8 @@ export default function NetworkTopology() {
           </radialGradient>
         </defs>
 
-        {/* Grid background */}
+        {/* White base + grid overlay */}
+        <rect width="100" height="100" fill="white" />
         <rect width="100" height="100" fill="url(#lightgrid)" />
 
         {/* Edges — light dashed lines */}
@@ -119,11 +120,6 @@ export default function NetworkTopology() {
             />
           );
         })}
-
-        {/* Hub glow halo */}
-        {nodes.filter(n => n.type === 'hub').map(node => (
-          <circle key={`halo-${node.id}`} cx={node.x} cy={node.y} r={node.size + 5} fill="url(#hubGlow)" />
-        ))}
 
         {/* Data packets */}
         {packets.map(packet => {

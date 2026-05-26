@@ -37,7 +37,7 @@ export default function Navbar() {
           backdropFilter: 'blur(16px)',
           WebkitBackdropFilter: 'blur(16px)',
           borderBottom: scrolled ? '1px solid var(--border)' : '1px solid transparent',
-          padding: '0 48px',
+          padding: '0 clamp(16px, 4vw, 48px)',
           height: 64,
           display: 'flex',
           alignItems: 'center',
@@ -65,7 +65,7 @@ export default function Navbar() {
         </a>
 
         {/* Desktop links */}
-        <div className="hidden md:flex" style={{ gap: 28 }}>
+        <div className="hidden lg:flex" style={{ gap: 28 }}>
           {navLinks.map((link) => (
             <a
               key={link.href}
@@ -80,7 +80,7 @@ export default function Navbar() {
         </div>
 
         {/* Desktop CTA */}
-        <div className="hidden md:flex" style={{ alignItems: 'center', gap: 16 }}>
+        <div className="hidden lg:flex" style={{ alignItems: 'center', gap: 16 }}>
           <a
             href="tel:+971588832782"
             style={{ fontSize: 14, fontWeight: 600, color: 'var(--text)', textDecoration: 'none' }}
@@ -98,7 +98,7 @@ export default function Navbar() {
 
         {/* Mobile toggle */}
         <button
-          className="md:hidden"
+          className="lg:hidden"
           onClick={() => setMobileOpen(v => !v)}
           aria-label="Toggle menu"
           style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text)', padding: 4 }}

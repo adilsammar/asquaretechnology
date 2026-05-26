@@ -58,15 +58,15 @@ function OrbitDiagram() {
         {/* Orbit nodes */}
         {orbitNodes.map(({ Icon, angle, label }) => {
           const rad = (angle * Math.PI) / 180;
-          const r = 95;
-          const x = 50 + r * Math.cos(rad);
-          const y = 50 + r * Math.sin(rad);
+          const r = 95; // pixels from center (container is 260px, center at 130,130)
+          const xPx = 130 + r * Math.cos(rad);
+          const yPx = 130 + r * Math.sin(rad);
           return (
             <div
               key={label}
               style={{
                 position: 'absolute',
-                left: `${x}%`, top: `${y}%`,
+                left: xPx, top: yPx,
                 transform: 'translate(-50%, -50%)',
                 display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
               }}

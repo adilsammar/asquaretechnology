@@ -22,7 +22,6 @@ export default function HeroSection() {
         alignItems: 'center',
         padding: '80px 48px 64px',
       }}
-      className="flex-col lg:grid"
     >
       {/* Grid overlay */}
       <div className="bg-hero-grid" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }} />
@@ -181,7 +180,7 @@ export default function HeroSection() {
           transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
           style={{
             position: 'absolute', top: -16, right: -16,
-            background: 'white', border: '1.5px solid var(--border)',
+            background: 'var(--white)', border: '1.5px solid var(--border)',
             borderRadius: 10, padding: '10px 14px',
             boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
           }}
@@ -196,7 +195,7 @@ export default function HeroSection() {
           transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
           style={{
             position: 'absolute', bottom: -12, left: -16,
-            background: 'white', border: '1.5px solid var(--border)',
+            background: 'var(--white)', border: '1.5px solid var(--border)',
             borderRadius: 10, padding: '10px 14px',
             boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
           }}

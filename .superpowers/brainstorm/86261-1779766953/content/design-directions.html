@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Design Directions — Asquare Technologies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Fraunces:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=Manrope:wght@300;400;500;600;700&family=Source+Sans+3:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet" />
+<script src="/-/helper.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #F7F8FA;
+    color: #1a1a2e;
+    min-height: 100vh;
+    padding: 32px 24px 48px;
+  }
+  .page-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  .page-header h1 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #111;
+    margin-bottom: 6px;
+  }
+  .page-header p {
+    font-size: 14px;
+    color: #666;
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 24px;
+    max-width: 1140px;
+    margin: 0 auto;
+  }
+
+  .card {
+    border-radius: 16px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 2px solid transparent;
+    background: white;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+  }
+  .card.selected {
+    border-color: #2563EB;
+    box-shadow: 0 0 0 4px rgba(37,99,235,0.15), 0 12px 40px rgba(0,0,0,0.12);
+  }
+
+  /* ── DIRECTION A: Corporate Clean ── */
+  .dir-a-preview {
+    background: #FFFFFF;
+    padding: 0;
+    font-family: 'Sora', sans-serif;
+  }
+  .dir-a-nav {
+    background: #0F2557;
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .dir-a-logo { color: white; font-weight: 700; font-size: 13px; letter-spacing: 0.5px; }
+  .dir-a-navlinks { display: flex; gap: 14px; }
+  .dir-a-navlinks span { color: rgba(255,255,255,0.7); font-size: 11px; }
+  .dir-a-hero {
+    background: linear-gradient(135deg, #0F2557 0%, #1E3A8A 60%, #1D4ED8 100%);
+    padding: 28px 20px;
+    text-align: center;
+  }
+  .dir-a-hero h2 { color: white; font-size: 18px; font-weight: 700; line-height: 1.3; margin-bottom: 8px; }
+  .dir-a-hero p { color: rgba(255,255,255,0.7); font-size: 11px; line-height: 1.5; margin-bottom: 14px; }
+  .dir-a-btn { display: inline-block; background: #2563EB; color: white; font-size: 11px; font-weight: 600; padding: 8px 18px; border-radius: 6px; }
+  .dir-a-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 16px 20px;
+    background: #F8FAFC;
+  }
+  .dir-a-card {
+    background: white;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 12px;
+  }
+  .dir-a-card-icon { width: 28px; height: 28px; border-radius: 6px; background: #EFF6FF; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+  .dir-a-card-icon svg { width: 14px; height: 14px; stroke: #1D4ED8; fill: none; }
+  .dir-a-card h4 { font-size: 11px; font-weight: 600; color: #0F2557; margin-bottom: 4px; }
+  .dir-a-card p { font-size: 10px; color: #64748B; line-height: 1.4; }
+  .dir-a-palette {
+    display: flex;
+    padding: 12px 20px;
+    gap: 8px;
+    align-items: center;
+    border-top: 1px solid #E2E8F0;
+  }
+  .swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid white; box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
+  .palette-label { font-size: 10px; color: #888; margin-left: 4px; }
+
+  /* ── DIRECTION B: Warm Professional ── */
+  .dir-b-preview {
+    background: #FAFAF8;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .dir-b-nav {
+    background: white;
+    border-bottom: 1px solid #E8E8E3;
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .dir-b-logo { color: #1C1917; font-weight: 700; font-size: 13px; }
+  .dir-b-navlinks { display: flex; gap: 14px; }
+  .dir-b-navlinks span { color: #78716C; font-size: 11px; }
+  .dir-b-hero {
+    padding: 28px 20px 20px;
+    background: white;
+  }
+  .dir-b-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #F0FDF4; border: 1px solid #BBF7D0;
+    border-radius: 100px; padding: 4px 10px;
+    font-size: 10px; font-weight: 500; color: #16A34A;
+    margin-bottom: 12px;
+  }
+  .dir-b-dot { width: 6px; height: 6px; border-radius: 50%; background: #16A34A; }
+  .dir-b-hero h2 { color: #1C1917; font-size: 19px; font-weight: 700; line-height: 1.3; margin-bottom: 8px; }
+  .dir-b-hero h2 span { color: #0EA5E9; }
+  .dir-b-hero p { color: #78716C; font-size: 11px; line-height: 1.5; margin-bottom: 14px; }
+  .dir-b-btns { display: flex; gap: 8px; }
+  .dir-b-btn-primary {
+    background: #1C1917; color: white; font-size: 11px; font-weight: 600;
+    padding: 8px 16px; border-radius: 8px;
+  }
+  .dir-b-btn-sec {
+    background: transparent; color: #1C1917; font-size: 11px; font-weight: 500;
+    padding: 8px 16px; border-radius: 8px; border: 1px solid #E7E5E4;
+  }
+  .dir-b-section {
+    background: #FAFAF8;
+    padding: 16px 20px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .dir-b-card {
+    background: white;
+    border: 1px solid #E7E5E4;
+    border-radius: 10px;
+    padding: 12px;
+    border-left: 3px solid;
+  }
+  .dir-b-card h4 { font-size: 11px; font-weight: 600; color: #1C1917; margin-bottom: 3px; }
+  .dir-b-card p { font-size: 10px; color: #78716C; }
+  .dir-b-palette { display: flex; padding: 12px 20px; gap: 8px; align-items: center; border-top: 1px solid #E7E5E4; background: white; }
+
+  /* ── DIRECTION C: Editorial Premium ── */
+  .dir-c-preview {
+    background: #FEFEFE;
+    font-family: 'Manrope', sans-serif;
+  }
+  .dir-c-nav {
+    background: #FEFEFE;
+    border-bottom: 1px solid #EBEBEB;
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .dir-c-logo { color: #111; font-weight: 800; font-size: 13px; letter-spacing: -0.3px; }
+  .dir-c-navlinks { display: flex; gap: 14px; }
+  .dir-c-navlinks span { color: #888; font-size: 11px; font-weight: 500; }
+  .dir-c-hero {
+    padding: 24px 20px 16px;
+  }
+  .dir-c-eyebrow {
+    font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    color: #2563EB; margin-bottom: 10px;
+  }
+  .dir-c-hero h2 {
+    color: #111; font-size: 20px; font-weight: 800; line-height: 1.25;
+    letter-spacing: -0.5px; margin-bottom: 8px;
+  }
+  .dir-c-hero h2 em { font-style: normal; color: #2563EB; }
+  .dir-c-hero p { color: #555; font-size: 11px; line-height: 1.6; margin-bottom: 14px; font-weight: 400; }
+  .dir-c-btns { display: flex; gap: 8px; align-items: center; }
+  .dir-c-btn-primary {
+    background: #2563EB; color: white; font-size: 11px; font-weight: 700;
+    padding: 8px 18px; border-radius: 6px;
+  }
+  .dir-c-btn-link {
+    color: #2563EB; font-size: 11px; font-weight: 600;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .dir-c-section {
+    background: #F8F9FE;
+    padding: 16px 20px;
+  }
+  .dir-c-section-label {
+    font-size: 9px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    color: #888; margin-bottom: 12px;
+    border-bottom: 1px solid #EBEBEB; padding-bottom: 8px;
+  }
+  .dir-c-grid {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 8px;
+  }
+  .dir-c-card {
+    background: white;
+    border: 1px solid #EBEBEB;
+    border-radius: 8px;
+    padding: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .dir-c-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: #2563EB;
+  }
+  .dir-c-num { font-size: 10px; font-weight: 700; color: #DBEAFE; margin-bottom: 6px; }
+  .dir-c-card h4 { font-size: 11px; font-weight: 700; color: #111; margin-bottom: 3px; letter-spacing: -0.2px; }
+  .dir-c-card p { font-size: 10px; color: #666; line-height: 1.4; }
+  .dir-c-palette { display: flex; padding: 12px 20px; gap: 8px; align-items: center; border-top: 1px solid #EBEBEB; }
+
+  /* Card labels */
+  .card-label {
+    padding: 16px 20px 14px;
+    border-top: 1px solid #F0F0F0;
+    background: white;
+  }
+  .card-label h3 { font-size: 15px; font-weight: 700; color: #111; margin-bottom: 4px; }
+  .card-label .tagline { font-size: 11px; color: #666; margin-bottom: 10px; }
+  .traits { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .trait {
+    font-size: 10px; padding: 3px 10px; border-radius: 100px;
+    background: #F3F4F6; color: #374151; font-weight: 500;
+  }
+  .fonts-row { display: flex; gap: 16px; }
+  .font-item { font-size: 10px; color: #888; }
+  .font-item span { font-weight: 600; color: #444; display: block; font-size: 11px; }
+
+  .select-hint {
+    text-align: center;
+    font-size: 12px;
+    color: #999;
+    margin: 32px auto 0;
+    max-width: 400px;
+  }
+  .select-hint strong { color: #2563EB; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Choose Your Design Direction</h1>
+  <p>Three distinct visual personalities for Asquare Technologies — all light, professional, and built for a general audience. Click a card to select it.</p>
+</div>
+
+<div class="cards-grid">
+
+  <!-- DIRECTION A -->
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="dir-a-preview">
+      <div class="dir-a-nav">
+        <div class="dir-a-logo">◆ ASQUARE</div>
+        <div class="dir-a-navlinks">
+          <span>Services</span><span>Security</span><span>About</span><span>Contact</span>
+        </div>
+      </div>
+      <div class="dir-a-hero">
+        <h2>IT Infrastructure &<br/>Smart Security Solutions</h2>
+        <p>Modern networking and enterprise security for scalable, connected environments.</p>
+        <div class="dir-a-btn">Explore Services →</div>
+      </div>
+      <div class="dir-a-cards">
+        <div class="dir-a-card">
+          <div class="dir-a-card-icon"><svg viewBox="0 0 24 24" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+          <h4>Networking</h4>
+          <p>Enterprise LAN/WAN design and deployment</p>
+        </div>
+        <div class="dir-a-card">
+          <div class="dir-a-card-icon"><svg viewBox="0 0 24 24" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+          <h4>CCTV Systems</h4>
+          <p>4K IP cameras with AI detection</p>
+        </div>
+        <div class="dir-a-card">
+          <div class="dir-a-card-icon"><svg viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+          <h4>Access Control</h4>
+          <p>Biometric and smart lock solutions</p>
+        </div>
+      </div>
+      <div class="dir-a-palette">
+        <div class="swatch" style="background:#0F2557"></div>
+        <div class="swatch" style="background:#1D4ED8"></div>
+        <div class="swatch" style="background:#60A5FA"></div>
+        <div class="swatch" style="background:#F8FAFC"></div>
+        <div class="swatch" style="background:#FFFFFF"></div>
+        <div class="palette-label">Deep Navy · Blue · Sky · Off-white · White</div>
+      </div>
+    </div>
+    <div class="card-label">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <h3>A — Corporate Clean</h3>
+          <div class="tagline">Structured, authoritative, enterprise-ready</div>
+        </div>
+        <div style="font-size:11px;color:#2563EB;font-weight:600;border:1px solid #DBEAFE;padding:3px 10px;border-radius:100px;background:#EFF6FF;">Best for B2B</div>
+      </div>
+      <div class="traits">
+        <span class="trait">Navy + Blue</span>
+        <span class="trait">High contrast</span>
+        <span class="trait">Formal tone</span>
+        <span class="trait">Grid-heavy</span>
+      </div>
+      <div class="fonts-row">
+        <div class="font-item"><span style="font-family:'Sora',sans-serif;font-weight:700">Sora</span>Headlines</div>
+        <div class="font-item"><span style="font-family:'Source Sans 3',sans-serif">Source Sans 3</span>Body text</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIRECTION B -->
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="dir-b-preview">
+      <div class="dir-b-nav">
+        <div class="dir-b-logo">◆ Asquare</div>
+        <div class="dir-b-navlinks">
+          <span>Services</span><span>Security</span><span>About</span><span>Contact</span>
+        </div>
+      </div>
+      <div class="dir-b-hero">
+        <div class="dir-b-tag"><div class="dir-b-dot"></div> Systems Online — Dubai, UAE</div>
+        <h2>Integrated IT & <span>Smart Security</span><br/>For Every Environment</h2>
+        <p>Modern networking, CCTV, and remote monitoring solutions for homes and businesses.</p>
+        <div class="dir-b-btns">
+          <div class="dir-b-btn-primary">Explore Services</div>
+          <div class="dir-b-btn-sec">Contact Us →</div>
+        </div>
+      </div>
+      <div class="dir-b-section">
+        <div class="dir-b-card" style="border-left-color:#0EA5E9">
+          <h4>Computer Networking</h4>
+          <p>Enterprise LAN/WAN, structured cabling</p>
+        </div>
+        <div class="dir-b-card" style="border-left-color:#16A34A">
+          <h4>Home Networking</h4>
+          <p>Whole-home Wi-Fi, smart device integration</p>
+        </div>
+        <div class="dir-b-card" style="border-left-color:#8B5CF6">
+          <h4>CCTV Surveillance</h4>
+          <p>4K IP cameras, AI motion detection</p>
+        </div>
+        <div class="dir-b-card" style="border-left-color:#F59E0B">
+          <h4>Smart Access Control</h4>
+          <p>Biometric locks, RFID, cloud managed</p>
+        </div>
+      </div>
+      <div class="dir-b-palette" >
+        <div class="swatch" style="background:#1C1917"></div>
+        <div class="swatch" style="background:#0EA5E9"></div>
+        <div class="swatch" style="background:#16A34A"></div>
+        <div class="swatch" style="background:#FAFAF8"></div>
+        <div class="swatch" style="background:#FFFFFF"></div>
+        <div class="palette-label">Charcoal · Sky Blue · Green · Warm White · White</div>
+      </div>
+    </div>
+    <div class="card-label">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <h3>B — Warm & Approachable</h3>
+          <div class="tagline">Friendly, modern, accessible to everyone</div>
+        </div>
+        <div style="font-size:11px;color:#16A34A;font-weight:600;border:1px solid #BBF7D0;padding:3px 10px;border-radius:100px;background:#F0FDF4;">Recommended</div>
+      </div>
+      <div class="traits">
+        <span class="trait">Warm White base</span>
+        <span class="trait">Multi-accent</span>
+        <span class="trait">Friendly tone</span>
+        <span class="trait">Accessible</span>
+      </div>
+      <div class="fonts-row">
+        <div class="font-item"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700">Plus Jakarta Sans</span>Headlines</div>
+        <div class="font-item"><span style="font-family:'DM Sans',sans-serif">DM Sans</span>Body text</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIRECTION C -->
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="dir-c-preview">
+      <div class="dir-c-nav">
+        <div class="dir-c-logo">ASQUARE TECHNOLOGIES</div>
+        <div class="dir-c-navlinks">
+          <span>Services</span><span>Security</span><span>About</span><span>Contact</span>
+        </div>
+      </div>
+      <div class="dir-c-hero">
+        <div class="dir-c-eyebrow">IT Infrastructure & Security</div>
+        <h2>Your infrastructure.<br/><em>Engineered to last.</em></h2>
+        <p>Enterprise networking, smart surveillance, and access control systems for businesses and homes across the UAE.</p>
+        <div class="dir-c-btns">
+          <div class="dir-c-btn-primary">Explore Services</div>
+          <div class="dir-c-btn-link">Contact Us →</div>
+        </div>
+      </div>
+      <div class="dir-c-section">
+        <div class="dir-c-section-label">Our Services</div>
+        <div class="dir-c-grid">
+          <div class="dir-c-card">
+            <div class="dir-c-num">01</div>
+            <h4>Networking</h4>
+            <p>LAN/WAN, VLAN, structured cabling</p>
+          </div>
+          <div class="dir-c-card">
+            <div class="dir-c-num">02</div>
+            <h4>Surveillance</h4>
+            <p>4K CCTV, NVR, AI motion</p>
+          </div>
+          <div class="dir-c-card">
+            <div class="dir-c-num">03</div>
+            <h4>Access Control</h4>
+            <p>Biometric, RFID, cloud</p>
+          </div>
+        </div>
+      </div>
+      <div class="dir-c-palette">
+        <div class="swatch" style="background:#111111"></div>
+        <div class="swatch" style="background:#2563EB"></div>
+        <div class="swatch" style="background:#DBEAFE"></div>
+        <div class="swatch" style="background:#F8F9FE"></div>
+        <div class="swatch" style="background:#FFFFFF"></div>
+        <div class="palette-label">Near-black · Royal Blue · Blue tint · Cool White · White</div>
+      </div>
+    </div>
+    <div class="card-label">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <h3>C — Editorial & Bold</h3>
+          <div class="tagline">Confident, structured, premium feel</div>
+        </div>
+        <div style="font-size:11px;color:#2563EB;font-weight:600;border:1px solid #DBEAFE;padding:3px 10px;border-radius:100px;background:#EFF6FF;">Best for B2B+B2C</div>
+      </div>
+      <div class="traits">
+        <span class="trait">Clean White base</span>
+        <span class="trait">Royal Blue accent</span>
+        <span class="trait">Strong type</span>
+        <span class="trait">Editorial layout</span>
+      </div>
+      <div class="fonts-row">
+        <div class="font-item"><span style="font-family:'Manrope',sans-serif;font-weight:800">Manrope</span>Headlines</div>
+        <div class="font-item"><span style="font-family:'DM Sans',sans-serif">DM Sans</span>Body text</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<p class="select-hint">Click a card to select it — then <strong>tell me in the chat</strong> which one you prefer (or what you'd like to mix).</p>
+
+</body>
+</html>

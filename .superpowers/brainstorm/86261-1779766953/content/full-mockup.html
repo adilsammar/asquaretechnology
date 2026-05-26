@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Asquare Technologies — Design Mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --white:   #FFFFFF;
+  --off:     #F8F9FE;
+  --border:  #E8EAF0;
+  --muted:   #F0F2FA;
+  --text:    #111111;
+  --sub:     #4B5563;
+  --light:   #9CA3AF;
+  --blue:    #2563EB;
+  --blue-lt: #EFF6FF;
+  --blue-md: #DBEAFE;
+  --blue-dk: #1D4ED8;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--white);
+  color: var(--text);
+  line-height: 1.6;
+}
+
+/* ── NAV ── */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 48px;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 64px;
+}
+.logo {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none;
+}
+.logo-mark {
+  width: 32px; height: 32px;
+  background: var(--blue);
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+}
+.logo-mark svg { width: 16px; height: 16px; fill: white; }
+.logo-text { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 15px; color: var(--text); letter-spacing: -0.3px; }
+.logo-sub { font-size: 10px; font-weight: 500; color: var(--light); letter-spacing: 0.5px; text-transform: uppercase; display: block; }
+.nav-links { display: flex; gap: 28px; }
+.nav-links a { font-size: 14px; font-weight: 500; color: var(--sub); text-decoration: none; }
+.nav-links a:hover { color: var(--blue); }
+.nav-cta { display: flex; align-items: center; gap: 12px; }
+.nav-cta .btn-ghost { font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer; }
+.nav-cta .btn-solid {
+  background: var(--blue); color: white;
+  font-size: 13px; font-weight: 600;
+  padding: 9px 20px; border-radius: 8px;
+  cursor: pointer;
+}
+
+/* ── HERO ── */
+.hero {
+  background: var(--white);
+  position: relative; overflow: hidden;
+  padding: 80px 48px 64px;
+  display: grid; grid-template-columns: 1fr 480px; gap: 48px; align-items: center;
+  min-height: 88vh;
+}
+.hero-bg-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(37,99,235,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37,99,235,0.04) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--blue-lt); border: 1px solid var(--blue-md);
+  border-radius: 100px; padding: 6px 14px;
+  font-size: 12px; font-weight: 600; color: var(--blue);
+  margin-bottom: 24px; letter-spacing: 0.2px;
+}
+.hero-eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); animation: blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.hero h1 {
+  font-family: 'Manrope', sans-serif;
+  font-size: 56px; font-weight: 800;
+  letter-spacing: -1.5px; line-height: 1.1;
+  color: var(--text); margin-bottom: 20px;
+}
+.hero h1 em { font-style: normal; color: var(--blue); }
+.hero-sub {
+  font-size: 17px; color: var(--sub); line-height: 1.65;
+  max-width: 480px; margin-bottom: 36px; font-weight: 400;
+}
+.hero-btns { display: flex; gap: 12px; margin-bottom: 52px; }
+.btn-primary {
+  background: var(--blue); color: white;
+  font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 700;
+  padding: 14px 28px; border-radius: 9px;
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(37,99,235,0.3);
+}
+.btn-secondary {
+  background: white; color: var(--text);
+  font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 600;
+  padding: 14px 28px; border-radius: 9px; border: 1.5px solid var(--border);
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+}
+.hero-stats { display: flex; gap: 32px; }
+.stat-item {}
+.stat-val { font-family: 'Manrope', sans-serif; font-size: 26px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+.stat-val span { color: var(--blue); }
+.stat-label { font-size: 12px; color: var(--light); font-weight: 500; margin-top: 2px; }
+.stat-divider { width: 1px; background: var(--border); }
+
+/* Network Canvas */
+.hero-visual {
+  position: relative;
+}
+.network-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 48px rgba(37,99,235,0.08), 0 2px 8px rgba(0,0,0,0.04);
+}
+.network-card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--off);
+}
+.network-card-title { font-family: 'Manrope', sans-serif; font-size: 11px; font-weight: 700; color: var(--sub); letter-spacing: 0.5px; text-transform: uppercase; }
+.traffic-badge { font-size: 10px; font-weight: 600; color: #16A34A; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 100px; padding: 2px 8px; display: flex; align-items: center; gap: 4px; }
+.traffic-dot { width: 5px; height: 5px; border-radius: 50%; background: #16A34A; animation: blink 2s infinite; }
+.network-canvas {
+  width: 100%; height: 340px; display: block;
+}
+
+/* Floating badges */
+.float-badge {
+  position: absolute;
+  background: white; border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 14px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+.float-badge .fb-label { font-size: 10px; color: var(--light); font-weight: 500; margin-bottom: 2px; }
+.float-badge .fb-val { font-family: 'Manrope', sans-serif; font-size: 18px; font-weight: 800; }
+
+/* ── SERVICES ── */
+.section { padding: 88px 48px; }
+.section-alt { background: var(--off); }
+.section-label {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+}
+.section-label-line { width: 28px; height: 2px; background: var(--blue); border-radius: 1px; }
+.section-label-text { font-size: 12px; font-weight: 700; color: var(--blue); letter-spacing: 1.5px; text-transform: uppercase; }
+.section-title {
+  font-family: 'Manrope', sans-serif;
+  font-size: 40px; font-weight: 800;
+  letter-spacing: -1px; line-height: 1.15;
+  color: var(--text); margin-bottom: 14px;
+}
+.section-title em { font-style: normal; color: var(--blue); }
+.section-sub { font-size: 16px; color: var(--sub); max-width: 520px; line-height: 1.65; margin-bottom: 52px; }
+
+.services-grid {
+  display: grid; grid-template-columns: repeat(4,1fr); gap: 16px;
+}
+.service-card {
+  background: white; border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 24px;
+  transition: all 0.2s ease; cursor: default;
+  position: relative; overflow: hidden;
+}
+.service-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--blue); transform: scaleX(0); transform-origin: left;
+  transition: transform 0.3s ease;
+}
+.service-card:hover::before { transform: scaleX(1); }
+.service-card:hover { border-color: var(--blue-md); box-shadow: 0 8px 32px rgba(37,99,235,0.10); transform: translateY(-2px); }
+.service-icon {
+  width: 44px; height: 44px; border-radius: 10px;
+  background: var(--blue-lt); display: flex; align-items: center; justify-content: center;
+  margin-bottom: 16px;
+}
+.service-icon svg { width: 20px; height: 20px; stroke: var(--blue); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.service-card h3 { font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 8px; letter-spacing: -0.2px; }
+.service-card p { font-size: 13px; color: var(--sub); line-height: 1.55; }
+
+/* ── SECURITY ── */
+.security-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+.security-features { display: flex; flex-direction: column; gap: 20px; }
+.sec-feat {
+  display: flex; align-items: flex-start; gap: 16px;
+  padding: 20px; border: 1.5px solid var(--border);
+  border-radius: 12px; background: white;
+  transition: border-color 0.2s; cursor: default;
+}
+.sec-feat:hover { border-color: var(--blue-md); }
+.sec-feat-icon { width: 40px; height: 40px; border-radius: 9px; background: var(--blue-lt); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.sec-feat-icon svg { width: 18px; height: 18px; stroke: var(--blue); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sec-feat h4 { font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.sec-feat p { font-size: 13px; color: var(--sub); line-height: 1.5; }
+
+.security-visual {
+  background: white; border: 1.5px solid var(--border);
+  border-radius: 16px; padding: 32px;
+  box-shadow: 0 8px 48px rgba(37,99,235,0.06);
+}
+.sec-vis-title { font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 700; color: var(--sub); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 24px; }
+.sec-ring-wrap { position: relative; width: 260px; height: 260px; margin: 0 auto 24px; }
+.ring {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  border-radius: 50%; border: 1.5px solid;
+}
+.ring-1 { width: 80px; height: 80px; border-color: var(--blue); background: var(--blue-lt); display: flex; align-items: center; justify-content: center; }
+.ring-1 svg { width: 32px; height: 32px; stroke: var(--blue); fill: none; stroke-width: 1.5; }
+.ring-2 { width: 150px; height: 150px; border-color: var(--blue-md); border-style: dashed; }
+.ring-3 { width: 230px; height: 230px; border-color: var(--border); }
+
+.orbit-node {
+  position: absolute; top: 50%; left: 50%;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: white; border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  transform-origin: 0 0;
+}
+.orbit-node svg { width: 15px; height: 15px; stroke: var(--blue); fill: none; stroke-width: 1.8; }
+
+.sec-metrics { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+.sec-metric { text-align: center; padding: 12px; background: var(--off); border-radius: 8px; }
+.sec-metric .val { font-family: 'Manrope', sans-serif; font-size: 20px; font-weight: 800; color: var(--blue); }
+.sec-metric .lbl { font-size: 11px; color: var(--light); margin-top: 2px; }
+
+/* ── WHY US ── */
+.why-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 0; }
+.why-card {
+  padding: 28px; border: 1.5px solid var(--border);
+  border-radius: 12px; background: white;
+  position: relative;
+}
+.why-num {
+  font-family: 'Manrope', sans-serif; font-size: 48px; font-weight: 800;
+  color: var(--blue-md); line-height: 1; margin-bottom: 16px; letter-spacing: -2px;
+}
+.why-card h3 { font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+.why-card p { font-size: 14px; color: var(--sub); line-height: 1.6; }
+.why-check { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+.why-check svg { width: 14px; height: 14px; stroke: var(--blue); fill: none; stroke-width: 2.5; flex-shrink: 0; }
+.why-check span { font-size: 12px; color: var(--sub); font-weight: 500; }
+
+/* ── ABOUT ── */
+.about-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+.about-quote {
+  border-left: 3px solid var(--blue);
+  padding-left: 20px; margin: 24px 0;
+}
+.about-quote p { font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; color: var(--text); line-height: 1.6; font-style: italic; letter-spacing: -0.2px; }
+.about-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.about-metric {
+  padding: 20px; border: 1.5px solid var(--border);
+  border-radius: 12px; background: white;
+}
+.about-metric .m-val { font-family: 'Manrope', sans-serif; font-size: 32px; font-weight: 800; color: var(--blue); letter-spacing: -1px; }
+.about-metric .m-label { font-size: 13px; color: var(--sub); margin-top: 4px; }
+.brands-strip { margin-top: 20px; padding: 16px; border: 1.5px solid var(--border); border-radius: 12px; background: white; }
+.brands-label { font-size: 11px; font-weight: 700; color: var(--light); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+.brands-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.brand-tag { font-size: 12px; font-weight: 600; color: var(--sub); padding: 5px 12px; background: var(--off); border: 1px solid var(--border); border-radius: 100px; }
+
+/* ── CONTACT ── */
+.contact-layout { display: grid; grid-template-columns: 1fr 1.5fr; gap: 64px; }
+.contact-info { display: flex; flex-direction: column; gap: 16px; }
+.contact-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px; border: 1.5px solid var(--border);
+  border-radius: 10px; background: white;
+  text-decoration: none; color: inherit;
+  transition: border-color 0.2s;
+}
+.contact-item:hover { border-color: var(--blue-md); }
+.contact-icon { width: 38px; height: 38px; border-radius: 9px; background: var(--blue-lt); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.contact-icon svg { width: 17px; height: 17px; stroke: var(--blue); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ci-label { font-size: 11px; color: var(--light); font-weight: 500; margin-bottom: 2px; }
+.ci-val { font-size: 14px; font-weight: 600; color: var(--text); }
+.contact-form { background: white; border: 1.5px solid var(--border); border-radius: 16px; padding: 32px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.form-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.form-field label { font-size: 12px; font-weight: 600; color: var(--sub); text-transform: uppercase; letter-spacing: 0.5px; }
+.form-field input, .form-field textarea {
+  background: var(--off); border: 1.5px solid var(--border);
+  border-radius: 8px; padding: 11px 14px;
+  font-size: 14px; font-family: 'DM Sans', sans-serif; color: var(--text);
+  outline: none; resize: none;
+}
+.form-field input:focus, .form-field textarea:focus { border-color: var(--blue); background: white; }
+.form-submit {
+  width: 100%; padding: 14px;
+  background: var(--blue); color: white;
+  font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 700;
+  border-radius: 9px; cursor: pointer; border: none;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 4px 14px rgba(37,99,235,0.3);
+}
+
+/* ── FOOTER ── */
+footer {
+  background: #0F172A;
+  color: white;
+  padding: 56px 48px 32px;
+}
+.footer-top {
+  display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px;
+}
+.footer-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.footer-logo-mark {
+  width: 32px; height: 32px; border-radius: 7px;
+  background: var(--blue); display: flex; align-items: center; justify-content: center;
+}
+.footer-logo-mark svg { width: 16px; height: 16px; fill: white; }
+.footer-logo-text { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 15px; color: white; letter-spacing: -0.3px; }
+.footer-desc { font-size: 13px; color: rgba(255,255,255,0.45); line-height: 1.65; margin-bottom: 20px; max-width: 260px; }
+.footer-socials { display: flex; gap: 10px; }
+.f-social { width: 36px; height: 36px; background: rgba(255,255,255,0.07); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.f-social svg { width: 15px; height: 15px; stroke: rgba(255,255,255,0.5); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.footer-col h4 { font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+.footer-col a { display: block; font-size: 14px; color: rgba(255,255,255,0.6); text-decoration: none; margin-bottom: 10px; }
+.footer-col a:hover { color: white; }
+.footer-bottom {
+  border-top: 1px solid rgba(255,255,255,0.08);
+  padding-top: 24px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.footer-bottom span { font-size: 13px; color: rgba(255,255,255,0.3); }
+.footer-status { display: flex; align-items: center; gap: 8px; }
+.f-dot { width: 7px; height: 7px; border-radius: 50%; background: #22C55E; animation: blink 2s infinite; }
+
+/* ── SVG NETWORK (light) ── */
+.network-svg { width: 100%; height: 340px; }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a class="logo" href="#">
+    <div class="logo-mark">
+      <svg viewBox="0 0 16 16"><path d="M8 2L14 5.5V10.5L8 14L2 10.5V5.5L8 2Z"/></svg>
+    </div>
+    <div>
+      <span class="logo-text">Asquare Technologies</span>
+      <span class="logo-sub">IT · Security · Networking</span>
+    </div>
+  </a>
+  <div class="nav-links">
+    <a href="#">Services</a>
+    <a href="#">Security</a>
+    <a href="#">Why Us</a>
+    <a href="#">About</a>
+    <a href="#">Contact</a>
+  </div>
+  <div class="nav-cta">
+    <span class="btn-ghost">+971 588 832 782</span>
+    <div class="btn-solid">Get In Touch</div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-grid"></div>
+  <div style="position:relative;z-index:1">
+    <div class="hero-eyebrow">
+      <div class="hero-eyebrow-dot"></div>
+      Infrastructure Online — Dubai, UAE
+    </div>
+    <h1>Your infrastructure.<br/><em>Built to last.</em></h1>
+    <p class="hero-sub">Modern networking, CCTV surveillance, smart access control, and enterprise IT solutions — designed for secure, scalable environments.</p>
+    <div class="hero-btns">
+      <div class="btn-primary">Explore Services <span>→</span></div>
+      <div class="btn-secondary">Contact Us</div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-val">99.9<span>%</span></div>
+        <div class="stat-label">Uptime SLA</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <div class="stat-val">200<span>+</span></div>
+        <div class="stat-label">Projects Done</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <div class="stat-val">24<span>/7</span></div>
+        <div class="stat-label">Support</div>
+      </div>
+    </div>
+  </div>
+  <!-- Network Visual -->
+  <div class="hero-visual" style="position:relative;z-index:1">
+    <div class="network-card">
+      <div class="network-card-header">
+        <span class="network-card-title">Live Network Topology</span>
+        <span class="traffic-badge"><span class="traffic-dot"></span> All systems online</span>
+      </div>
+      <!-- LIGHT SVG TOPOLOGY -->
+      <svg class="network-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="nodeGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#2563EB" stop-opacity="0.15"/>
+            <stop offset="100%" stop-color="#2563EB" stop-opacity="0"/>
+          </radialGradient>
+          <marker id="arrow" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" fill="rgba(37,99,235,0.3)"/>
+          </marker>
+        </defs>
+        <!-- Grid lines -->
+        <defs>
+          <pattern id="lightgrid" x="0" y="0" width="10" height="10" patternUnits="userSpaceOnUse">
+            <line x1="10" y1="0" x2="10" y2="10" stroke="rgba(37,99,235,0.06)" stroke-width="0.3"/>
+            <line x1="0" y1="10" x2="10" y2="10" stroke="rgba(37,99,235,0.06)" stroke-width="0.3"/>
+          </pattern>
+        </defs>
+        <rect width="100" height="100" fill="url(#lightgrid)"/>
+
+        <!-- Edges -->
+        <line x1="50" y1="18" x2="50" y2="50" stroke="rgba(37,99,235,0.18)" stroke-width="0.6" stroke-dasharray="2 2"/>
+        <line x1="50" y1="50" x2="22" y2="36" stroke="rgba(37,99,235,0.18)" stroke-width="0.6" stroke-dasharray="2 2"/>
+        <line x1="50" y1="50" x2="78" y2="36" stroke="rgba(37,99,235,0.18)" stroke-width="0.6" stroke-dasharray="2 2"/>
+        <line x1="50" y1="50" x2="22" y2="66" stroke="rgba(37,99,235,0.18)" stroke-width="0.6" stroke-dasharray="2 2"/>
+        <line x1="50" y1="50" x2="78" y2="66" stroke="rgba(37,99,235,0.18)" stroke-width="0.6" stroke-dasharray="2 2"/>
+        <line x1="50" y1="50" x2="50" y2="80" stroke="rgba(37,99,235,0.18)" stroke-width="0.6" stroke-dasharray="2 2"/>
+        <line x1="22" y1="36" x2="8" y2="20" stroke="rgba(37,99,235,0.12)" stroke-width="0.5" stroke-dasharray="2 3"/>
+        <line x1="22" y1="36" x2="8" y2="48" stroke="rgba(37,99,235,0.12)" stroke-width="0.5" stroke-dasharray="2 3"/>
+        <line x1="78" y1="36" x2="92" y2="20" stroke="rgba(37,99,235,0.12)" stroke-width="0.5" stroke-dasharray="2 3"/>
+        <line x1="78" y1="36" x2="92" y2="48" stroke="rgba(37,99,235,0.12)" stroke-width="0.5" stroke-dasharray="2 3"/>
+        <line x1="22" y1="66" x2="10" y2="82" stroke="rgba(37,99,235,0.12)" stroke-width="0.5" stroke-dasharray="2 3"/>
+        <line x1="78" y1="66" x2="90" y2="82" stroke="rgba(37,99,235,0.12)" stroke-width="0.5" stroke-dasharray="2 3"/>
+        <line x1="50" y1="80" x2="36" y2="90" stroke="rgba(37,99,235,0.12)" stroke-width="0.5" stroke-dasharray="2 3"/>
+        <line x1="50" y1="80" x2="64" y2="90" stroke="rgba(37,99,235,0.12)" stroke-width="0.5" stroke-dasharray="2 3"/>
+
+        <!-- Animated data packets -->
+        <circle r="1" fill="#2563EB" opacity="0.7">
+          <animateMotion dur="2.8s" repeatCount="indefinite">
+            <mpath href="#p1"/>
+          </animateMotion>
+        </circle>
+        <path id="p1" d="M50,18 L50,50" fill="none"/>
+
+        <circle r="0.9" fill="#16A34A" opacity="0.6">
+          <animateMotion dur="3.2s" repeatCount="indefinite" begin="0.8s">
+            <mpath href="#p2"/>
+          </animateMotion>
+        </circle>
+        <path id="p2" d="M50,50 L22,36 L8,20" fill="none"/>
+
+        <circle r="0.9" fill="#2563EB" opacity="0.6">
+          <animateMotion dur="3s" repeatCount="indefinite" begin="1.4s">
+            <mpath href="#p3"/>
+          </animateMotion>
+        </circle>
+        <path id="p3" d="M50,50 L78,66 L90,82" fill="none"/>
+
+        <circle r="0.8" fill="#7C3AED" opacity="0.5">
+          <animateMotion dur="3.5s" repeatCount="indefinite" begin="2s">
+            <mpath href="#p4"/>
+          </animateMotion>
+        </circle>
+        <path id="p4" d="M50,50 L50,80 L64,90" fill="none"/>
+
+        <!-- Glow halos for core -->
+        <circle cx="50" cy="50" r="8" fill="url(#nodeGlow)"/>
+
+        <!-- Core node -->
+        <circle cx="50" cy="50" r="5" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.2"/>
+        <circle cx="50" cy="50" r="2" fill="#2563EB"/>
+
+        <!-- Hub nodes -->
+        <circle cx="50" cy="18" r="3.5" fill="#EFF6FF" stroke="#2563EB" stroke-width="1"/>
+        <circle cx="50" cy="18" r="1.3" fill="#2563EB"/>
+        <circle cx="22" cy="36" r="3" fill="#EFF6FF" stroke="#60A5FA" stroke-width="0.8"/>
+        <circle cx="22" cy="36" r="1.1" fill="#60A5FA"/>
+        <circle cx="78" cy="36" r="3" fill="#EFF6FF" stroke="#60A5FA" stroke-width="0.8"/>
+        <circle cx="78" cy="36" r="1.1" fill="#60A5FA"/>
+        <circle cx="22" cy="66" r="3" fill="#EFF6FF" stroke="#60A5FA" stroke-width="0.8"/>
+        <circle cx="22" cy="66" r="1.1" fill="#60A5FA"/>
+        <circle cx="78" cy="66" r="3" fill="#EFF6FF" stroke="#60A5FA" stroke-width="0.8"/>
+        <circle cx="78" cy="66" r="1.1" fill="#60A5FA"/>
+        <circle cx="50" cy="80" r="3.2" fill="#EFF6FF" stroke="#7C3AED" stroke-width="0.9"/>
+        <circle cx="50" cy="80" r="1.2" fill="#7C3AED"/>
+
+        <!-- Leaf nodes -->
+        <circle cx="8" cy="20" r="2" fill="white" stroke="#F472B6" stroke-width="0.8"/>
+        <circle cx="92" cy="20" r="2" fill="white" stroke="#F472B6" stroke-width="0.8"/>
+        <circle cx="8" cy="48" r="2" fill="white" stroke="#34D399" stroke-width="0.8"/>
+        <circle cx="92" cy="48" r="2" fill="white" stroke="#34D399" stroke-width="0.8"/>
+        <circle cx="10" cy="82" r="2" fill="white" stroke="#C084FC" stroke-width="0.8"/>
+        <circle cx="90" cy="82" r="2" fill="white" stroke="#C084FC" stroke-width="0.8"/>
+        <circle cx="36" cy="90" r="2" fill="white" stroke="#FBBF24" stroke-width="0.8"/>
+        <circle cx="64" cy="90" r="2" fill="white" stroke="#FBBF24" stroke-width="0.8"/>
+
+        <!-- Node labels -->
+        <text x="50" y="12" text-anchor="middle" font-size="3.5" fill="#64748B" font-family="monospace">CLOUD</text>
+        <text x="50" y="57" text-anchor="middle" font-size="3.5" fill="#1D4ED8" font-family="monospace">CORE</text>
+        <text x="22" y="43" text-anchor="middle" font-size="3" fill="#64748B" font-family="monospace">SW-1</text>
+        <text x="78" y="43" text-anchor="middle" font-size="3" fill="#64748B" font-family="monospace">SW-2</text>
+        <text x="50" y="87" text-anchor="middle" font-size="3" fill="#64748B" font-family="monospace">SRV</text>
+      </svg>
+    </div>
+    <!-- Floating badges -->
+    <div class="float-badge" style="top:-16px;right:-16px">
+      <div class="fb-label">Active Nodes</div>
+      <div class="fb-val" style="color:var(--blue)">16</div>
+    </div>
+    <div class="float-badge" style="bottom:-12px;left:-16px">
+      <div class="fb-label">Data Flow</div>
+      <div class="fb-val" style="color:#16A34A;font-size:14px;font-weight:700">LIVE ●</div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="section section-alt" id="services">
+  <div class="section-label">
+    <div class="section-label-line"></div>
+    <span class="section-label-text">What We Offer</span>
+  </div>
+  <h2 class="section-title">Services & <em>Solutions</em></h2>
+  <p class="section-sub">From enterprise networking to smart security — comprehensive solutions built for reliability and scale.</p>
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+      <h3>Computer Networking</h3>
+      <p>Enterprise LAN/WAN design, structured cabling, VLAN segmentation and routing protocols.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 4.93a10 10 0 0 0 0 14.14"/></svg></div>
+      <h3>IT Consulting</h3>
+      <p>Strategic technology advisory, infrastructure audits, and digital transformation roadmaps.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+      <h3>Home Networking</h3>
+      <p>Whole-home Wi-Fi 6 coverage, mesh systems, smart device integration for residences.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.58 2 2 0 0 1 3.6 1.4h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.22a16 16 0 0 0 6.02 6.02l1.04-1.04a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.6 16.9z"/></svg></div>
+      <h3>Network Support</h3>
+      <p>24/7 proactive network monitoring, rapid incident response and managed NOC services.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6" y2="6"/><line x1="6" y1="18" x2="6" y2="18"/></svg></div>
+      <h3>Telecommunications</h3>
+      <p>VoIP, PBX configuration, SIP trunking and unified communications deployment.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
+      <h3>Backup & Recovery</h3>
+      <p>Automated backup pipelines, disaster recovery planning, and offsite cloud replication.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+      <h3>CCTV Surveillance</h3>
+      <p>4K IP camera systems, AI motion detection, and centralized NVR management.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+      <h3>Smart Access Control</h3>
+      <p>Biometric locks, RFID access, cloud-managed entry systems with full audit logging.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SECURITY -->
+<section class="section" id="security">
+  <div class="security-layout">
+    <div>
+      <div class="section-label">
+        <div class="section-label-line"></div>
+        <span class="section-label-text">Security Infrastructure</span>
+      </div>
+      <h2 class="section-title">Complete Physical<br/><em>Security Ecosystem</em></h2>
+      <p class="section-sub" style="margin-bottom:32px">Layered physical security that communicates, responds, and protects around the clock.</p>
+      <div class="security-features">
+        <div class="sec-feat">
+          <div class="sec-feat-icon"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+          <div><h4>IP CCTV — 4K Ultra HD</h4><p>Full-site coverage with AI-powered motion detection and 30-day cloud retention.</p></div>
+        </div>
+        <div class="sec-feat">
+          <div class="sec-feat-icon"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+          <div><h4>Remote Monitoring — 24/7</h4><p>Live feeds and instant alerts from a centralized operations center, any time.</p></div>
+        </div>
+        <div class="sec-feat">
+          <div class="sec-feat-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+          <div><h4>Smart Locks — IoT Enabled</h4><p>Cloud-managed locks with remote control, access scheduling and tamper alerts.</p></div>
+        </div>
+        <div class="sec-feat">
+          <div class="sec-feat-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <div><h4>Biometric Access — Multi-Factor</h4><p>Fingerprint, facial recognition, and iris scan with sub-second authentication.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="security-visual">
+      <div class="sec-vis-title">Security Control Center</div>
+      <div class="sec-ring-wrap">
+        <div class="ring ring-3"></div>
+        <div class="ring ring-2" style="animation: spin 20s linear infinite"></div>
+        <div class="ring ring-1">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <!-- Orbit nodes positioned manually -->
+        <div style="position:absolute;top:50%;left:50%;margin-top:-75px;margin-left:-18px">
+          <div class="orbit-node"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+        </div>
+        <div style="position:absolute;top:50%;left:50%;margin-top:-18px;margin-left:57px">
+          <div class="orbit-node"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        </div>
+        <div style="position:absolute;top:50%;left:50%;margin-top:40px;margin-left:30px">
+          <div class="orbit-node"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        </div>
+        <div style="position:absolute;top:50%;left:50%;margin-top:40px;margin-left:-65px">
+          <div class="orbit-node"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+        </div>
+        <div style="position:absolute;top:50%;left:50%;margin-top:-18px;margin-left:-93px">
+          <div class="orbit-node"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 4.93a10 10 0 0 0 0 14.14"/></svg></div>
+        </div>
+      </div>
+      <div class="sec-metrics">
+        <div class="sec-metric"><div class="val">4K</div><div class="lbl">Resolution</div></div>
+        <div class="sec-metric"><div class="val">99.9%</div><div class="lbl">Uptime</div></div>
+        <div class="sec-metric"><div class="val">&lt;30s</div><div class="lbl">Alert Time</div></div>
+      </div>
+    </div>
+  </div>
+  <style>
+    @keyframes spin { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(360deg); } }
+  </style>
+</section>
+
+<!-- WHY US -->
+<section class="section section-alt" id="why-us">
+  <div class="section-label">
+    <div class="section-label-line"></div>
+    <span class="section-label-text">Why Choose Us</span>
+  </div>
+  <h2 class="section-title">Built for the <em>Long Haul</em></h2>
+  <p class="section-sub">Infrastructure engineered with future growth, security, and operational simplicity in mind.</p>
+  <div class="why-grid">
+    <div class="why-card">
+      <div class="why-num">01</div>
+      <h3>Reliable Infrastructure</h3>
+      <p>Enterprise-grade hardware with redundant architectures. Operational continuity even under adverse conditions.</p>
+      <div class="why-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Redundant failover paths</span></div>
+      <div class="why-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>99.9% uptime SLA</span></div>
+    </div>
+    <div class="why-card">
+      <div class="why-num">02</div>
+      <h3>Secure by Design</h3>
+      <p>Security baked into every layer — from network segmentation to biometric access, your environment stays protected.</p>
+      <div class="why-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Zero-trust architecture</span></div>
+      <div class="why-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Regular security audits</span></div>
+    </div>
+    <div class="why-card">
+      <div class="why-num">03</div>
+      <h3>Scalable Solutions</h3>
+      <p>Infrastructure that grows with you — from 10 to 10,000 endpoints, designed to expand without a rebuild.</p>
+      <div class="why-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Modular system design</span></div>
+      <div class="why-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Cloud-ready deployments</span></div>
+    </div>
+    <div class="why-card">
+      <div class="why-num">04</div>
+      <h3>Modern Technology</h3>
+      <p>We deploy current-generation hardware. Wi-Fi 6E, AI-driven analytics, and cloud-managed infrastructure as standard.</p>
+      <div class="why-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Wi-Fi 6E certified</span></div>
+      <div class="why-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>AI-powered analytics</span></div>
+    </div>
+    <div class="why-card">
+      <div class="why-num">05</div>
+      <h3>Technical Support</h3>
+      <p>A dedicated team available around the clock. Rapid response, proactive monitoring and system optimization.</p>
+      <div class="why-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>24/7 NOC coverage</span></div>
+      <div class="why-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>&lt;15 min response SLA</span></div>
+    </div>
+    <div class="why-card" style="background:var(--blue);border-color:var(--blue)">
+      <div class="why-num" style="color:rgba(255,255,255,0.2)">→</div>
+      <h3 style="color:white">Ready to get started?</h3>
+      <p style="color:rgba(255,255,255,0.75)">Let's build the right infrastructure for your business or home. Get in touch today.</p>
+      <div style="margin-top:24px;background:white;color:var(--blue);font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;padding:11px 20px;border-radius:8px;display:inline-block;cursor:pointer;">Contact Us →</div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="section" id="about">
+  <div class="about-layout">
+    <div>
+      <div class="section-label">
+        <div class="section-label-line"></div>
+        <span class="section-label-text">About Us</span>
+      </div>
+      <h2 class="section-title">Simplifying Technology.<br/><em>Securing the Future.</em></h2>
+      <p style="font-size:16px;color:var(--sub);line-height:1.7;margin-bottom:16px">At Asquare Technologies, we deliver modern IT infrastructure, networking, and security solutions designed for reliability, scalability, and operational efficiency.</p>
+      <div class="about-quote">
+        <p>"From enterprise networking and surveillance systems to remote monitoring and backup solutions, our goal is to simplify technology and help businesses build secure, connected environments."</p>
+      </div>
+      <a href="#contact" style="display:inline-flex;align-items:center;gap:8px;background:var(--blue);color:white;font-family:'Manrope',sans-serif;font-size:14px;font-weight:700;padding:13px 24px;border-radius:9px;text-decoration:none;margin-top:8px;box-shadow:0 4px 14px rgba(37,99,235,0.3)">Start a Project →</a>
+    </div>
+    <div>
+      <div class="about-metrics">
+        <div class="about-metric"><div class="m-val">200+</div><div class="m-label">Infrastructure Projects</div></div>
+        <div class="about-metric"><div class="m-val">12+</div><div class="m-label">Years Experience</div></div>
+        <div class="about-metric"><div class="m-val">500+</div><div class="m-label">Satisfied Clients</div></div>
+        <div class="about-metric"><div class="m-val">24/7</div><div class="m-label">Active Monitoring</div></div>
+      </div>
+      <div class="brands-strip">
+        <div class="brands-label">Certified Partners</div>
+        <div class="brands-row">
+          <span class="brand-tag">Cisco</span>
+          <span class="brand-tag">Ubiquiti</span>
+          <span class="brand-tag">Hikvision</span>
+          <span class="brand-tag">Dahua</span>
+          <span class="brand-tag">Mikrotik</span>
+          <span class="brand-tag">Axis</span>
+          <span class="brand-tag">Honeywell</span>
+          <span class="brand-tag">Suprema</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="section section-alt" id="contact">
+  <div class="section-label">
+    <div class="section-label-line"></div>
+    <span class="section-label-text">Get In Touch</span>
+  </div>
+  <h2 class="section-title">Ready to Build Your<br/><em>Infrastructure?</em></h2>
+  <p class="section-sub">Reach out to discuss your project. Our specialists will design a solution tailored to your needs.</p>
+  <div class="contact-layout">
+    <div class="contact-info">
+      <a class="contact-item" href="tel:+971588832782">
+        <div class="contact-icon"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.58 2 2 0 0 1 3.6 1.4h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.22a16 16 0 0 0 6.02 6.02l1.04-1.04a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.6 16.9z"/></svg></div>
+        <div><div class="ci-label">Phone</div><div class="ci-val">+971 588 832 782</div></div>
+      </a>
+      <a class="contact-item" href="https://instagram.com/asquare.technologies" target="_blank">
+        <div class="contact-icon"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></div>
+        <div><div class="ci-label">Instagram</div><div class="ci-val">@asquare.technologies</div></div>
+      </a>
+      <a class="contact-item" href="https://asquaretechnologies.ae/" target="_blank">
+        <div class="contact-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+        <div><div class="ci-label">Website</div><div class="ci-val">asquaretechnologies.ae</div></div>
+      </a>
+      <div class="contact-item">
+        <div class="contact-icon"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+        <div><div class="ci-label">Location</div><div class="ci-val">Dubai, UAE</div></div>
+      </div>
+    </div>
+    <div class="contact-form">
+      <div class="form-row">
+        <div class="form-field">
+          <label>Full Name</label>
+          <input type="text" placeholder="Your name" />
+        </div>
+        <div class="form-field">
+          <label>Email Address</label>
+          <input type="email" placeholder="you@company.com" />
+        </div>
+      </div>
+      <div class="form-field">
+        <label>Subject</label>
+        <input type="text" placeholder="Project inquiry, support, consultation..." />
+      </div>
+      <div class="form-field">
+        <label>Message</label>
+        <textarea rows="4" placeholder="Describe your infrastructure needs..."></textarea>
+      </div>
+      <button class="form-submit">Send Message →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo">
+        <div class="footer-logo-mark"><svg viewBox="0 0 16 16"><path d="M8 2L14 5.5V10.5L8 14L2 10.5V5.5L8 2Z"/></svg></div>
+        <div>
+          <div class="footer-logo-text">Asquare Technologies</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.35);margin-top:1px">Dubai, UAE</div>
+        </div>
+      </div>
+      <p class="footer-desc">Modern IT infrastructure, networking, and security solutions for secure, scalable, and connected environments.</p>
+      <div class="footer-socials">
+        <div class="f-social"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></div>
+        <div class="f-social"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+        <div class="f-social"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.58 2 2 0 0 1 3.6 1.4h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.22a16 16 0 0 0 6.02 6.02l1.04-1.04a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.6 16.9z"/></svg></div>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <a href="#">Computer Networking</a>
+      <a href="#">IT Consulting</a>
+      <a href="#">Home Networking</a>
+      <a href="#">Network Support</a>
+      <a href="#">Telecommunications</a>
+    </div>
+    <div class="footer-col">
+      <h4>Security</h4>
+      <a href="#">CCTV Surveillance</a>
+      <a href="#">Smart Access Control</a>
+      <a href="#">Biometric Systems</a>
+      <a href="#">Remote Monitoring</a>
+      <a href="#">AI Motion Detection</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="#">About Us</a>
+      <a href="#">Why Choose Us</a>
+      <a href="#">Contact</a>
+      <a href="#">+971 588 832 782</a>
+      <a href="#">asquaretechnologies.ae</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-status">
+      <div class="f-dot"></div>
+      <span>All Systems Operational</span>
+    </div>
+    <span>© 2025 Asquare Technologies. All rights reserved.</span>
+    <span>Dubai, United Arab Emirates</span>
+  </div>
+</footer>
+
+</body>
+</html>

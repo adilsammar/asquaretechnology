@@ -8,7 +8,6 @@ import AboutSection from './components/AboutSection'
 import ContactSection from './components/ContactSection'
 import Footer from './components/Footer'
 import ScrollToTop from './components/ScrollToTop'
-import NetworkTopology from './components/NetworkTopology'
 
 function App() {
   return (

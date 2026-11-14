@@ -15,6 +15,10 @@
   --on-cta: #17212A;
   --grad-line: linear-gradient(90deg, #FF9A3C, #1F5E6E);
   --focus: #FF9A3C;
+  --err: #B42318;
+  --err-on-dark: #FFB4A8;
+  --shadow-cta: 0 6px 20px rgb(255 107 26 / 35%);
+  --shadow-soft: 0 0 0 1px rgb(30 43 51 / 12%);
 
   --radius-panel: 20px;
   --radius-media: 12px;

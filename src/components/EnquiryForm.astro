@@ -15,7 +15,9 @@ const quote = testimonials[0];
 const wa = `https://wa.me/${contact.whatsapp}`;
 ---
 <div class={`enq enq--${tone}`}>
-  <form id={id} class="enq__form" method={endpoint ? 'post' : 'get'} action={endpoint || wa} data-endpoint={endpoint || undefined} novalidate>
+  <div class="enq__main">
+  <!-- No endpoint: the form is hidden until JS un-hides it, so without JS the WhatsApp link is the only path and no field is ever sent in a URL. -->
+  <form id={id} class="enq__form" method={endpoint ? 'post' : undefined} action={endpoint || undefined} data-endpoint={endpoint || undefined} hidden={!endpoint}>
     <div class="f"><label for={`${id}-name`}>Name <span aria-hidden="true">*</span></label>
       <input id={`${id}-name`} name="name" autocomplete="name" required aria-describedby={`${id}-name-err`} />
       <p class="err" id={`${id}-name-err`}></p></div>
@@ -48,6 +50,8 @@ const wa = `https://wa.me/${contact.whatsapp}`;
       <p class="enq__status" aria-live="polite"></p>
     </div>
   </form>
+  <p class="enq__alt"><a href={wa}>Message us on WhatsApp</a><br />Or call {contact.phoneUae}</p>
+  </div>
   <aside class="enq__proof" aria-label="Who we work with">
     <ul class="enq__logos">
       {proof.map((c) => <li><Image src={logos[`/src/assets/${c.logo}`].default} alt={c.name} width={200} height={150} loading="lazy" /></li>)}
@@ -60,8 +64,8 @@ const wa = `https://wa.me/${contact.whatsapp}`;
 </div>
 <script>import '../scripts/enquiry-client.js';</script>
 <style>
-  .enq { --fg: var(--ink); --fg-muted: var(--muted); --err: #b42318; display: grid; gap: 2.5rem; align-items: start; }
-  .enq--dark { --fg: var(--on-dark); --fg-muted: var(--on-dark-muted); --err: #ffb4a8; }
+  .enq { --fg: var(--ink); --fg-muted: var(--muted); --enq-err: var(--err); display: grid; gap: 2.5rem; align-items: start; }
+  .enq--dark { --fg: var(--on-dark); --fg-muted: var(--on-dark-muted); --enq-err: var(--err-on-dark); }
   @media (min-width: 900px) { .enq { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 4rem; } }
   .enq__form { display: grid; gap: 1.25rem 1.5rem; }
   @media (min-width: 600px) { .enq__form { grid-template-columns: 1fr 1fr; } .f--wide { grid-column: 1 / -1; } }
@@ -69,17 +73,19 @@ const wa = `https://wa.me/${contact.whatsapp}`;
   label { color: var(--fg); font-weight: 600; font-size: 0.95rem; }
   input, select, textarea { box-sizing: border-box; inline-size: 100%; min-block-size: 48px; padding: 0.7rem 0.9rem; border: 2px solid var(--fg-muted); border-radius: 10px; background: var(--white); color: var(--ink); font: inherit; }
   textarea { resize: vertical; }
-  [aria-invalid='true'] { border-color: var(--err); }
-  .enq--dark [aria-invalid='true'] { border-color: var(--err); }
-  .err { margin: 0; color: var(--err); font-size: 0.9rem; }
+  [aria-invalid='true'] { border-color: var(--enq-err); }
+  .err { margin: 0; color: var(--enq-err); font-size: 0.9rem; }
   .err:empty { display: none; }
   .enq__submit { min-block-size: 48px; padding-inline: 1.75rem; border: 0; border-radius: 999px; background: var(--grad-cta); color: var(--on-cta); font: 600 1rem/1 var(--font-body); cursor: pointer; }
-  .enq__submit:hover { box-shadow: 0 6px 20px rgb(255 107 26 / 35%); }
+  .enq__submit:hover { box-shadow: var(--shadow-cta); }
+  .enq__alt { margin: 1.25rem 0 0; color: var(--fg); }
+  .enq__alt a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
+  .enq__submit:disabled { opacity: 0.6; cursor: progress; }
   .enq__status { margin: 0.75rem 0 0; color: var(--fg); }
   .enq__status a { color: inherit; text-underline-offset: 3px; }
   .enq__logos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin: 0 0 2rem; padding: 0; list-style: none; }
   .enq__logos img { display: block; inline-size: 100%; block-size: 72px; object-fit: contain; background: var(--white); border-radius: 10px; }
-  .enq--light .enq__logos img { outline: 1px solid rgb(30 43 51 / 12%); outline-offset: -1px; }
+  .enq--light .enq__logos img { box-shadow: var(--shadow-soft); }
   .enq__proof figure { margin: 0; color: var(--fg); }
   .enq__proof blockquote { margin: 0 0 1rem; font-size: 1.1rem; line-height: 1.5; }
   .enq__proof blockquote p { margin: 0; }

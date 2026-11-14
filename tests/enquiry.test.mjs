@@ -19,3 +19,10 @@ test('whatsapp url includes optional lines and not-sure', () => {
   const url = buildWhatsAppUrl({ name:'A', company:'Co', email:'a@b.ae', phone:'0501234567', country:'Canada', service:'not-sure', location:'Regina', details:'Hi' });
   assert.equal(decodeURIComponent(url.split('text=')[1]), 'Site survey request\nName: A\nCompany: Co\nPhone: +971501234567\nEmail: a@b.ae\nCountry: Canada\nService: Not sure yet\nLocation: Regina\nDetails: Hi');
 });
+test('phone edge cases', () => {
+  assert.equal(normalizePhone('+971 0 58 883 2782'), '+971588832782');
+  assert.equal(normalizePhone('501234567'), '+971501234567');
+  const ok = { name:'Sara', email:'s@x.ae', phone:'0501234567', country:'UAE', service:'not-sure' };
+  assert.ok('phone' in validateEnquiry({ ...ok, phone:'0501234567 ext 5' }));
+  assert.deepEqual(Object.keys(validateEnquiry({ name:' ', email:' ', phone:' ', country:' ', service:' ' })).sort(), ['country','email','name','phone','service']);
+});

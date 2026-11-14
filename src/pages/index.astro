@@ -4,6 +4,7 @@ import Button from '../components/Button.astro';
 import DuskMesh from '../components/DuskMesh.astro';
 import SystemDrawing from '../components/SystemDrawing.astro';
 import LogoMarquee from '../components/LogoMarquee.astro';
+import SystemSection from '../components/SystemSection.astro';
 import { clients } from '../data/clients.js';
 import { contact, stats } from '../data/facts.js';
 const projects = stats[0];
@@ -33,6 +34,7 @@ const projects = stats[0];
     </div>
     <div class="hero__logos"><LogoMarquee items={clients} /></div>
   </section>
+  <SystemSection />
 </Layout>
 
 <style>

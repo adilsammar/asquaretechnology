@@ -2,8 +2,10 @@
 // The office as four stacked system layers (geometry: docs/site/mockups/gradient-variants.html, drawing()).
 // mode="section": each layer reads translateY(var(--o-<id>, <exploded px>)) so it shows exploded without JS.
 // active indexes the step order power, network, security, av (-1 = none). Toggle .is-active on a .layer to relight it.
-interface Props { mode?: 'hero' | 'section'; active?: number }
-const { mode = 'hero', active = mode === 'hero' ? 1 : -1 } = Astro.props;
+// tone="dark" (default) is for dusk surfaces; tone="light" redraws plates, lines and ink for --paper/white
+// (mockup options 1/2 palette). The active layer keeps the CTA gradient in both tones.
+interface Props { mode?: 'hero' | 'section'; active?: number; tone?: 'dark' | 'light' }
+const { mode = 'hero', active = mode === 'hero' ? 1 : -1, tone = 'dark' } = Astro.props;
 const steps = ['power', 'network', 'security', 'av'];
 const layers = [
   { id: 'av', name: 'AV & displays', y: 40, off: -90 },
@@ -18,7 +20,7 @@ const hi = `sd-hi-${n}`, glow = `sd-glow-${n}`;
 const plate = (y) => `M60 ${y + 60} L260 ${y} L460 ${y + 60} L260 ${y + 120} Z`;
 ---
 <svg
-  class={`sd sd--${mode}`}
+  class={`sd sd--${mode} sd--${tone}`}
   viewBox={section ? '40 -60 620 560' : '40 0 620 440'}
   role="img"
   aria-label="An office floor drawn as four stacked system layers: AV, security, network and power"
@@ -28,7 +30,7 @@ const plate = (y) => `M60 ${y + 60} L260 ${y} L460 ${y + 60} L260 ${y + 120} Z`;
     <linearGradient id={hi} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB547" /><stop offset="1" stop-color="#FF6B1A" /></linearGradient>
     <radialGradient id={glow} cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FF6B1A" stop-opacity=".45" /><stop offset="1" stop-color="#FF6B1A" stop-opacity="0" /></radialGradient>
   </defs>
-  <ellipse cx="260" cy="260" rx="230" ry="90" fill={`url(#${glow})`} />
+  <ellipse class="glow" cx="260" cy="260" rx="230" ry="90" fill={`url(#${glow})`} />
   {layers.slice().reverse().map(({ id, name, y, off }) => (
     <g
       class:list={['layer', { 'is-active': steps[active] === id }]}
@@ -55,18 +57,29 @@ const plate = (y) => `M60 ${y + 60} L260 ${y} L460 ${y + 60} L260 ${y + 120} Z`;
   <path class="axis" d={section ? 'M260 10 L260 490' : 'M260 100 L260 400'} />
 </svg>
 <style>
-  .sd { display: block; inline-size: 100%; block-size: auto; }
+  .sd {
+    display: block; inline-size: 100%; block-size: auto;
+    --plate: rgb(255 255 255 / 4%); --plate-on: rgb(255 255 255 / 10%);
+    --line: rgb(182 226 236 / 45%); --ink-sd: #E3EEF1; --run: var(--aqua);
+  }
+  .sd--light {
+    --plate: rgb(255 255 255 / 55%); --plate-on: #FFFFFF;
+    --line: #9FB3BA; --ink-sd: #1E2B33; --run: #8CC3D0;
+  }
+  .sd--light .glow { opacity: 0.45; }
   .layer { transform-box: fill-box; }
-  .plate { fill: rgb(255 255 255 / 4%); stroke: rgb(182 226 236 / 45%); stroke-width: 1; }
-  .run { fill: none; stroke: var(--aqua); stroke-linecap: round; }
+  .sd--section .layer { will-change: transform; }
+  .plate { fill: var(--plate); stroke: var(--line); stroke-width: 1; }
+  .run { fill: none; stroke: var(--run); stroke-linecap: round; }
   .run--power { opacity: 0.8; }
-  .solid { fill: #E3EEF1; }
-  .dot { fill: var(--aqua); stroke: #E3EEF1; }
-  .leader { stroke: rgb(182 226 236 / 45%); }
-  .tag { fill: transparent; stroke: rgb(182 226 236 / 45%); }
-  .tag-tx { fill: #E3EEF1; font: 600 13px var(--font-body); }
-  .axis { fill: none; stroke: #E3EEF1; stroke-width: 1.2; stroke-dasharray: 2 5; opacity: 0.6; }
-  .is-active .plate { fill: rgb(255 255 255 / 10%); stroke: #E3EEF1; stroke-width: 1.4; }
+  .solid { fill: var(--ink-sd); }
+  .dot { fill: var(--aqua); stroke: var(--ink-sd); }
+  .leader { stroke: var(--line); }
+  .tag { fill: transparent; stroke: var(--line); }
+  .tag-tx { fill: var(--ink-sd); font: 600 13px var(--font-body); }
+  .plate, .tag, .tag-tx, .dot { transition: fill 0.35s ease, stroke 0.35s ease; }
+  .axis { fill: none; stroke: var(--ink-sd); stroke-width: 1.2; stroke-dasharray: 2 5; opacity: 0.6; }
+  .is-active .plate { fill: var(--plate-on); stroke: var(--ink-sd); stroke-width: 1.4; }
   .is-active .run { stroke: var(--hi); opacity: 1; }
   .is-active .dot { fill: #FFB547; }
   .is-active .tag { fill: var(--hi); stroke: none; }

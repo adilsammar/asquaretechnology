@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asquare gradients</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing:border-box; margin:0; }
+  body { background:#E9EEEF; font-family:"IBM Plex Sans",system-ui,sans-serif; }
+  .switch { position:sticky; top:0; z-index:20; display:flex; gap:8px; justify-content:center; padding:12px 16px; background:#E9EEEF; flex-wrap:wrap; }
+  .switch button { display:flex; gap:8px; align-items:center; padding:8px 14px 8px 8px; border-radius:999px; border:1.5px solid #C8D4D8; background:#fff; font:600 14px "IBM Plex Sans"; color:#2B3841; cursor:pointer; }
+  .switch button[aria-pressed="true"] { border-color:#2B3841; box-shadow:0 0 0 2px #2B3841 inset; }
+  .switch i { width:44px; height:20px; border-radius:999px; }
+  .note { max-width:1280px; margin:6px auto 12px; padding:0 16px; color:#2B3841; font-size:15px; line-height:1.5; }
+  .note b { font-weight:600; }
+
+  .page { max-width:1280px; margin:0 auto 40px; border-radius:20px; overflow:hidden; background:var(--page); color:var(--text); }
+  .hero { position:relative; isolation:isolate; overflow:hidden; background:var(--hero-base); }
+  /* Mesh: blurred light sources drifting slowly — the "light in fibre" */
+  .mesh { position:absolute; inset:-20%; z-index:-1; filter:blur(70px) saturate(1.1); }
+  .mesh span { position:absolute; border-radius:50%; opacity:var(--o, .9); animation:drift 22s ease-in-out infinite alternate; }
+  .mesh span:nth-child(1){ width:60%; height:70%; left:45%; top:-5%;  background:var(--m1); }
+  .mesh span:nth-child(2){ width:45%; height:55%; left:70%; top:40%;  background:var(--m2); animation-duration:28s; animation-delay:-6s; }
+  .mesh span:nth-child(3){ width:50%; height:50%; left:20%; top:55%;  background:var(--m3); animation-duration:32s; animation-delay:-12s; }
+  .mesh span:nth-child(4){ width:35%; height:40%; left:-5%; top:5%;  background:var(--m4); animation-duration:26s; animation-delay:-3s; }
+  @keyframes drift { from{ transform:translate(0,0) scale(1) } to{ transform:translate(-8%,6%) scale(1.15) } }
+  .grain { position:absolute; inset:0; z-index:-1; opacity:var(--grain,.06); mix-blend-mode:overlay; pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  @media (prefers-reduced-motion: reduce){ .mesh span{ animation:none } }
+
+  nav { display:flex; align-items:center; gap:28px; padding:22px 40px; font-size:15px; }
+  nav a { color:var(--text); text-decoration:none; }
+  nav .logo { display:flex; align-items:center; gap:10px; font:700 18px "Archivo"; font-stretch:112%; margin-right:auto; }
+  nav .logo b { width:30px; height:30px; display:grid; place-items:center; background:#B6E2EC; color:#2B3841; border-radius:6px; font:800 20px "Archivo"; }
+  nav .cta { background:var(--nav-btn); color:var(--nav-btn-ink); padding:10px 16px; border-radius:999px; font-weight:600; }
+  .grid { display:grid; grid-template-columns:1fr 1.1fr; gap:24px; padding:44px 40px 56px; align-items:center; }
+  h1 { font-family:"Archivo"; font-stretch:118%; font-weight:800; font-size:clamp(2.3rem,4.6vw,4.1rem); line-height:1.02; letter-spacing:-0.025em; max-width:15ch; }
+  .lede { margin-top:22px; font-size:19px; line-height:1.55; color:var(--muted); max-width:46ch; }
+  .lede strong { color:var(--text); font-weight:600; }
+  .actions { display:flex; gap:12px; margin-top:30px; flex-wrap:wrap; }
+  .btn { display:inline-flex; align-items:center; padding:15px 22px; border-radius:999px; font-weight:600; font-size:16px; text-decoration:none; }
+  .btn.primary { background:var(--btn); color:var(--btn-ink); box-shadow:0 10px 24px -12px var(--btn-shadow); }
+  .btn.ghost { border:1.5px solid var(--text); color:var(--text); }
+  .proof { margin-top:34px; display:flex; gap:28px; color:var(--muted); font-size:14px; }
+  .proof strong { display:block; font:800 26px "Archivo"; font-stretch:110%; color:var(--text); letter-spacing:-0.02em; }
+  .logos { border-top:1px solid var(--rule); padding:20px 40px; display:flex; gap:36px; align-items:center; color:var(--logo-ink); font:600 15px "Archivo"; font-stretch:105%; overflow:hidden; white-space:nowrap; }
+  .logos span:first-child { color:var(--muted); font:500 14px "IBM Plex Sans"; }
+
+  /* second use: the deep CTA band shows how the gradient carries through the site */
+  .band { position:relative; isolation:isolate; overflow:hidden; margin:32px; border-radius:20px; padding:48px 44px; background:var(--band-base); color:#F2F7F8; display:grid; grid-template-columns:1.2fr 1fr; gap:24px; align-items:end; }
+  .band .mesh { filter:blur(60px); }
+  .band .mesh span:nth-child(1){ background:var(--b1); } .band .mesh span:nth-child(2){ background:var(--b2); }
+  .band .mesh span:nth-child(3){ background:var(--b3); } .band .mesh span:nth-child(4){ background:transparent; }
+  .band h2 { font:800 clamp(1.8rem,3vw,2.6rem)/1.08 "Archivo"; font-stretch:115%; letter-spacing:-0.02em; max-width:18ch; }
+  .band p { color:#C9D6DA; margin-top:12px; font-size:17px; line-height:1.5; }
+  .stats { display:flex; gap:28px; justify-content:flex-end; }
+  .stats strong { display:block; font:800 34px "Archivo"; font-stretch:110%; }
+  .stats span { color:#C9D6DA; font-size:14px; }
+  .services { padding:8px 40px 40px; display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+  .services div { border-top:2px solid var(--rule); padding-top:14px; }
+  .services div:first-child { border-image:var(--line-grad) 1; }
+  .services h3 { font:700 20px "Archivo"; font-stretch:110%; }
+  .services p { color:var(--muted); margin-top:6px; font-size:15px; line-height:1.5; }
+  @media (max-width:860px){ .grid,.band{grid-template-columns:1fr; padding:28px 20px} nav{padding:18px 20px} nav a:not(.cta):not(.logo){display:none} .logos{padding:16px 20px} .band{margin:16px} .stats{justify-content:flex-start} .services{grid-template-columns:1fr 1fr; padding:8px 20px 28px} }
+</style>
+</head>
+<body>
+<div class="switch"></div>
+<p class="note"></p>
+<div class="page">
+  <section class="hero">
+    <div class="mesh" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <div class="grain" aria-hidden="true"></div>
+    <nav>
+      <a class="logo" href="#"><b>a</b>ASQUARE</a>
+      <a href="#">Services</a><a href="#">Projects</a><a href="#">Clients</a><a href="#">Insights</a><a href="#">About</a>
+      <a class="cta" href="#">Request a site survey</a>
+    </nav>
+    <div class="grid">
+      <div>
+        <h1>Your office runs on systems. We make them work as one.</h1>
+        <p class="lede">Networks, cameras, door access, meeting rooms and screens for businesses in the UAE and Canada: <strong>designed, installed and supported by one team.</strong></p>
+        <div class="actions"><a class="btn primary" href="#">Request a site survey</a><a class="btn ghost" href="#">WhatsApp us</a></div>
+        <div class="proof"><div><strong>165+</strong>projects delivered</div><div><strong>Sharjah · Regina</strong>two offices</div></div>
+      </div>
+      <div class="drawing"></div>
+    </div>
+    <div class="logos"><span>Trusted by</span><span>Al Burj Properties</span><span>Al Khalil Group</span><span>Office Flux</span><span>Tolia</span><span>Service 4U</span><span>Space Deck</span><span>Data Tel</span></div>
+  </section>
+  <div class="services">
+    <div><h3>IT &amp; Networks</h3><p>Infrastructure, Wi-Fi, cabling and fibre, Starlink.</p></div>
+    <div><h3>Security</h3><p>CCTV, access control, delayed-egress doors.</p></div>
+    <div><h3>AV &amp; Displays</h3><p>Meeting rooms, LED video walls, signage.</p></div>
+    <div><h3>Workplace &amp; Support</h3><p>Fit-out technology, maintenance contracts.</p></div>
+  </div>
+  <section class="band">
+    <div class="mesh" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <div><h2>Planning a new office, upgrade or security project?</h2><p>Tell us about the site and we'll come and look.</p></div>
+    <div class="stats"><div><strong>165+</strong><span>projects</span></div><div><strong>6+</strong><span>years</span></div><div><strong>2</strong><span>countries</span></div></div>
+  </section>
+</div>
+<script>
+// Each system: hero mesh (m1–m4 over a base), CTA band mesh (b1–b3), button, drawing colors.
+const systems = [
+  { key:'fibre', name:'1 · Fibre light', mode:'light',
+    note:'<b>Light.</b> Aqua from the logo deepening into cyan and teal, like light travelling through OM3 fibre. Calm and clean, closest to the brand. Button: a short aqua→teal gradient.',
+    v:{ '--page':'#F5F7F7','--hero-base':'#F3F8F9','--text':'#1E2B33','--muted':'#4E5D66','--rule':'rgba(43,56,65,.14)','--logo-ink':'#6F7F87',
+        '--m1':'#9FDCEA','--m2':'#56C4DD','--m3':'#D7F0F4','--m4':'#E8F6F2','--o':'.85',
+        '--btn':'linear-gradient(135deg,#157F98 0%,#0E5F74 100%)','--btn-ink':'#FFFFFF','--btn-shadow':'#0E5F74','--nav-btn':'#1E2B33','--nav-btn-ink':'#fff',
+        '--band-base':'#0F3A47','--b1':'#1E9EBB','--b2':'#0B2833','--b3':'#5FD0E4','--line-grad':'linear-gradient(90deg,#1E9EBB,#B6E2EC)' },
+    draw:{ hi1:'#1E9EBB', hi2:'#0E5F74', plate:'#FFFFFF', plate2:'rgba(255,255,255,.55)', stroke:'#9FB3BA', ink:'#1E2B33', tagInk:'#fff' } },
+  { key:'signal', name:'2 · Signal', mode:'light',
+    note:'<b>Light.</b> Fibre aqua flowing into single-mode yellow, a fresh "signal on" feel. Most distinctive among integrators. Button: aqua→yellow fill with dark text.',
+    v:{ '--page':'#F7F8F4','--hero-base':'#F6F9F6','--text':'#1E2B33','--muted':'#4E5D66','--rule':'rgba(43,56,65,.14)','--logo-ink':'#6F7F87',
+        '--m1':'#B6E2EC','--m2':'#F4E36A','--m3':'#DFF3D8','--m4':'#CDEBF1','--o':'.9',
+        '--btn':'linear-gradient(120deg,#8FD6E6 0%,#E8EE7A 55%,#FFD21F 100%)','--btn-ink':'#1E2B33','--btn-shadow':'#C9B200','--nav-btn':'#1E2B33','--nav-btn-ink':'#fff',
+        '--band-base':'#1E2B33','--b1':'#2C7F93','--b2':'#C9B21A','--b3':'#162229','--line-grad':'linear-gradient(90deg,#8FD6E6,#FFD21F)' },
+    draw:{ hi1:'#8FD6E6', hi2:'#FFD21F', plate:'#FFFFFF', plate2:'rgba(255,255,255,.55)', stroke:'#A7B6BB', ink:'#1E2B33', tagInk:'#1E2B33' } },
+  { key:'dusk', name:'3 · Gulf dusk', mode:'dark',
+    note:'<b>Dark.</b> Deep slate to teal with a warm amber horizon, the evening light over Sharjah. Cinematic and premium; the drawing glows. Button: amber→orange.',
+    v:{ '--page':'#F5F7F7','--hero-base':'#121C23','--text':'#F1F6F7','--muted':'#B4C3C8','--rule':'rgba(255,255,255,.12)','--logo-ink':'#8DA0A7',
+        '--m1':'#1F5E6E','--m2':'#FF9A3C','--m3':'#0E2F3A','--m4':'#27485A','--o':'.8',
+        '--btn':'linear-gradient(135deg,#FFB547 0%,#FF6B1A 100%)','--btn-ink':'#17212A','--btn-shadow':'#FF6B1A','--nav-btn':'#F1F6F7','--nav-btn-ink':'#17212A',
+        '--band-base':'#17212A','--b1':'#FF8A3C','--b2':'#1F5E6E','--b3':'#0E2F3A','--line-grad':'linear-gradient(90deg,#FF9A3C,#1F5E6E)' },
+    draw:{ hi1:'#FFB547', hi2:'#FF6B1A', plate:'rgba(255,255,255,.10)', plate2:'rgba(255,255,255,.04)', stroke:'rgba(182,226,236,.45)', ink:'#E3EEF1', tagInk:'#17212A' } },
+  { key:'deep', name:'4 · Deep fibre', mode:'dark',
+    note:'<b>Dark.</b> Slate-navy with aqua and electric-cyan light, like a lit fibre run in a dark ceiling. Tech-forward and closest to the current live site\'s mood, but grounded in the logo colors.',
+    v:{ '--page':'#F5F7F7','--hero-base':'#0F1A21','--text':'#EEF6F8','--muted':'#AFC2C8','--rule':'rgba(255,255,255,.12)','--logo-ink':'#88A0A8',
+        '--m1':'#1B6F86','--m2':'#4FD6EE','--m3':'#12303C','--m4':'#2B3841','--o':'.75',
+        '--btn':'linear-gradient(135deg,#B6E2EC 0%,#4FD6EE 100%)','--btn-ink':'#0F1A21','--btn-shadow':'#4FD6EE','--nav-btn':'#EEF6F8','--nav-btn-ink':'#0F1A21',
+        '--band-base':'#0F1A21','--b1':'#1B6F86','--b2':'#4FD6EE','--b3':'#12303C','--line-grad':'linear-gradient(90deg,#4FD6EE,#B6E2EC)' },
+    draw:{ hi1:'#B6E2EC', hi2:'#4FD6EE', plate:'rgba(255,255,255,.08)', plate2:'rgba(255,255,255,.03)', stroke:'rgba(182,226,236,.4)', ink:'#E3EEF1', tagInk:'#0F1A21' } },
+];
+
+function drawing(d) {
+  const layers = [
+    { name:'AV & displays', y:40 }, { name:'Security & access', y:120 },
+    { name:'Network & Wi-Fi', y:200, active:true }, { name:'Power & cabling', y:280 },
+  ];
+  const plate = y => `M60 ${y+60} L260 ${y} L460 ${y+60} L260 ${y+120} Z`;
+  let s = `<svg viewBox="40 0 620 440" role="img" aria-label="An office floor drawn as four stacked system layers: AV, security, network and power">
+    <defs><linearGradient id="hi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${d.hi1}"/><stop offset="1" stop-color="${d.hi2}"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${d.hi2}" stop-opacity=".45"/><stop offset="1" stop-color="${d.hi2}" stop-opacity="0"/></radialGradient></defs>
+    <ellipse cx="260" cy="260" rx="230" ry="90" fill="url(#glow)"/>`;
+  layers.slice().reverse().forEach(l => {
+    const y = l.y;
+    s += `<path d="${plate(y)}" fill="${l.active ? d.plate : d.plate2}" stroke="${l.active ? d.ink : d.stroke}" stroke-width="${l.active ? 1.4 : 1}"/>`;
+    if (l.name.startsWith('Network')) {
+      s += `<path d="M110 ${y+60} L260 ${y+75} M160 ${y+85} L310 ${y+35} M210 ${y+90} L360 ${y+60} M260 ${y+105} L410 ${y+60}" stroke="url(#hi)" stroke-width="3.5" stroke-linecap="round" fill="none"/>`;
+      s += `<rect x="245" y="${y+50}" width="30" height="20" rx="3" fill="${d.ink}"/>`;
+      [[150,y+62],[360,y+58],[260,y+96]].forEach(([cx,cy]) => s += `<circle cx="${cx}" cy="${cy}" r="5" fill="${d.hi1}" stroke="${d.ink}"/>`);
+    } else if (l.name.startsWith('Security')) {
+      [[140,y+56],[380,y+56],[260,y+16],[260,y+100]].forEach(([cx,cy]) => s += `<path d="M${cx-7} ${cy} l10 -6 l6 4 l-10 6z" fill="${d.ink}"/>`);
+    } else if (l.name.startsWith('AV')) {
+      s += `<path d="M200 ${y+40} l60 -30 l0 22 l-60 30z" fill="${d.ink}"/><path d="M300 ${y+60} l60 -30" stroke="#B6E2EC" stroke-width="6"/>`;
+    } else {
+      s += `<path d="M90 ${y+60} L260 ${y+85} L430 ${y+60}" stroke="#B6E2EC" stroke-width="5" fill="none" opacity=".8"/>`;
+    }
+    const tx = 470, ty = y + 58, w = l.name.length*7.4 + 22;
+    s += `<path d="M460 ${y+60} L${tx+6} ${ty}" stroke="${d.stroke}"/>`;
+    s += `<rect x="${tx+6}" y="${ty-13}" width="${w}" height="26" rx="13" fill="${l.active ? 'url(#hi)' : 'transparent'}" stroke="${l.active ? 'none' : d.stroke}"/>`;
+    s += `<text x="${tx+17}" y="${ty+5}" font-size="13" font-weight="600" fill="${l.active ? d.tagInk : d.ink}">${l.name}</text>`;
+  });
+  s += `<path d="M260 100 L260 400" stroke="${d.ink}" stroke-width="1.2" stroke-dasharray="2 5" opacity=".6"/>`;
+  return s + `</svg>`;
+}
+
+const bar = document.querySelector('.switch'), page = document.querySelector('.page');
+bar.innerHTML = systems.map((g, i) => `<button data-i="${i}"><i style="background:${g.v['--btn']}, ${g.v['--hero-base']}"></i>${g.name}</button>`).join('');
+bar.querySelectorAll('i').forEach((el, i) => { const g = systems[i]; el.style.background = `linear-gradient(90deg, ${g.v['--m4']}, ${g.v['--m1']}, ${g.v['--m2']})`; });
+function show(i) {
+  const g = systems[i];
+  Object.entries(g.v).forEach(([k, val]) => page.style.setProperty(k, val));
+  page.querySelector('.drawing').innerHTML = drawing(g.draw);
+  document.querySelector('.note').innerHTML = g.note;
+  bar.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-pressed', i === j));
+  history.replaceState(null, '', '?g=' + i);
+}
+bar.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); });
+show(+(new URLSearchParams(location.search).get('g') || 0));
+</script>
+</body>
+</html>

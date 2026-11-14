@@ -1,10 +1,12 @@
 ---
 // The office as four stacked system layers (geometry: docs/site/mockups/gradient-variants.html, drawing()).
-// mode="section": each layer reads translateY(var(--o-<id>, <exploded px>)) so it shows exploded without JS.
+// mode="section": each layer reads translateY(var(--o-<id>, <exploded px>)) so it shows exploded without JS;
+// the glow reads translateY(var(--glow-y, <px>)) and sits under the active layer (centred when none).
 // active indexes the step order power, network, security, av (-1 = none). Toggle .is-active on a .layer to relight it.
 // tone="dark" (default) is for dusk surfaces; tone="light" redraws plates, lines and ink for --paper/white
 // (mockup options 1/2 palette). The active layer keeps the CTA gradient in both tones.
 interface Props { mode?: 'hero' | 'section'; active?: number; tone?: 'dark' | 'light' }
+import { glowShift } from '../lib/explode.js';
 const { mode = 'hero', active = mode === 'hero' ? 1 : -1, tone = 'dark' } = Astro.props;
 const steps = ['power', 'network', 'security', 'av'];
 const layers = [
@@ -30,7 +32,8 @@ const plate = (y) => `M60 ${y + 60} L260 ${y} L460 ${y + 60} L260 ${y + 120} Z`;
     <linearGradient id={hi} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB547" /><stop offset="1" stop-color="#FF6B1A" /></linearGradient>
     <radialGradient id={glow} cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FF6B1A" stop-opacity=".45" /><stop offset="1" stop-color="#FF6B1A" stop-opacity="0" /></radialGradient>
   </defs>
-  <ellipse class="glow" cx="260" cy="260" rx="230" ry="90" fill={`url(#${glow})`} />
+  <ellipse class="glow" cx="260" cy="260" rx="230" ry="90" fill={`url(#${glow})`}
+    style={section ? `transform: translateY(var(--glow-y, ${glowShift(active, [-90, -30, 30, 90])}px))` : undefined} />
   {layers.slice().reverse().map(({ id, name, y, off }) => (
     <g
       class:list={['layer', { 'is-active': steps[active] === id }]}
@@ -69,6 +72,7 @@ const plate = (y) => `M60 ${y + 60} L260 ${y} L460 ${y + 60} L260 ${y + 120} Z`;
   .sd--light .glow { opacity: 0.45; }
   .layer { transform-box: fill-box; }
   .sd--section .layer { will-change: transform; }
+  .sd--section .glow { transition: transform 0.5s ease; }
   .plate { fill: var(--plate); stroke: var(--line); stroke-width: 1; }
   .run { fill: none; stroke: var(--run); stroke-linecap: round; }
   .run--power { opacity: 0.8; }

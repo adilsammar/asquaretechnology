@@ -10,5 +10,12 @@ export function layerOffsets(p, gap = 60) {
 
 // Lit step in build order power, network, security, av; -1 while still exploding.
 export function activeStep(p) {
-  return p < 0.35 ? -1 : Math.min(3, Math.floor((p - 0.35) / 0.1625));
+  // 1e-9 absorbs float error so exact boundaries (0.5125, 0.675, 0.8375) land on the new step
+  return p < 0.35 ? -1 : Math.min(3, Math.floor((p - 0.35) / 0.1625 + 1e-9));
+}
+
+// px to move the glow (drawn at y 260) under the lit layer; -40 centres it on the stack when none is lit.
+// a indexes power, network, security, av; offsets are layerOffsets() order (av, security, network, power).
+export function glowShift(a, offsets) {
+  return a < 0 ? -40 : [340, 260, 180, 100][a] + offsets[3 - a] - 260;
 }

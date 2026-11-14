@@ -66,16 +66,16 @@ const steps = [
     display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(2rem, 5vw, 5rem);
     block-size: 300vh;
   }
-  .sys__stage { position: sticky; inset-block-start: 0; block-size: 100vh; display: flex; align-items: center; }
-  .sys__stage :global(svg) { max-block-size: 88vh; }
+  .sys__stage { position: sticky; inset-block-start: 0; block-size: 100svh; display: flex; align-items: center; }
+  .sys__stage :global(svg) { max-block-size: 88svh; }
   .sys__intro { min-block-size: 120vh; padding-block-start: 22vh; box-sizing: border-box; }
   h2 { margin: 0; max-inline-size: 14ch; }
-  .sys__intro p { margin: 20px 0 0; max-inline-size: 40ch; font-size: 19px; color: var(--muted); }
+  .sys__intro p { margin: 0; margin-block-start: 20px; max-inline-size: 40ch; font-size: 19px; color: var(--muted); }
   .sys__steps, .step__links { list-style: none; margin: 0; padding: 0; }
-  .step { min-block-size: 32.5vh; display: flex; flex-direction: column; justify-content: center; transition: opacity 0.4s ease; }
+  .step { min-block-size: 32.5vh; display: flex; flex-direction: column; justify-content: center; }
   .step__drawing { display: none; }
-  h3 { margin: 0; font-size: 1.6rem; }
-  .step p { margin: 10px 0 0; max-inline-size: 42ch; color: var(--muted); }
+  h3 { margin: 0; font-size: 1.6rem; transition: color 0.4s ease; }
+  .step p { margin: 0; margin-block-start: 10px; max-inline-size: 42ch; color: var(--muted); }
   .step__links { display: flex; flex-wrap: wrap; gap: 0 22px; margin-block-start: 6px; }
   .step__links a {
     display: inline-flex; align-items: center; min-block-size: 44px;
@@ -85,8 +85,14 @@ const steps = [
   }
   .step__links a:hover { text-decoration-color: var(--ink); text-underline-offset: 6px; }
   @media (min-width: 769px) {
-    /* set by explode-client.js; without JS (or with reduced motion) every step stays fully visible */
-    .sys.is-live .step:not(.is-on, :focus-within) { opacity: 0.32; }
+    /* .is-on is set by explode-client.js. Only once a step is lit do the others' titles drop to --muted
+       (>= 6:1 on paper); with no lit step, no JS or reduced motion, every step reads the same. */
+    .step::before {
+      content: ''; inline-size: 44px; block-size: 3px; border-radius: 2px; margin-block-end: 14px;
+      background: var(--grad-line); opacity: 0; transition: opacity 0.4s ease;
+    }
+    .step.is-on::before { opacity: 1; }
+    .sys:has(.step.is-on) .step:not(.is-on) h3 { color: var(--muted); }
   }
   @media (max-width: 768px) {
     .sys { padding-block: clamp(3.5rem, 8vw, 7rem); }

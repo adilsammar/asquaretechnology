@@ -1,0 +1,37 @@
+import { services } from '../data/services.js';
+
+// UAE local numbers start with 0 (058...) -> +971; 00 prefix -> +.
+export function normalizePhone(raw = '') {
+  const s = String(raw).trim();
+  let d = s.replace(/\D/g, '');
+  if (s.startsWith('+')) return '+' + d;
+  if (d.startsWith('00')) return '+' + d.slice(2);
+  if (d.startsWith('0')) return '+971' + d.slice(1);
+  return '+' + d;
+}
+
+export function validateEnquiry(f) {
+  const e = {};
+  if (!f.name?.trim()) e.name = 'Please enter your name';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email?.trim() ?? '')) e.email = 'Please enter a valid email';
+  if (normalizePhone(f.phone).replace(/\D/g, '').length < 7) e.phone = 'Please enter a phone or WhatsApp number';
+  if (!['UAE', 'Canada'].includes(f.country)) e.country = 'Please choose a country';
+  if (f.service !== 'not-sure' && !services.some((s) => s.slug === f.service)) e.service = 'Please choose a service';
+  return e;
+}
+
+export function buildWhatsAppUrl(f, number = '971588832782') {
+  const service = f.service === 'not-sure' ? 'Not sure yet' : services.find((s) => s.slug === f.service)?.name ?? f.service;
+  const lines = [
+    'Site survey request',
+    `Name: ${f.name.trim()}`,
+    f.company?.trim() && `Company: ${f.company.trim()}`,
+    `Phone: ${normalizePhone(f.phone)}`,
+    `Email: ${f.email.trim()}`,
+    `Country: ${f.country}`,
+    `Service: ${service}`,
+    f.location?.trim() && `Location: ${f.location.trim()}`,
+    f.details?.trim() && `Details: ${f.details.trim()}`,
+  ].filter(Boolean);
+  return `https://wa.me/${number}?text=${encodeURIComponent(lines.join('\n'))}`;
+}

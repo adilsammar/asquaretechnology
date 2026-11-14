@@ -1,0 +1,85 @@
+---
+// Quotes verbatim from data. No JS: all quotes stacked. With JS: one at a time with Previous/Next.
+// All quotes share one grid cell, so the block keeps the height of the longest and the buttons never move.
+import CableTag from './CableTag.astro';
+import { testimonials } from '../data/testimonials.js';
+const chev = (d: string) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+---
+<div class="tst">
+  <div class="tst__head">
+    <h2>What our clients say</h2>
+    <div class="tst__ctrl" hidden>
+      <button type="button" class="tst__btn" data-dir="-1" aria-controls="tst-list" aria-label="Previous quote" set:html={chev('M15 18l-6-6 6-6')} />
+      <p class="tst__count"><span data-i>1</span> of {testimonials.length}</p>
+      <button type="button" class="tst__btn" data-dir="1" aria-controls="tst-list" aria-label="Next quote" set:html={chev('M9 18l6-6-6-6')} />
+    </div>
+  </div>
+  <ul class="tst__list" id="tst-list" aria-live="polite">
+    {testimonials.map((t, i) => (
+      <li class:list={['tst__item', { 'is-current': i === 0 }]}>
+        <figure>
+          <blockquote><p>{t.quote}</p></blockquote>
+          <figcaption>
+            <span class="tst__who"><strong>{t.name}</strong>, {t.company}</span>
+            <span class="tst__tags">{t.services.map((s) => <CableTag text={s} />)}</span>
+          </figcaption>
+        </figure>
+      </li>
+    ))}
+  </ul>
+</div>
+<script>
+  const root = document.querySelector('.tst');
+  if (root) {
+    const items = [...root.querySelectorAll('.tst__item')];
+    const ctrl = root.querySelector('.tst__ctrl');
+    const out = root.querySelector('[data-i]');
+    let i = 0;
+    const show = (n) => {
+      i = (n + items.length) % items.length;
+      items.forEach((el, k) => {
+        el.classList.toggle('is-current', k === i);
+        el.toggleAttribute('inert', k !== i);
+      });
+      out.textContent = String(i + 1);
+    };
+    root.classList.add('tst--js');
+    ctrl.hidden = false;
+    ctrl.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-dir]');
+      if (b) show(i + Number(b.dataset.dir));
+    });
+    show(0);
+  }
+</script>
+<style>
+  .tst { display: grid; gap: 2rem; }
+  .tst__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; }
+  h2 { margin: 0; max-inline-size: 16ch; }
+  .tst__ctrl { display: flex; align-items: center; gap: 0.75rem; }
+  .tst__ctrl[hidden] { display: none; }
+  .tst__btn {
+    display: grid; place-items: center; inline-size: 48px; block-size: 48px; padding: 0;
+    border: 2px solid var(--ink); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .tst__btn:hover { background: var(--ink); color: var(--on-dark); }
+  .tst__count { margin: 0; min-inline-size: 4.5ch; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tst__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3rem; }
+  figure { margin: 0; padding-block-start: 1.75rem; position: relative; }
+  figure::before { content: ''; position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 64px; block-size: 3px; border-radius: 2px; background: var(--grad-line); }
+  blockquote { margin: 0; }
+  blockquote p { margin: 0; max-inline-size: 46ch; font: 500 clamp(1.25rem, 2.1vw, 1.7rem) / 1.45 var(--font-body); text-wrap: pretty; }
+  figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-block-start: 1.5rem; color: var(--muted); }
+  .tst__who strong { color: var(--ink); font-weight: 600; }
+  .tst__tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  /* JS: one quote at a time */
+  .tst--js .tst__list { gap: 0; }
+  .tst--js .tst__item { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s 0.4s; }
+  @media (min-width: 1024px) {
+    .tst { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+    .tst__head { flex-direction: column; align-items: start; gap: 2rem; }
+    h2 { max-inline-size: 11ch; }
+  }
+  .tst--js .tst__item.is-current { visibility: visible; opacity: 1; transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+</style>

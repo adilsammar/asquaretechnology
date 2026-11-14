@@ -1,0 +1,31 @@
+---
+// One project: photo (or a placeholder frame until the client sends photos), title, service tag, location.
+import { Image } from 'astro:assets';
+import Placeholder from './Placeholder.astro';
+import CableTag from './CableTag.astro';
+interface Props { title: string; href?: string; service: string; location?: string; photo?: ImageMetadata | null; size?: 'large' | 'small'; note?: string }
+const { title, href, service, location, photo = null, size = 'small', note } = Astro.props;
+---
+<article class={`pc pc--${size}`}>
+  <div class="pc__media">
+    {photo
+      ? <Image src={photo} alt={title} widths={size === 'large' ? [640, 960, 1280] : [480, 640]} sizes={size === 'large' ? '(min-width: 861px) 58vw, 100vw' : '(min-width: 861px) 40vw, 100vw'} />
+      : <Placeholder note={note ?? title} />}
+  </div>
+  <div class="pc__body">
+    <h3>{href ? <a href={href}>{title}</a> : title}</h3>
+    <p class="pc__meta"><CableTag text={service} />{location && <span>{location}</span>}</p>
+  </div>
+</article>
+<style>
+  .pc { display: flex; flex-direction: column; gap: 1rem; min-inline-size: 0; }
+  .pc__media { flex: 1; display: grid; }
+  .pc__media img, .pc__media :global(.ph) { inline-size: 100%; block-size: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius-media); box-sizing: border-box; }
+  .pc--large .pc__media img, .pc--large .pc__media :global(.ph) { aspect-ratio: auto; min-block-size: 18rem; }
+  h3 { margin: 0; font-size: 1.35rem; }
+  .pc--large h3 { font-size: 1.75rem; }
+  h3 a { color: inherit; text-decoration: underline; text-decoration-color: #9FB3BA; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+  h3 a:hover { text-decoration-color: var(--ink); }
+  .pc__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin: 0.6rem 0 0; color: var(--muted); font-size: 0.95rem; }
+  @media (max-width: 860px) { .pc--large .pc__media img, .pc--large .pc__media :global(.ph) { aspect-ratio: 16 / 10; min-block-size: 0; } }
+</style>

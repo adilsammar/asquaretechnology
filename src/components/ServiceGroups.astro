@@ -1,0 +1,55 @@
+---
+// "What we do": the 4 service groups as rows (group name, its services with one-line promises, one photo slot).
+// Not cards. The photo side alternates per row on wide screens; the row under the pointer/focus gets the accent rule.
+import Placeholder from './Placeholder.astro';
+import { groups, services } from '../data/services.js';
+const photo = { it: 'network rack photo', security: 'CCTV installation photo', av: 'meeting room photo', workplace: 'office fit-out photo' };
+---
+<div class="sec-head">
+  <div>
+    <h2>What we do</h2>
+    <p>Ten services in four groups, planned and installed by one team so they work together.</p>
+  </div>
+</div>
+<ul class="sg">
+  {groups.map((g) => (
+    <li class="sg__row">
+      <div class="sg__copy">
+        <h3>{g.name}</h3>
+        <ul class="sg__list">
+          {services.filter((s) => s.group === g.id).map((s) => (
+            <li><a href={`/${s.slug}/`}>{s.name}</a><p>{s.promise}</p></li>
+          ))}
+        </ul>
+      </div>
+      <div class="sg__media"><Placeholder note={photo[g.id]} /></div>
+    </li>
+  ))}
+</ul>
+<style>
+  .sg, .sg__list { list-style: none; margin: 0; padding: 0; }
+  .sg { display: grid; gap: clamp(2.5rem, 5vw, 4rem); }
+  .sg__row { position: relative; display: grid; gap: 1.5rem; padding-block-start: 1.75rem; border-block-start: 1px solid rgb(30 43 51 / 14%); }
+  .sg__row::before {
+    content: ''; position: absolute; inset-block-start: -1px; inset-inline-start: 0; inline-size: min(100%, 160px); block-size: 3px;
+    background: var(--grad-line); opacity: 0; transition: opacity 0.3s ease;
+  }
+  .sg__row:hover::before, .sg__row:focus-within::before { opacity: 1; }
+  h3 { margin: 0 0 0.75rem; font-size: 1.75rem; }
+  .sg__list { display: grid; gap: 1rem 2.5rem; }
+  .sg__list a {
+    display: inline-flex; align-items: center; min-block-size: 44px;
+    color: var(--ink); font-weight: 600; font-size: 1.1rem; text-decoration: underline;
+    text-decoration-color: #9FB3BA; text-decoration-thickness: 1.5px; text-underline-offset: 4px;
+    transition: text-underline-offset 0.2s ease, text-decoration-color 0.2s ease;
+  }
+  .sg__list a:hover { text-decoration-color: var(--ink); text-underline-offset: 6px; }
+  .sg__list p { margin: 0; max-inline-size: 44ch; color: var(--muted); }
+  .sg__media :global(.ph) { aspect-ratio: 16 / 10; }
+  @media (min-width: 861px) {
+    .sg__row { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+    .sg__row:nth-child(even) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .sg__row:nth-child(even) .sg__media { order: -1; }
+    .sg__list { grid-template-columns: 1fr 1fr; }
+  }
+</style>

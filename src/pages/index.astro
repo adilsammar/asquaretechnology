@@ -5,9 +5,23 @@ import DuskMesh from '../components/DuskMesh.astro';
 import SystemDrawing from '../components/SystemDrawing.astro';
 import LogoMarquee from '../components/LogoMarquee.astro';
 import SystemSection from '../components/SystemSection.astro';
+import Section from '../components/Section.astro';
+import ServiceGroups from '../components/ServiceGroups.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import ProcessSteps from '../components/ProcessSteps.astro';
+import Testimonials from '../components/Testimonials.astro';
+import Industries from '../components/Industries.astro';
+import BrandGrid from '../components/BrandGrid.astro';
+import StatsBand from '../components/StatsBand.astro';
 import { clients } from '../data/clients.js';
 import { contact, stats } from '../data/facts.js';
 const projects = stats[0];
+// ponytail: placeholder frames until Task 9 feeds the projects collection into the same <ProjectCard>s
+const featured = [
+  { title: 'Delayed-egress door system', service: 'Access control', note: 'delayed-egress project', size: 'large' },
+  { title: 'Conference room AV integration', service: 'Audio-visual', note: 'conference room AV project', size: 'small' },
+  { title: 'Commercial CCTV installation', service: 'CCTV', note: 'commercial CCTV project', size: 'small' },
+] as const;
 ---
 <Layout
   title="IT, Security & AV Systems in Sharjah, UAE & Canada | Asquare Technologies"
@@ -34,7 +48,23 @@ const projects = stats[0];
     </div>
     <div class="hero__logos"><LogoMarquee items={clients} /></div>
   </section>
+  <Section tone="white"><ServiceGroups /></Section>
   <SystemSection />
+  <Section tone="white">
+    <div class="sec-head">
+      <div>
+        <h2>Featured projects</h2>
+        <p>A few of the sites we have designed, installed and handed over.</p>
+      </div>
+      <Button href="/projects/" variant="ghost" size="sm">See all projects</Button>
+    </div>
+    <div class="featured">{featured.map((p) => <ProjectCard {...p} />)}</div>
+  </Section>
+  <Section><ProcessSteps /></Section>
+  <Section tone="white"><Testimonials /></Section>
+  <Section><Industries /></Section>
+  <Section tone="white"><BrandGrid /></Section>
+  <StatsBand />
 </Layout>
 
 <style>
@@ -52,6 +82,11 @@ const projects = stats[0];
   .proof p { margin: 0; }
   .proof strong { display: block; color: var(--on-dark); font: 800 26px / 1.2 var(--font-display); font-stretch: 110%; letter-spacing: -0.02em; }
   .hero__logos { max-inline-size: var(--max); margin-inline: auto; padding: 20px var(--gutter); border-block-start: 1px solid rgb(255 255 255 / 12%); }
+  .featured { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); }
+  @media (min-width: 861px) {
+    .featured { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto auto; }
+    .featured > :global(:first-child) { grid-row: span 2; }
+  }
   @media (max-width: 860px) {
     .hero__in { grid-template-columns: 1fr; gap: 32px; }
     .hero__in > * { min-inline-size: 0; }

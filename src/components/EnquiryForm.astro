@@ -6,15 +6,16 @@ import { services } from '../data/services.js';
 import { clients } from '../data/clients.js';
 import { testimonials } from '../data/testimonials.js';
 import { contact } from '../data/facts.js';
-interface Props { service?: string; tone?: 'light' | 'dark'; id?: string }
-const { service = '', tone = 'light', id = 'enquiry' } = Astro.props;
+// proof={false} drops the logos + quote aside (e.g. on the home page, which already shows both).
+interface Props { service?: string; tone?: 'light' | 'dark'; id?: string; proof?: boolean }
+const { service = '', tone = 'light', id = 'enquiry', proof: showProof = true } = Astro.props;
 const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT;
 const logos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/clients/*.webp', { eager: true });
 const proof = ['al-khalil-group', 'office-flux', 'service-4u', 'tolia'].map((cid) => clients.find((c) => c.id === cid)!);
 const quote = testimonials[0];
 const wa = `https://wa.me/${contact.whatsapp}`;
 ---
-<div class={`enq enq--${tone}`}>
+<div class:list={['enq', `enq--${tone}`, { 'enq--solo': !showProof }]}>
   <div class="enq__main">
   <!-- No endpoint: the form is hidden until JS un-hides it, so without JS the WhatsApp link is the only path and no field is ever sent in a URL. -->
   <form id={id} class="enq__form" method={endpoint ? 'post' : undefined} action={endpoint || undefined} data-endpoint={endpoint || undefined} hidden={!endpoint}>
@@ -52,7 +53,7 @@ const wa = `https://wa.me/${contact.whatsapp}`;
   </form>
   <p class="enq__alt"><a href={wa}>Message us on WhatsApp</a><br />Or call {contact.phoneUae}</p>
   </div>
-  <aside class="enq__proof" aria-label="Who we work with">
+  {showProof && <aside class="enq__proof" aria-label="Who we work with">
     <ul class="enq__logos">
       {proof.map((c) => <li><Image src={logos[`/src/assets/${c.logo}`].default} alt={c.name} width={200} height={150} loading="lazy" /></li>)}
     </ul>
@@ -60,13 +61,13 @@ const wa = `https://wa.me/${contact.whatsapp}`;
       <blockquote><p>{quote.quote}</p></blockquote>
       <figcaption>{quote.name}, {quote.company}</figcaption>
     </figure>
-  </aside>
+  </aside>}
 </div>
 <script>import '../scripts/enquiry-client.js';</script>
 <style>
   .enq { --fg: var(--ink); --fg-muted: var(--muted); --enq-err: var(--err); display: grid; gap: 2.5rem; align-items: start; }
   .enq--dark { --fg: var(--on-dark); --fg-muted: var(--on-dark-muted); --enq-err: var(--err-on-dark); }
-  @media (min-width: 900px) { .enq { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 4rem; } }
+  @media (min-width: 900px) { .enq:not(.enq--solo) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 4rem; } }
   .enq__form[hidden] { display: none; }
   .enq__form { display: grid; gap: 1.25rem 1.5rem; }
   @media (min-width: 600px) { .enq__form { grid-template-columns: 1fr 1fr; } .f--wide { grid-column: 1 / -1; } }

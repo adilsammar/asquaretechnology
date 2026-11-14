@@ -1,0 +1,47 @@
+---
+// Final dusk band: stats (count up once on view; static numbers without JS or under reduced motion) + the enquiry form.
+import EnquiryForm from './EnquiryForm.astro';
+import { stats } from '../data/facts.js';
+---
+<section class="sb" aria-labelledby="sb-h">
+  <div class="sb__panel" data-reveal>
+    <div class="sb__intro">
+      <h2 id="sb-h">Planning a new office, upgrade or security project?</h2>
+      <p class="sb__sub">Tell us about the site and we'll come and look.</p>
+      <ul class="sb__stats">
+        {stats.map((s) => (
+          <li>
+            <strong><span aria-hidden="true" data-count={s.value} data-suffix={s.suffix}>{s.value}{s.suffix}</span><span class="sr">{s.value}{s.suffix}</span></strong>
+            <span>{s.label}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <EnquiryForm tone="dark" proof={false} />
+  </div>
+</section>
+<script>import '../scripts/count-client.js';</script>
+<style>
+  .sb { padding: clamp(3.5rem, 8vw, 7rem) var(--gutter); background: var(--paper); }
+  .sb__panel {
+    max-inline-size: calc(var(--max) - 2 * var(--gutter)); margin-inline: auto; box-sizing: border-box;
+    display: grid; gap: clamp(2rem, 4vw, 4rem); padding: clamp(1.75rem, 5vw, 3.5rem);
+    border-radius: var(--radius-panel); color: var(--on-dark);
+    background:
+      radial-gradient(55% 60% at 100% 0%, rgb(255 154 60 / 20%), transparent 70%),
+      radial-gradient(60% 70% at 0% 100%, rgb(31 94 110 / 55%), transparent 70%),
+      var(--dusk-base);
+  }
+  h2 { margin: 0; max-inline-size: 18ch; font-size: clamp(1.8rem, 3vw, 2.6rem); }
+  .sb__sub { margin: 0.9rem 0 0; color: var(--on-dark-muted); font-size: 19px; max-inline-size: 36ch; }
+  .sb__stats { list-style: none; margin: 2.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, max-content)); gap: 1.25rem clamp(1.25rem, 4vw, 2.25rem); }
+  .sb__stats li { display: grid; align-content: start; gap: 0.2rem; color: var(--on-dark-muted); font-size: 0.95rem; }
+  .sb__stats strong { color: var(--on-dark); font: 800 clamp(2rem, 3.4vw, 2.75rem) / 1 var(--font-display); font-stretch: 110%; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (min-width: 1024px) {
+    .sb__panel { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .sb__intro { display: flex; flex-direction: column; }
+    .sb__stats { margin-block-start: auto; padding-block-start: 2.5rem; }
+  }
+  @media (max-width: 480px) { .sb { padding-inline: 16px; } }
+</style>

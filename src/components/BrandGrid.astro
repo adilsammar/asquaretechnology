@@ -1,0 +1,40 @@
+---
+// "Brands we install and support": logos grouped by system. Grayscale until hover on pointer devices; full colour on touch.
+import { Image } from 'astro:assets';
+import { brands, brandCategories } from '../data/brands.js';
+const logos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/brands/*.webp', { eager: true });
+const src = (logo: string) => logos[`/src/assets/${logo}`].default;
+---
+<div class="sec-head">
+  <div>
+    <h2>Brands we install and support</h2>
+    <p>Equipment we know well enough to install, configure and maintain after handover.</p>
+  </div>
+</div>
+<div class="bg">
+  {brandCategories.map((c) => (
+    <section class="bg__row" aria-labelledby={`bg-${c.id}`}>
+      <h3 id={`bg-${c.id}`}>{c.name}</h3>
+      <ul>
+        {brands.filter((b) => b.category === c.id).map((b) => (
+          <li><Image src={src(b.logo)} alt={b.name} width={120} height={120} loading="lazy" /></li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>
+<style>
+  .bg { display: grid; }
+  .bg__row { display: grid; gap: 0.75rem 2rem; padding-block: 1.25rem; border-block-start: 1px solid rgb(30 43 51 / 14%); }
+  h3 { margin: 0; font-size: 1.2rem; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 0.6rem; }
+  li { max-inline-size: 120px; padding: 6px; background: var(--white); border-radius: 10px; box-shadow: var(--shadow-soft); }
+  img { display: block; inline-size: 100%; block-size: auto; border-radius: 6px; transition: filter 0.25s ease, opacity 0.25s ease; }
+  @media (hover: hover) {
+    img { filter: grayscale(1); opacity: 0.8; }
+    li:hover img { filter: none; opacity: 1; }
+  }
+  @media (min-width: 861px) {
+    .bg__row { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); align-items: center; }
+  }
+</style>

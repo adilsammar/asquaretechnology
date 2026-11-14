@@ -13,3 +13,19 @@ test('home title does not duplicate the brand', () => {
   const d = html.match(/<meta name="description" content="([^"]+)"/)[1];
   assert.ok(d.length >= 150 && d.length <= 160, `description ${d.length} chars`);
 });
+test('home sections in order', () => {
+  const heads = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => m[1].trim());
+  const want = ['Your office is one system', 'How we work', 'Brands we install and support', 'Planning a new office, upgrade or security project?'];
+  const idx = want.map((h) => heads.indexOf(h));
+  assert.ok(idx.every((i) => i >= 0), `missing: ${want.filter((_, i) => idx[i] < 0)}`);
+  assert.deepEqual([...idx].sort((a, b) => a - b), idx);
+});
+test('home content: industries links, project slots, verbatim quotes', async () => {
+  const { industries } = await import('../src/data/industries.js');
+  const { testimonials } = await import('../src/data/testimonials.js');
+  for (const i of industries) assert.ok(html.includes(`href="/projects/?industry=${i.id}"`), i.id);
+  for (const n of ['delayed-egress project', 'conference room AV project', 'commercial CCTV project']) assert.ok(html.includes(n), n);
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/'/g, '&#39;');
+  for (const t of testimonials) assert.ok(html.includes(t.quote) || html.includes(esc(t.quote)), t.name);
+  assert.ok(!html.includes('→'));
+});

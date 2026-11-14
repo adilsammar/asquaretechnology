@@ -4,7 +4,10 @@ interface Props { note: string | { todo: string }; kind?: 'photo' | 'text' | 'lo
 const { note, kind = 'photo' } = Astro.props;
 // never leak the raw TODO( marker into the HTML
 const raw = typeof note === 'string' ? note : note.todo;
-const clean = raw.replace(/TODO\(\s*(client:)?\s*/gi, '').replace(/\)$/, '').trim();
+const hadMarker = /TODO\(/i.test(raw);
+let clean = raw.replace(/TODO\(\s*(client:)?\s*/gi, '');
+if (hadMarker) clean = clean.replace(/\)$/, '');
+clean = clean.trim();
 ---
 <div class={`ph ph--${kind}`} data-note={clean}>
   <CableTag text={`Coming soon: ${clean}`} />

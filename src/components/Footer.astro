@@ -1,0 +1,50 @@
+---
+import { nav } from '../data/nav.js';
+import { contact, offices } from '../data/facts.js';
+const year = new Date().getFullYear();
+const p = { fill: 'currentColor', 'aria-hidden': 'true', width: 20, height: 20, viewBox: '0 0 24 24' };
+---
+<footer class="ftr">
+  <div class="ftr__in">
+    <div class="ftr__cols">
+      {nav.footer.map((c) => (
+        <div><h2 class="ftr__h">{c.title}</h2><ul>{c.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul></div>
+      ))}
+    </div>
+    <div class="ftr__offices">
+      {offices.map((o) => (
+        <address>
+          <strong>{o.label}</strong>
+          <span>{o.address}</span>
+          <a href={`tel:${o.tel}`}>{o.phone}</a>
+        </address>
+      ))}
+      <div class="ftr__contact">
+        <a href={`https://wa.me/${contact.whatsapp}`} rel="noopener">WhatsApp {contact.phoneUae}</a>
+        <a href={`mailto:${contact.email}`}>{contact.email}</a>
+        <div class="ftr__social">
+          <a href={contact.linkedin} aria-label="Asquare Technologies on LinkedIn" rel="noopener"><svg {...p}><path d="M4.980 3.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5ZM3 9.500h4V21H3V9.500Zm6.500 0h3.800v1.600c.600-1 1.900-1.900 3.800-1.900 4 0 4.900 2.600 4.900 6V21h-4v-5c0-1.300 0-3-1.900-3s-2.100 1.400-2.100 2.900V21h-4V9.500Z"/></svg></a>
+          <a href={contact.instagram} aria-label="Asquare Technologies on Instagram" rel="noopener"><svg {...p}><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm5 3.500a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9Zm0 2a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5ZM17.500 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <p class="ftr__legal">© {year} Asquare Technologies · <a href="/privacy-policy/">Privacy policy</a> · <a href="/terms/">Terms</a></p>
+  </div>
+</footer>
+<style>
+  .ftr { background: radial-gradient(60% 80% at 85% 0%, rgb(31 94 110 / 45%), transparent 70%), radial-gradient(40% 50% at 10% 100%, rgb(255 154 60 / 10%), transparent 70%), var(--dusk-base); color: var(--on-dark-muted); padding-block: clamp(3rem, 6vw, 5rem) 2rem; }
+  .ftr__in { max-inline-size: var(--max); margin-inline: auto; padding-inline: var(--gutter); display: grid; gap: 2.5rem; }
+  .ftr__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 2rem; }
+  .ftr__h { margin: 0 0 0.75rem; font: 700 1.05rem var(--font-display); color: var(--on-dark); }
+  .ftr ul { list-style: none; margin: 0; padding: 0; }
+  .ftr a { color: var(--on-dark-muted); text-decoration: none; display: inline-block; padding-block: 0.3rem; min-block-size: 32px; }
+  .ftr a:hover { color: var(--on-dark); text-decoration: underline; }
+  .ftr__offices { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2rem; padding-block-start: 2rem; border-block-start: 1px solid var(--dusk-slate); }
+  address { font-style: normal; display: grid; gap: 0.2rem; align-content: start; }
+  address strong, .ftr__contact a:first-child { color: var(--on-dark); }
+  .ftr__contact { display: grid; gap: 0.2rem; align-content: start; }
+  .ftr__social { display: flex; gap: 0.5rem; }
+  .ftr__social a { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; }
+  .ftr__legal { margin: 0; padding-block-start: 1.5rem; border-block-start: 1px solid var(--dusk-slate); font-size: 0.9rem; }
+  .ftr__legal a { padding: 0; min-block-size: 0; }
+</style>

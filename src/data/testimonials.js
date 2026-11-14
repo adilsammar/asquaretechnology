@@ -1,4 +1,4 @@
-// Quotes are verbatim from the live homepage (casing fixed only). Surnames/roles: TODO(client).
+// Quotes are verbatim from the live homepage (casing fixed only). Surnames and roles still need client confirmation.
 export const testimonials = [
   { name: 'Hari Haram', company: 'Al Khalil Group, Dubai', services: ['Networking', 'CCTV'], quote: 'Professional networking and CCTV solutions delivered on time with excellent support. Our office now has a strong network infrastructure and a secure CCTV system. Highly recommended for reliable IT and surveillance solutions.' },
   { name: 'Mustafa', company: 'Service 4U', services: ['AMC', 'Networking', 'CCTV'], quote: 'Efficient annual maintenance services that keeps our IT network, CCTV and vehicle detection systems running flawlessly all year. Reliable AMC support, quick response and zero downtime issues' },

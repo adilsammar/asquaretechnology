@@ -1,0 +1,12 @@
+---
+interface Props { tone?: 'paper' | 'white' | 'dusk'; id?: string }
+const { tone = 'paper', id } = Astro.props;
+---
+<section id={id} class={`sec sec--${tone}`}><div class="sec__in"><slot /></div></section>
+<style>
+  .sec { padding-block: clamp(3.5rem, 8vw, 7rem); }
+  .sec--paper { background: var(--paper); color: var(--ink); }
+  .sec--white { background: var(--white); color: var(--ink); }
+  .sec--dusk { background: var(--dusk-base); color: var(--on-dark); }
+  .sec__in { max-inline-size: var(--max); margin-inline: auto; padding-inline: var(--gutter); }
+</style>

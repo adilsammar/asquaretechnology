@@ -1,0 +1,15 @@
+---
+interface Props { href: string; variant?: 'primary' | 'ghost' | 'ghost-dark'; size?: 'md' | 'sm' }
+const { href, variant = 'primary', size = 'md', ...rest } = Astro.props;
+---
+<a href={href} class={`btn btn--${variant} btn--${size}`} {...rest}><slot /></a>
+<style>
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-block-size: 48px; padding-inline: 1.5rem; border-radius: 999px; font: 600 1rem/1 var(--font-body); text-decoration: none; border: 2px solid transparent; transition: transform .15s, box-shadow .15s; }
+  .btn--sm { padding-inline: 1.1rem; font-size: 0.95rem; }
+  .btn--primary { background: var(--grad-cta); color: var(--on-cta); }
+  .btn--primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgb(255 107 26 / 35%); }
+  .btn--ghost { color: var(--ink); border-color: var(--ink); }
+  .btn--ghost:hover { background: var(--ink); color: var(--on-dark); }
+  .btn--ghost-dark { color: var(--on-dark); border-color: var(--on-dark-muted); }
+  .btn--ghost-dark:hover { background: var(--on-dark); color: var(--dusk-base); }
+</style>

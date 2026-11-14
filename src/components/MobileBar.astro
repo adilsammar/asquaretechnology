@@ -1,0 +1,22 @@
+---
+import { contact } from '../data/facts.js';
+---
+<div class="mbar" id="mbar">
+  <a class="mbar__a mbar__a--cta" href="/contact/">Site survey</a>
+  <a class="mbar__a mbar__a--wa" href={`https://wa.me/${contact.whatsapp}`} rel="noopener">WhatsApp</a>
+</div>
+<script>
+  // progressive enhancement: hide the bar while the enquiry form is on screen
+  const target = document.getElementById('enquiry'); const bar = document.getElementById('mbar');
+  if (target && bar && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => { bar.hidden = e.isIntersecting; }).observe(target);
+</script>
+<style>
+  .mbar { display: none; }
+  @media (max-width: 768px) {
+    .mbar { display: flex; gap: 8px; position: sticky; inset-block-end: 0; z-index: 40; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--dusk-base); border-block-start: 1px solid var(--dusk-slate); }
+    .mbar[hidden] { display: none; }
+    .mbar__a { flex: 1; display: grid; place-items: center; min-block-size: 48px; border-radius: 999px; font: 600 1rem var(--font-body); text-decoration: none; }
+    .mbar__a--cta { background: var(--grad-cta); color: var(--on-cta); }
+    .mbar__a--wa { border: 2px solid var(--on-dark-muted); color: var(--on-dark); }
+  }
+</style>

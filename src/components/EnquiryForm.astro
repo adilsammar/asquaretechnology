@@ -67,6 +67,7 @@ const wa = `https://wa.me/${contact.whatsapp}`;
   .enq { --fg: var(--ink); --fg-muted: var(--muted); --enq-err: var(--err); display: grid; gap: 2.5rem; align-items: start; }
   .enq--dark { --fg: var(--on-dark); --fg-muted: var(--on-dark-muted); --enq-err: var(--err-on-dark); }
   @media (min-width: 900px) { .enq { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 4rem; } }
+  .enq__form[hidden] { display: none; }
   .enq__form { display: grid; gap: 1.25rem 1.5rem; }
   @media (min-width: 600px) { .enq__form { grid-template-columns: 1fr 1fr; } .f--wide { grid-column: 1 / -1; } }
   .f { display: grid; gap: 0.4rem; align-content: start; }

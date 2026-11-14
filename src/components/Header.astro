@@ -32,7 +32,7 @@ const phoneIcon = 'M6.6 10.800a15 15 0 0 0 6.600 6.600l2.200-2.200a1 1 0 0 1 1-.
       <summary aria-label="Menu">
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
       </summary>
-      <div class="mnav__panel">
+      <nav class="mnav__panel" aria-label="Mobile">
         {nav.header.map((item) => item.mega ? (
           <details class="mnav__sub">
             <summary>{item.label}</summary>
@@ -41,14 +41,18 @@ const phoneIcon = 'M6.6 10.800a15 15 0 0 0 6.600 6.600l2.200-2.200a1 1 0 0 1 1-.
         ) : <a href={item.href}>{item.label}</a>)}
         <a href={`tel:${contact.telUae}`}>{contact.phoneUae}</a>
         <Button href={nav.cta.href}>{nav.cta.label}</Button>
-      </div>
+      </nav>
     </details>
   </div>
 </header>
 <script>
   // progressive enhancement: Escape closes any open menu
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') document.querySelectorAll('.hdr details[open]').forEach((d) => d.removeAttribute('open'));
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('.hdr details[open]').forEach((d) => {
+      if (d.contains(document.activeElement)) d.querySelector('summary').focus();
+      d.removeAttribute('open');
+    });
   });
 </script>
 <style>
@@ -66,18 +70,20 @@ const phoneIcon = 'M6.6 10.800a15 15 0 0 0 6.600 6.600l2.200-2.200a1 1 0 0 1 1-.
   .mega__panel { position: absolute; inset-block-start: 100%; inset-inline-start: 0; inline-size: min(880px, 90vw); display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; padding: 1.75rem; background: var(--dusk-base); color: var(--on-dark); border-radius: var(--radius-panel); box-shadow: 0 20px 50px rgb(0 0 0 / 35%); }
   .mega__h { margin: 0 0 0.5rem; font: 700 1rem var(--font-display); color: var(--dusk-amber); }
   .mega__panel ul, .mnav__panel ul { list-style: none; margin: 0; padding: 0; }
-  .mega__panel li a { display: block; padding-block: 0.4rem; color: var(--on-dark); text-decoration: none; font-size: 0.95rem; }
+  .mega__panel li a { display: flex; align-items: center; min-block-size: 44px; color: var(--on-dark); text-decoration: none; font-size: 0.95rem; }
   .mega__panel li a:hover { text-decoration: underline; }
-  .mega__all { grid-column: 1 / -1; color: var(--on-dark-muted); }
+  .mega__all { grid-column: 1 / -1; display: inline-flex; align-items: center; min-block-size: 44px; color: var(--on-dark-muted); }
   .mnav { display: none; }
   @media (max-width: 1100px) { .phone { display: none; } }
-  @media (max-width: 768px) {
+  .cta { white-space: nowrap; }
+  .cta :global(.btn) { white-space: nowrap; }
+  @media (max-width: 1023px) {
     .dnav, .cta { display: none; }
     .mnav { display: block; }
     .mnav > summary { display: grid; place-items: center; inline-size: 48px; block-size: 48px; cursor: pointer; list-style: none; }
     .mnav__panel { position: absolute; inset-inline: 0; inset-block-start: 100%; max-block-size: calc(100vh - 70px); overflow: auto; display: flex; flex-direction: column; gap: 0.25rem; padding: 1rem var(--gutter) 1.5rem; background: var(--dusk-base); color: var(--on-dark); }
     .mnav__panel > a:not(.btn), .mnav__sub > summary { display: flex; align-items: center; min-block-size: 48px; color: var(--on-dark); text-decoration: none; font-size: 1.1rem; font-weight: 500; cursor: pointer; }
-    .mnav__sub li a { display: block; padding-block: 0.65rem; padding-inline-start: 0.75rem; color: var(--on-dark-muted); text-decoration: none; }
+    .mnav__sub li a { display: flex; align-items: center; min-block-size: 44px; padding-inline-start: 0.75rem; color: var(--on-dark-muted); text-decoration: none; }
     .mnav__sub .mega__h { margin-block-start: 0.75rem; }
   }
 </style>

@@ -13,19 +13,19 @@ const src = (logo: string) => logos[`/src/assets/${logo}`].default;
 </div>
 <div class="bg">
   {brandCategories.map((c) => (
-    <section class="bg__row" aria-labelledby={`bg-${c.id}`}>
-      <h3 id={`bg-${c.id}`}>{c.name}</h3>
+    <div class="bg__row">
+      <h3>{c.name}</h3>
       <ul>
         {brands.filter((b) => b.category === c.id).map((b) => (
           <li><Image src={src(b.logo)} alt={b.name} width={120} height={120} loading="lazy" /></li>
         ))}
       </ul>
-    </section>
+    </div>
   ))}
 </div>
 <style>
   .bg { display: grid; }
-  .bg__row { display: grid; gap: 0.75rem 2rem; padding-block: 1.25rem; border-block-start: 1px solid rgb(30 43 51 / 14%); }
+  .bg__row { display: grid; gap: 0.75rem 2rem; padding-block: 1.25rem; border-block-start: 1px solid var(--rule); }
   h3 { margin: 0; font-size: 1.2rem; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 0.6rem; }
   li { max-inline-size: 120px; padding: 6px; background: var(--white); border-radius: 10px; box-shadow: var(--shadow-soft); }

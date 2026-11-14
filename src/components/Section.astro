@@ -1,8 +1,9 @@
 ---
-interface Props { tone?: 'paper' | 'white' | 'dusk'; id?: string }
-const { tone = 'paper', id } = Astro.props;
+// reveal={false} opts out of the section reveal (src/scripts/reveal-client.js).
+interface Props { tone?: 'paper' | 'white' | 'dusk'; id?: string; reveal?: boolean }
+const { tone = 'paper', id, reveal = true } = Astro.props;
 ---
-<section id={id} class={`sec sec--${tone}`}><div class="sec__in" data-reveal><slot /></div></section>
+<section id={id} class={`sec sec--${tone}`}><div class="sec__in" data-reveal={reveal ? '' : undefined}><slot /></div></section>
 <style>
   .sec { padding-block: clamp(3.5rem, 8vw, 7rem); }
   .sec--paper { background: var(--paper); color: var(--ink); }

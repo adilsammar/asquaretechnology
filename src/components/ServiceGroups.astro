@@ -8,7 +8,7 @@ const photo = { it: 'network rack photo', security: 'CCTV installation photo', a
 <div class="sec-head">
   <div>
     <h2>What we do</h2>
-    <p>Ten services in four groups, planned and installed by one team so they work together.</p>
+    <p>{services.length} services in {groups.length} groups, planned and installed by one team so they work together.</p>
   </div>
 </div>
 <ul class="sg">
@@ -18,7 +18,7 @@ const photo = { it: 'network rack photo', security: 'CCTV installation photo', a
         <h3>{g.name}</h3>
         <ul class="sg__list">
           {services.filter((s) => s.group === g.id).map((s) => (
-            <li><a href={`/${s.slug}/`}>{s.name}</a><p>{s.promise}</p></li>
+            <li><a class="link-u" href={`/${s.slug}/`}>{s.name}</a><p>{s.promise}</p></li>
           ))}
         </ul>
       </div>
@@ -29,7 +29,7 @@ const photo = { it: 'network rack photo', security: 'CCTV installation photo', a
 <style>
   .sg, .sg__list { list-style: none; margin: 0; padding: 0; }
   .sg { display: grid; gap: clamp(2.5rem, 5vw, 4rem); }
-  .sg__row { position: relative; display: grid; gap: 1.5rem; padding-block-start: 1.75rem; border-block-start: 1px solid rgb(30 43 51 / 14%); }
+  .sg__row { position: relative; display: grid; gap: 1.5rem; padding-block-start: 1.75rem; border-block-start: 1px solid var(--rule); }
   .sg__row::before {
     content: ''; position: absolute; inset-block-start: -1px; inset-inline-start: 0; inline-size: min(100%, 160px); block-size: 3px;
     background: var(--grad-line); opacity: 0; transition: opacity 0.3s ease;
@@ -37,13 +37,7 @@ const photo = { it: 'network rack photo', security: 'CCTV installation photo', a
   .sg__row:hover::before, .sg__row:focus-within::before { opacity: 1; }
   h3 { margin: 0 0 0.75rem; font-size: 1.75rem; }
   .sg__list { display: grid; gap: 1rem 2.5rem; }
-  .sg__list a {
-    display: inline-flex; align-items: center; min-block-size: 44px;
-    color: var(--ink); font-weight: 600; font-size: 1.1rem; text-decoration: underline;
-    text-decoration-color: #9FB3BA; text-decoration-thickness: 1.5px; text-underline-offset: 4px;
-    transition: text-underline-offset 0.2s ease, text-decoration-color 0.2s ease;
-  }
-  .sg__list a:hover { text-decoration-color: var(--ink); text-underline-offset: 6px; }
+  .sg__list a { display: inline-flex; align-items: center; min-block-size: 44px; font-size: 1.1rem; }
   .sg__list p { margin: 0; max-inline-size: 44ch; color: var(--muted); }
   .sg__media :global(.ph) { aspect-ratio: 16 / 10; }
   @media (min-width: 861px) {

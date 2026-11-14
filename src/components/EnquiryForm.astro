@@ -6,16 +6,17 @@ import { services } from '../data/services.js';
 import { clients } from '../data/clients.js';
 import { testimonials } from '../data/testimonials.js';
 import { contact } from '../data/facts.js';
-// proof={false} drops the logos + quote aside (e.g. on the home page, which already shows both).
-interface Props { service?: string; tone?: 'light' | 'dark'; id?: string; proof?: boolean }
-const { service = '', tone = 'light', id = 'enquiry', proof: showProof = true } = Astro.props;
+// proof: 'full' = client logos + quote beside the form; 'logos' = the logo row only, below the form
+// (e.g. the home page, which already shows the quote in Testimonials); false = none.
+interface Props { service?: string; tone?: 'light' | 'dark'; id?: string; proof?: 'full' | 'logos' | false }
+const { service = '', tone = 'light', id = 'enquiry', proof: proofMode = 'full' } = Astro.props;
 const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT;
 const logos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/clients/*.webp', { eager: true });
 const proof = ['al-khalil-group', 'office-flux', 'service-4u', 'tolia'].map((cid) => clients.find((c) => c.id === cid)!);
 const quote = testimonials[0];
 const wa = `https://wa.me/${contact.whatsapp}`;
 ---
-<div class:list={['enq', `enq--${tone}`, { 'enq--solo': !showProof }]}>
+<div class:list={['enq', `enq--${tone}`, { 'enq--solo': proofMode !== 'full' }]}>
   <div class="enq__main">
   <!-- No endpoint: the form is hidden until JS un-hides it, so without JS the WhatsApp link is the only path and no field is ever sent in a URL. -->
   <form id={id} class="enq__form" method={endpoint ? 'post' : undefined} action={endpoint || undefined} data-endpoint={endpoint || undefined} hidden={!endpoint}>
@@ -53,14 +54,14 @@ const wa = `https://wa.me/${contact.whatsapp}`;
   </form>
   <p class="enq__alt"><a href={wa}>Message us on WhatsApp</a><br />Or call {contact.phoneUae}</p>
   </div>
-  {showProof && <aside class="enq__proof" aria-label="Who we work with">
+  {proofMode && <aside class="enq__proof" aria-label="Who we work with">
     <ul class="enq__logos">
       {proof.map((c) => <li><Image src={logos[`/src/assets/${c.logo}`].default} alt={c.name} width={200} height={150} loading="lazy" /></li>)}
     </ul>
-    <figure>
+    {proofMode === 'full' && <figure>
       <blockquote><p>{quote.quote}</p></blockquote>
       <figcaption>{quote.name}, {quote.company}</figcaption>
-    </figure>
+    </figure>}
   </aside>}
 </div>
 <script>import '../scripts/enquiry-client.js';</script>
@@ -86,6 +87,7 @@ const wa = `https://wa.me/${contact.whatsapp}`;
   .enq__status { margin: 0.75rem 0 0; color: var(--fg); }
   .enq__status a { color: inherit; text-underline-offset: 3px; }
   .enq__logos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin: 0 0 2rem; padding: 0; list-style: none; }
+  .enq--solo .enq__logos { margin: 0; max-inline-size: 30rem; }
   .enq__logos img { display: block; inline-size: 100%; block-size: 72px; object-fit: contain; background: var(--white); border-radius: 10px; }
   .enq--light .enq__logos img { box-shadow: var(--shadow-soft); }
   .enq__proof figure { margin: 0; color: var(--fg); }

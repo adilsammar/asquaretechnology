@@ -25,3 +25,15 @@ test('no dist page leaks TODO(; home has FAB and header details', () => {
   assert.match(html, /aria-label="Chat on WhatsApp"/);
   assert.match(html, /<header[\s\S]*<details[\s\S]*<\/header>/);
 });
+test('home enquiry band keeps client-logo proof next to the form', async () => {
+  const { clients } = await import('../src/data/clients.js');
+  const html = readFileSync('dist/index.html', 'utf8');
+  const band = html.slice(html.indexOf('id="enquiry"'), html.indexOf('</section>', html.indexOf('id="enquiry"')));
+  const names = new Set(clients.map((c) => c.name));
+  const alts = [...band.matchAll(/<img[^>]*\salt="([^"]+)"/g)].map((m) => m[1]).filter((a) => names.has(a));
+  assert.ok(alts.length >= 4, `logos: ${alts.length}`);
+});
+test('contact page form keeps the full proof aside (logos + quote)', () => {
+  const html = readFileSync('dist/contact/index.html', 'utf8');
+  assert.match(html, /class="enq__proof[^"]*"[\s\S]*<blockquote[ >]/);
+});

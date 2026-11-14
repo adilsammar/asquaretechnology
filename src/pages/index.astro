@@ -1,6 +1,58 @@
 ---
 import Layout from '../components/Layout.astro';
+import Button from '../components/Button.astro';
+import DuskMesh from '../components/DuskMesh.astro';
+import SystemDrawing from '../components/SystemDrawing.astro';
+import LogoMarquee from '../components/LogoMarquee.astro';
+import { clients } from '../data/clients.js';
+import { contact, stats } from '../data/facts.js';
+const projects = stats[0];
 ---
-<Layout title="Asquare Technologies | Asquare Technologies" description="IT, security and AV integration across the UAE and Canada." path="/">
-  <h1>Asquare Technologies</h1>
+<Layout
+  title="IT, Security & AV Systems in Sharjah, UAE & Canada | Asquare Technologies"
+  description="Asquare Technologies designs, installs and supports networks, CCTV, door access, meeting rooms and screens for businesses in Sharjah, the UAE and Canada."
+  path="/"
+  dark
+>
+  <section class="hero">
+    <DuskMesh />
+    <div class="hero__in">
+      <div class="hero__copy">
+        <h1>Your office runs on systems. We make them work as one.</h1>
+        <p class="lede">Networks, cameras, door access, meeting rooms and screens for businesses in the UAE and Canada: <strong>designed, installed and supported by one team.</strong></p>
+        <div class="actions">
+          <Button href="/contact/">Request a site survey</Button>
+          <Button href={`https://wa.me/${contact.whatsapp}`} variant="ghost-dark" rel="noopener">WhatsApp us</Button>
+        </div>
+        <div class="proof">
+          <p><strong>{projects.value}{projects.suffix}</strong> {projects.label}</p>
+          <p><strong>Sharjah · Regina</strong> two offices</p>
+        </div>
+      </div>
+      <div class="hero__drawing"><SystemDrawing mode="hero" /></div>
+    </div>
+    <div class="hero__logos"><LogoMarquee items={clients} /></div>
+  </section>
 </Layout>
+
+<style>
+  .hero { position: relative; isolation: isolate; overflow: hidden; background: var(--dusk-base); color: var(--on-dark); }
+  .hero__in {
+    max-inline-size: var(--max); margin-inline: auto;
+    padding: calc(76px + clamp(1.5rem, 4vw, 3rem)) var(--gutter) clamp(2.5rem, 5vw, 3.5rem);
+    display: grid; grid-template-columns: 1fr 1.1fr; gap: 24px; align-items: center;
+  }
+  h1 { margin: 0; font-stretch: 118%; line-height: 1.02; letter-spacing: -0.025em; max-inline-size: 15ch; }
+  .lede { margin: 22px 0 0; font-size: 19px; color: var(--on-dark-muted); max-inline-size: 46ch; }
+  .lede strong { color: var(--on-dark); font-weight: 600; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 30px; }
+  .proof { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-block-start: 34px; color: var(--on-dark-muted); font-size: 14px; }
+  .proof p { margin: 0; }
+  .proof strong { display: block; color: var(--on-dark); font: 800 26px / 1.2 var(--font-display); font-stretch: 110%; letter-spacing: -0.02em; }
+  .hero__logos { max-inline-size: var(--max); margin-inline: auto; padding: 20px var(--gutter); border-block-start: 1px solid rgb(255 255 255 / 12%); }
+  @media (max-width: 860px) {
+    .hero__in { grid-template-columns: 1fr; gap: 32px; }
+    .hero__in > * { min-inline-size: 0; }
+  }
+  @media (max-width: 480px) { .hero__in, .hero__logos { padding-inline: 16px; } }
+</style>

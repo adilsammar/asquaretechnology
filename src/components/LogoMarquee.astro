@@ -1,0 +1,42 @@
+---
+// CSS-only marquee: the list is rendered twice and the track slides by -50%. Reduced motion: static wrapped grid.
+import { Image } from 'astro:assets';
+interface Props { items: { name: string; logo: string }[]; label?: string }
+const { items, label = 'Trusted by businesses across the UAE' } = Astro.props;
+const logos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/clients/*.webp', { eager: true });
+const src = (logo: string) => logos[`/src/assets/${logo}`].default;
+---
+<div class="mq">
+  <p class="mq__label">{label}</p>
+  <div class="mq__view">
+    <div class="mq__track">
+      {[false, true].map((copy) => (
+        <ul class="mq__list" aria-hidden={copy ? 'true' : undefined}>
+          {items.map((c) => (
+            <li><Image src={src(c.logo)} alt={c.name} width={200} height={150} loading="lazy" /></li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+</div>
+<style>
+  .mq { display: flex; align-items: center; gap: 1.5rem; }
+  .mq__label { flex: none; margin: 0; max-inline-size: 13ch; color: var(--on-dark-muted); font-size: 0.95rem; line-height: 1.35; }
+  .mq__view { flex: 1; min-inline-size: 0; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+  .mq__track { display: flex; inline-size: max-content; animation: mq 60s linear infinite; }
+  .mq:hover .mq__track, .mq:focus-within .mq__track { animation-play-state: paused; }
+  .mq__list { display: flex; gap: 1rem; margin: 0; padding: 0 1rem 0 0; list-style: none; }
+  .mq__list img { display: block; inline-size: 88px; block-size: 66px; object-fit: contain; background: var(--white); border-radius: 10px; }
+  @keyframes mq { to { transform: translateX(-50%); } }
+  @media (max-width: 767px) {
+    .mq { flex-direction: column; align-items: stretch; gap: 0.75rem; }
+    .mq__label { max-inline-size: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mq__view { mask-image: none; }
+    .mq__track { inline-size: auto; }
+    .mq__list { flex-wrap: wrap; padding: 0; }
+    .mq__list[aria-hidden] { display: none; }
+  }
+</style>

@@ -2,7 +2,7 @@
 title: Delayed-egress door security
 client: null
 location: null
-year: 2026
+year: null
 services: [best-biometric-access-control-system]
 industry: null
 challenge: null
@@ -12,5 +12,6 @@ photos: []
 quote: null
 draft: false
 featured: true
+order: 1
 ---
 Electrified push bars with 15/30-second delayed egress and instant emergency release; request-to-exit wired into access control; panic hardware with central monitoring.

@@ -12,5 +12,6 @@ photos: []
 quote: null
 draft: false
 featured: true
+order: 3
 ---
 

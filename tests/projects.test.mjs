@@ -29,9 +29,16 @@ test('/clients/ has 14 client and 27 brand logos', async () => {
   assert.equal((html.match(/<h1/g) || []).length, 1);
   assert.ok(!html.includes('TODO(') && !html.includes('→'));
 });
-test('project and clients meta descriptions are 150-160 chars', () => {
-  for (const p of [...slugs.map((s) => `/projects/${s}/`), '/projects/', '/clients/', '/services/']) {
-    const d = read(p).match(/<meta name="description" content="([^"]+)"/)[1].replace(/&amp;/g, '&');
-    assert.ok(d.length >= 150 && d.length <= 160, `${p} ${d.length}`);
+import { readdirSync, statSync } from 'node:fs';
+const walk = (d) => readdirSync(d).flatMap((f) => { const p = `${d}/${f}`; return statSync(p).isDirectory() ? walk(p) : p.endsWith('.html') ? [p] : []; });
+test('every built page has a 150-160 char meta description', () => {
+  for (const f of walk('dist')) {
+    const m = readFileSync(f, 'utf8').match(/<meta name="description" content="([^"]+)"/);
+    if (!m) continue;
+    const d = m[1].replace(/&amp;|&#38;/g, '&');
+    assert.ok(d.length >= 150 && d.length <= 160, `${f} ${d.length}`);
   }
+});
+test('project descriptions have no stray article before the service', () => {
+  for (const s of slugs) assert.doesNotMatch(read(`/projects/${s}/`), /content="[^"]*: an? /);
 });

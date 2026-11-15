@@ -1,7 +1,7 @@
 import { getCollection } from 'astro:content';
 import { bySlug } from '../data/services.js';
 
-export const getProjects = async () => (await getCollection('projects', (p) => !p.data.draft)).sort((a, b) => (b.data.year ?? 0) - (a.data.year ?? 0) || a.id.localeCompare(b.id));
+export const getProjects = async () => (await getCollection('projects', (p) => !p.data.draft)).sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
 
 // Props for <ProjectCard> / <RelatedProjects>.
 export const cardProps = (p) => ({

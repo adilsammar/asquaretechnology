@@ -1,0 +1,52 @@
+---
+import Layout from '../../components/Layout.astro';
+import Section from '../../components/Section.astro';
+import Button from '../../components/Button.astro';
+import { groups, services } from '../../data/services.js';
+---
+<Layout title="IT, Security & AV Services in Sharjah & UAE | Asquare Technologies" description="Networks, cabling, CCTV, door access, meeting rooms, screens and support for businesses in Sharjah, the UAE and Canada, planned and installed by one Asquare team." path="/services/">
+  <Section reveal={false}>
+    <div class="head">
+      <h1>Services</h1>
+      <p>{services.length} services in {groups.length} groups, planned and installed by one team so they work together.</p>
+    </div>
+  </Section>
+  <Section tone="white">
+    <div class="groups">
+      {groups.map((g) => (
+        <div class="g">
+          <h2>{g.name}</h2>
+          <ul>
+            {services.filter((s) => s.group === g.id).map((s) => (
+              <li><a class="link-u" href={`/${s.slug}/`}>{s.name}</a><p>{s.promise}</p></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </Section>
+  <Section>
+    <div class="cta">
+      <h2>Not sure what you need?</h2>
+      <p>Tell us about your site and we will recommend where to start.</p>
+      <Button href="/contact/">Talk to us</Button>
+    </div>
+  </Section>
+</Layout>
+<style>
+  .head { padding-block-start: 76px; }
+  h1 { margin: 0; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; }
+  .head p { margin: 1rem 0 0; font-size: 1.25rem; color: var(--muted); max-inline-size: 46ch; }
+  .groups { display: grid; gap: 3rem; }
+  .g { display: grid; gap: 1rem 3rem; padding-block-start: 1.75rem; border-block-start: 1px solid var(--rule); align-content: start; }
+  h2 { margin: 0; font-size: 1.75rem; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem 2.5rem; }
+  li a { display: inline-flex; align-items: center; min-block-size: 44px; font-size: 1.1rem; }
+  li p { margin: 0; color: var(--muted); max-inline-size: 44ch; }
+  .cta p { margin: 0.75rem 0 1.5rem; color: var(--muted); font-size: 1.15rem; }
+  .cta h2 { font-size: inherit; }
+  @media (min-width: 861px) {
+    .g { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+    .g ul { grid-template-columns: 1fr 1fr; }
+  }
+</style>

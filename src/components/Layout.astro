@@ -20,7 +20,7 @@ const { title, description, path, schema, dark = false } = Astro.props;
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <Seo title={title} description={description} path={path} />
-    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />}
   </head>
   <body class={dark ? 'dark' : undefined}>
     <a class="skip-link" href="#main">Skip to content</a>

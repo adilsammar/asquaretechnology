@@ -64,3 +64,24 @@ test('contact page form keeps the full proof aside (logos + quote)', () => {
   const html = readFileSync('dist/contact/index.html', 'utf8');
   assert.match(html, /class="enq__proof[^"]*"[\s\S]*<blockquote[ >]/);
 });
+test('10 service pages: h1, title, FAQPage, preselected form', async () => {
+  const { services } = await import('../src/data/services.js');
+  assert.equal(services.length, 10);
+  for (const s of services) {
+    assert.ok(existsSync(page(`/${s.slug}/`)), s.slug);
+    const html = readFileSync(page(`/${s.slug}/`), 'utf8');
+    assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, s.slug);
+    const h1 = html.match(/<h1[^>]*>([^<]*)<\/h1>/)[1].replace(/&#38;|&amp;/g, '&');
+    assert.equal(h1, s.name, s.slug);
+    assert.match(html, /<title>[^<]*\| Asquare Technologies<\/title>/, s.slug);
+    if (s.faqs?.length) assert.match(html, /"@type":"FAQPage"/, s.slug);
+    assert.match(html, new RegExp(`<option value="${s.slug}"[^>]*selected`), s.slug);
+  }
+  assert.match(readFileSync(page('/cctv-camera-installation/'), 'utf8'), /Case studies coming soon\. Ask us for references\./);
+});
+test('services overview lists every service and the CTA', async () => {
+  const { services } = await import('../src/data/services.js');
+  const html = readFileSync(page('/services/'), 'utf8');
+  for (const s of services) assert.ok(html.includes(`href="/${s.slug}/"`), s.slug);
+  assert.match(html, /Not sure what you need\?/);
+});

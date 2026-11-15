@@ -1,0 +1,13 @@
+---
+// Task 9 passes real projects; until then the empty state shows.
+import ProjectCard from './ProjectCard.astro';
+interface Props { projects?: { title: string; href?: string; service: string; location?: string; photo?: ImageMetadata | null }[] }
+const { projects = [] } = Astro.props;
+---
+{projects.length
+  ? <div class="rp">{projects.map((p) => <ProjectCard {...p} />)}</div>
+  : <p class="rp__empty">Case studies coming soon. Ask us for references.</p>}
+<style>
+  .rp { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+  .rp__empty { margin: 0; color: var(--muted); font-size: 1.1rem; }
+</style>

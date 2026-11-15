@@ -1,0 +1,96 @@
+---
+import Layout from '../components/Layout.astro';
+import Section from '../components/Section.astro';
+import Button from '../components/Button.astro';
+import ProcessSteps from '../components/ProcessSteps.astro';
+import RelatedProjects from '../components/RelatedProjects.astro';
+import Faq from '../components/Faq.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import { Image } from 'astro:assets';
+import { services } from '../data/services.js';
+import { brands } from '../data/brands.js';
+import { contact } from '../data/facts.js';
+
+export function getStaticPaths() {
+  return services.map((service) => ({ params: { service: service.slug }, props: { service } }));
+}
+const { service } = Astro.props;
+const logos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/brands/*.webp', { eager: true });
+const src = (logo: string) => logos[`/src/assets/${logo}`].default;
+const dims = (m: ImageMetadata) => { const w = Math.min(m.width, 240); return { width: w, height: Math.round((w * m.height) / m.width) }; };
+const svcBrands = service.brands.map((id: string) => brands.find((b) => b.id === id)).filter(Boolean);
+const schema = service.faqs?.length ? {
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: service.faqs.map((f: { q: string; a: string }) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+} : undefined;
+const insights: unknown[] = []; // Task 10 fills this from the blog; the section is hidden while empty
+---
+<Layout title={service.title} description={service.description} path={`/${service.slug}/`} schema={schema}>
+  <Section reveal={false}>
+    <div class="hero">
+      <nav aria-label="Breadcrumb" class="crumbs">
+        <a href="/">Home</a> / <a href="/services/">Services</a> / <span aria-current="page">{service.name}</span>
+      </nav>
+      <h1>{service.name}</h1>
+      <p class="lede">{service.promise}</p>
+      <div class="actions">
+        <Button href="#enquiry">Request a site survey for {service.name}</Button>
+        <Button href={`https://wa.me/${contact.whatsapp}`} variant="ghost" rel="noopener">WhatsApp us</Button>
+      </div>
+    </div>
+  </Section>
+  <Section tone="white">
+    <div class="split">
+      <div><h2>The problem</h2><p class="prose">{service.problem}</p></div>
+      <div><h2>Who it is for</h2><ul class="plain">{service.audience.map((a: string) => <li>{a}</li>)}</ul></div>
+    </div>
+  </Section>
+  <Section>
+    <div class="sec-head"><div><h2>What is included</h2></div></div>
+    <ul class="incl">{service.included.map((i: string) => <li>{i}</li>)}</ul>
+  </Section>
+  <Section tone="white"><ProcessSteps texts={service.steps} /></Section>
+  <Section>
+    <div class="sec-head"><div><h2>Related projects</h2></div></div>
+    <RelatedProjects />
+  </Section>
+  {svcBrands.length > 0 && (
+    <Section tone="white">
+      <div class="sec-head"><div><h2>Brands we use</h2></div></div>
+      <ul class="logos">{svcBrands.map((b: any) => <li><Image src={src(b.logo)} alt={b.name} {...dims(src(b.logo))} loading="lazy" /></li>)}</ul>
+    </Section>
+  )}
+  {service.faqs?.length > 0 && (
+    <Section>
+      <div class="sec-head"><div><h2>Frequently asked questions</h2></div></div>
+      <Faq faqs={service.faqs} />
+    </Section>
+  )}
+  {insights.length > 0 && <Section tone="white"><div class="sec-head"><div><h2>Related insights</h2></div></div></Section>}
+  <Section tone="white" id="enquiry-section">
+    <div class="sec-head"><div><h2>Request a site survey</h2><p>Tell us about your site and we will reply within one working day.</p></div></div>
+    <EnquiryForm service={service.slug} />
+  </Section>
+</Layout>
+<style>
+  .hero { padding-block-start: 76px; }
+  .crumbs { font-size: 0.95rem; color: var(--muted); margin-block-end: 1.5rem; }
+  .crumbs a { display: inline-block; padding-block: 0.7rem; color: var(--ink); text-decoration: underline; text-decoration-color: var(--link-underline); text-underline-offset: 4px; }
+  h1 { margin: 0; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; max-inline-size: 18ch; overflow-wrap: anywhere; }
+  .lede { margin: 1.25rem 0 0; font-size: 1.25rem; max-inline-size: 46ch; color: var(--muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 2rem; }
+  .split { display: grid; gap: 2.5rem; }
+  .split h2 { margin: 0 0 1rem; }
+  .prose { margin: 0; font-size: 1.15rem; max-inline-size: 52ch; }
+  .plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; font-size: 1.1rem; }
+  .incl { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 2.5rem; font-size: 1.1rem; }
+  .incl li { padding-block: 0.85rem; border-block-start: 1px solid var(--rule); }
+  .logos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .logos li { inline-size: 96px; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; padding: 6px; background: var(--white); border-radius: 10px; box-shadow: var(--shadow-soft); }
+  .logos img { display: block; inline-size: auto; block-size: auto; max-inline-size: 100%; max-block-size: 100%; object-fit: contain; }
+  @media (min-width: 861px) {
+    .split { grid-template-columns: 1fr 1fr; gap: 5rem; }
+    .incl { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 860px) { .hero { padding-block-start: 76px; } }
+</style>

@@ -1,6 +1,10 @@
 ---
 // "How we work": the 5 real steps, numbered. One line joins them: horizontal on wide screens, vertical below.
 import { processSteps } from '../data/process.js';
+// texts: optional per-service step text (same order); falls back to the default copy.
+interface Props { texts?: string[] }
+const { texts } = Astro.props;
+const steps = processSteps.map((s, i) => ({ ...s, text: texts?.[i] ?? s.text }));
 ---
 <div class="sec-head">
   <div>
@@ -9,7 +13,7 @@ import { processSteps } from '../data/process.js';
   </div>
 </div>
 <ol class="ps">
-  {processSteps.map((s) => (
+  {steps.map((s) => (
     <li>
       <span class="ps__n" aria-hidden="true">{s.n}</span>
       <h3>{s.title}</h3>

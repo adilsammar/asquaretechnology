@@ -1,0 +1,23 @@
+---
+// Native <details> accordion. The FAQPage JSON-LD is built by the page and passed to Layout.
+interface Props { faqs: { q: string; a: string }[] }
+const { faqs } = Astro.props;
+---
+<div class="faq">
+  {faqs.map((f) => (
+    <details>
+      <summary>{f.q}</summary>
+      <p>{f.a}</p>
+    </details>
+  ))}
+</div>
+<style>
+  .faq { max-inline-size: 70ch; border-block-end: 1px solid var(--rule); }
+  details { border-block-start: 1px solid var(--rule); }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-block-size: 56px; padding-block: 0.75rem; cursor: pointer; font-weight: 600; font-size: 1.1rem; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; flex: none; font: 400 1.5rem / 1 var(--font-body); }
+  details[open] summary::after { content: '\2212'; }
+  summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  p { margin: 0 0 1.25rem; color: var(--muted); max-inline-size: 62ch; }
+</style>

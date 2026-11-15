@@ -1,0 +1,68 @@
+---
+import Layout from '../../components/Layout.astro';
+import Section from '../../components/Section.astro';
+import Button from '../../components/Button.astro';
+import CableTag from '../../components/CableTag.astro';
+import { render } from 'astro:content';
+import { getInsights, fmtDate } from '../../lib/insights.js';
+import { bySlug } from '../../data/services.js';
+
+export async function getStaticPaths() {
+  return (await getInsights()).map((p) => ({ params: { slug: p.id }, props: { post: p } }));
+}
+const { post } = Astro.props;
+const d = post.data;
+const { Content } = await render(post);
+const svc = bySlug(d.service);
+const iso = d.date.toISOString().slice(0, 10);
+const url = `https://asquaretechnologies.ae/insights/${post.id}/`;
+const schema = {
+  '@context': 'https://schema.org', '@type': 'Article',
+  headline: d.title, datePublished: iso, dateModified: iso, description: d.excerpt,
+  author: { '@type': 'Organization', name: d.author },
+  publisher: { '@type': 'Organization', name: 'Asquare Technologies' },
+  mainEntityOfPage: url,
+};
+---
+<Layout title={`${d.title} | Asquare Technologies`} description={d.excerpt} path={`/insights/${post.id}/`} schema={schema}>
+  <Section reveal={false}>
+    <div class="hero">
+      <nav aria-label="Breadcrumb" class="crumbs">
+        <a href="/">Home</a> / <a href="/insights/">Insights</a> / <span aria-current="page">{d.title}</span>
+      </nav>
+      <h1>{d.title}</h1>
+      <p class="meta">
+        {svc && <a href={`/${svc.slug}/`} class="tag"><CableTag text={svc.name} /></a>}
+        <time datetime={iso}>{fmtDate(d.date)}</time>
+        <span>By {d.author}</span>
+      </p>
+    </div>
+  </Section>
+  <Section tone="white">
+    <div class="body"><Content /></div>
+  </Section>
+  <Section>
+    <div class="cta">
+      <h2>Ready to look at your site?</h2>
+      <p>We will visit, review what you have and suggest a clear plan.</p>
+      <Button href="/contact/">Request a site survey</Button>
+    </div>
+  </Section>
+</Layout>
+<style>
+  .hero { padding-block-start: 76px; }
+  .crumbs { font-size: 0.95rem; color: var(--muted); margin-block-end: 1.5rem; }
+  .crumbs a { display: inline-block; padding-block: 0.7rem; color: var(--ink); text-decoration: underline; text-decoration-color: var(--link-underline); text-underline-offset: 4px; }
+  h1 { margin: 0; font-stretch: 118%; line-height: 1.1; letter-spacing: -0.02em; max-inline-size: 22ch; overflow-wrap: anywhere; font-size: clamp(2rem, 4.5vw, 3.25rem); }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; margin: 1.5rem 0 0; color: var(--muted); }
+  .tag { display: inline-flex; align-items: center; min-block-size: 44px; text-decoration: none; }
+  .body { max-inline-size: 68ch; font: 400 18px / 1.6 var(--font-body); }
+  .body :global(h2) { margin: 2.5rem 0 0.75rem; font-size: clamp(1.4rem, 2.4vw, 1.75rem); line-height: 1.2; }
+  .body :global(p), .body :global(ul), .body :global(ol) { margin: 0 0 1.1rem; }
+  .body :global(ul), .body :global(ol) { padding-inline-start: 1.4rem; }
+  .body :global(li) { margin-block-end: 0.4rem; }
+  .body :global(a) { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--link-underline); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+  .body :global(a:hover) { text-decoration-color: var(--ink); text-underline-offset: 6px; }
+  .cta h2 { margin: 0; }
+  .cta p { margin: 0.75rem 0 1.5rem; color: var(--muted); font-size: 1.15rem; max-inline-size: 46ch; }
+</style>

@@ -1,0 +1,43 @@
+---
+import Layout from '../../components/Layout.astro';
+import Section from '../../components/Section.astro';
+import CableTag from '../../components/CableTag.astro';
+import { getInsights, fmtDate } from '../../lib/insights.js';
+import { bySlug } from '../../data/services.js';
+const posts = await getInsights();
+---
+<Layout title="Insights | Asquare Technologies" description="Practical guides on IT infrastructure, CCTV, access control and AV for UAE offices, written in plain language by the Asquare Technologies team in the UAE." path="/insights/">
+  <Section reveal={false}>
+    <div class="hero">
+      <h1>Insights</h1>
+      <p class="lede">Practical guides on IT, security and AV for UAE offices, in plain language.</p>
+    </div>
+  </Section>
+  <Section tone="white">
+    <ul class="list">
+      {posts.map((p) => (
+        <li>
+          <article class="card">
+            <div class="meta">
+              <CableTag text={bySlug(p.data.service)?.name ?? 'Insights'} />
+              <time datetime={p.data.date.toISOString().slice(0, 10)}>{fmtDate(p.data.date)}</time>
+            </div>
+            <h2><a class="link-u" href={`/insights/${p.id}/`}>{p.data.title}</a></h2>
+            <p>{p.data.excerpt}</p>
+          </article>
+        </li>
+      ))}
+    </ul>
+  </Section>
+</Layout>
+<style>
+  .hero { padding-block-start: 76px; }
+  h1 { margin: 0; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; overflow-wrap: anywhere; }
+  .lede { margin: 1.25rem 0 0; font-size: 1.25rem; max-inline-size: 46ch; color: var(--muted); }
+  .list { list-style: none; margin: 0; padding: 0; display: grid; }
+  .card { padding-block: 2rem; border-block-start: 1px solid var(--rule); max-inline-size: 46rem; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; color: var(--muted); font-size: 0.95rem; }
+  .card h2 { margin: 1rem 0 0.5rem; font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1.2; overflow-wrap: anywhere; }
+  .card h2 a { display: inline-block; padding-block: 0.25rem; }
+  .card p { margin: 0; font-size: 1.1rem; color: var(--muted); }
+</style>

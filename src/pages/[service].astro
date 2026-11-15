@@ -11,6 +11,7 @@ import { services } from '../data/services.js';
 import { brands } from '../data/brands.js';
 import { getProjects, cardProps } from '../lib/projects.js';
 import { contact } from '../data/facts.js';
+import { getInsights, fmtDate } from '../lib/insights.js';
 
 export function getStaticPaths() {
   return services.map((service) => ({ params: { service: service.slug }, props: { service } }));
@@ -25,7 +26,7 @@ const schema = service.faqs?.length ? {
   '@context': 'https://schema.org', '@type': 'FAQPage',
   mainEntity: service.faqs.map((f: { q: string; a: string }) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 } : undefined;
-const insights: unknown[] = []; // Task 10 fills this from the blog; the section is hidden while empty
+const insights = (await getInsights()).filter((p) => p.data.service === service.slug);
 ---
 <Layout title={service.title} description={service.description} path={`/${service.slug}/`} schema={schema}>
   <Section reveal={false}>
@@ -68,7 +69,9 @@ const insights: unknown[] = []; // Task 10 fills this from the blog; the section
       <Faq faqs={service.faqs} />
     </Section>
   )}
-  {insights.length > 0 && <Section tone="white"><div class="sec-head"><div><h2>Related insights</h2></div></div></Section>}
+  {insights.length > 0 && <Section tone="white"><div class="sec-head"><div><h2>Related insights</h2></div></div>
+    <ul class="plain">{insights.map((p) => <li><a class="link-u" href={`/insights/${p.id}/`}>{p.data.title}</a> <span class="when">{fmtDate(p.data.date)}</span></li>)}</ul>
+  </Section>}
   <Section tone="white" id="enquiry-section">
     <div class="sec-head"><div><h2>Request a site survey</h2><p>Tell us about your site and we will reply within one working day.</p></div></div>
     <EnquiryForm service={service.slug} />
@@ -85,6 +88,8 @@ const insights: unknown[] = []; // Task 10 fills this from the blog; the section
   .split h2 { margin: 0 0 1rem; }
   .prose { margin: 0; font-size: 1.15rem; max-inline-size: 52ch; }
   .plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; font-size: 1.1rem; }
+  .when { color: var(--muted); font-size: 0.95rem; white-space: nowrap; }
+  .plain a { display: inline-block; padding-block: 0.4rem; }
   .incl { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 2.5rem; font-size: 1.1rem; }
   .incl li { padding-block: 0.85rem; border-block-start: 1px solid var(--rule); }
   .logos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.75rem; }

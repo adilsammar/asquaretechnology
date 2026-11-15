@@ -23,4 +23,16 @@ const projects = defineCollection({
     order: z.number().default(99),
   }),
 });
-export const collections = { projects };
+const insights = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/insights' }),
+  schema: ({ image }) => z.object({
+    title: z.string(),
+    date: z.date(),
+    service: z.string(),
+    excerpt: z.string().max(160),
+    cover: image().optional(),
+    author: z.string().default('Asquare Technologies'),
+    draft: z.boolean().default(false),
+  }),
+});
+export const collections = { projects, insights };

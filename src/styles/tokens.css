@@ -11,12 +11,15 @@
   --dusk-slate: #27485A;
   --on-dark: #F1F6F7;
   --on-dark-muted: #B4C3C8;
-  --grad-cta: linear-gradient(135deg, #FFB547, #FF6B1A);
+  --cta-from: #FFB547;
+  --cta-to: #FF6B1A;
+  --grad-cta: linear-gradient(135deg, var(--cta-from), var(--cta-to));
   --on-cta: #17212A;
   --grad-line: linear-gradient(90deg, #FF9A3C, #1F5E6E);
   --focus: #FF9A3C;
   --err: #B42318;
   --err-on-dark: #FFB4A8;
+  --led-ok: #3BD08A; /* status LEDs and the door reader in the office scene */
   --shadow-cta: 0 6px 20px rgb(255 107 26 / 35%);
   --shadow-soft: 0 0 0 1px rgb(30 43 51 / 12%);
   --rule: rgb(30 43 51 / 14%);

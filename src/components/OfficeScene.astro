@@ -1,0 +1,444 @@
+---
+// One office floor as a true-isometric cutaway (docs/site/SYSTEM-ANIMATION.md §6), generated from grid units:
+// x runs along the back-right wall (0..14), y along the back-left wall (0..10), z is up; 1u = 40 viewBox px.
+// Four stage groups read --p-cabling|network|security|av (0..1). The inline defaults are 1 (complete), so no-JS and
+// reduced motion show the finished floor; scene-client.js scrubs them in mode="scroll".
+// tone: light (paper) | dark (dusk). mode: hero (complete + ambient) | scroll | still (stages <= upto, no ambient).
+import logoMark from '../assets/brand/logo-mark.png';
+import { STAGES, upto as uptoVars } from '../lib/scene.js';
+interface Props { tone?: 'light' | 'dark'; mode?: 'hero' | 'scroll' | 'still'; upto?: number }
+const { tone = 'light', mode = 'hero', upto = 3 } = Astro.props;
+const still = mode === 'still';
+const n = (globalThis.__osCount = (globalThis.__osCount ?? 0) + 1); // unique ids per instance, stable per build
+const id = (s) => `os${n}-${s}`;
+const url = (s) => `url(#${id(s)})`;
+
+// ---------- projection ----------
+const U = 40, C = 0.866, OX = 410, OY = 196, H = 3.3, T = 0.25, CEIL = 4.1, TRAY = 3.55;
+const r1 = (v) => Math.round(v * 10) / 10;
+const P = (x, y, z = 0) => [r1(OX + (x - y) * U * C), r1(OY + ((x + y) * U) / 2 - z * U)];
+const S = (p) => P(...p).join(' ');
+const poly = (...pts) => `M${pts.map(S).join('L')}Z`;
+const pl = (...pts) => `M${pts.map(S).join('L')}`;
+const path = (d, cls, extra = '') => `<path class="${cls}" d="${d}"${extra}/>`;
+// box faces: top, left (+y), right (+x); the parent group's class picks the palette
+const bx = (x, y, z, w, d, h) =>
+  path(poly([x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x, y + d, z + h]), 't') +
+  path(poly([x, y + d, z + h], [x + w, y + d, z + h], [x + w, y + d, z], [x, y + d, z]), 'l') +
+  path(poly([x + w, y, z + h], [x + w, y + d, z + h], [x + w, y + d, z], [x + w, y, z]), 'r');
+const g = (cls, body, extra = '') => `<g class="${cls}"${extra}>${body}</g>`;
+// flat detail authored in local px on one plane: 'y' (a = +x, b = down), 'x' (a = -y, b = down), 'z' (a = +x, b = +y)
+const M = { y: `${C} .5 0 1`, x: `${C} -.5 0 1`, z: `${C} .5 -${C} .5` };
+const face = (k, at, body, cls = '') => `<g${cls ? ` class="${cls}"` : ''} transform="matrix(${M[k]} ${P(...at).join(' ')})">${body}</g>`;
+const rect = (x, y, w, h, cls, extra = '') => `<rect class="${cls}" x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}"${extra}/>`;
+const use = (sym, x, y, z = 0, cls = '') => { const [a, b] = P(x, y, z); return `<use href="#${id(sym)}" x="${r1(a - OX)}" y="${r1(b - OY)}"${cls ? ` class="${cls}"` : ''}/>`; };
+
+// ---------- symbols (drawn at grid origin) ----------
+// <use> clones sit in their own shadow tree, so scene CSS (".os .x") can't reach them: symbols carry inline styles
+// that read the palette custom properties (those do inherit into the clone).
+const st = (fill, extra = '') => ` style="fill:var(${fill});stroke:var(--edge-s, var(--line));stroke-width:.7;stroke-linejoin:round${extra}"`;
+const bs = (pal, x, y, z, w, d, h) =>
+  `<path${st(`--${pal}-t`)} d="${poly([x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x, y + d, z + h])}"/>` +
+  `<path${st(`--${pal}-l`)} d="${poly([x, y + d, z + h], [x + w, y + d, z + h], [x + w, y + d, z], [x, y + d, z])}"/>` +
+  `<path${st(`--${pal}-r`)} d="${poly([x + w, y, z + h], [x + w, y + d, z + h], [x + w, y + d, z], [x + w, y, z])}"/>`;
+const chair = (backFront) => {
+  const back = bs('c', -0.27, backFront ? 0.28 : -0.36, 0.62, 0.54, 0.08, 0.58);
+  const seat = bs('c', -0.28, -0.28, 0.47, 0.56, 0.56, 0.1);
+  return `<path style="fill:none;stroke:var(--e-l);stroke-width:1.6;stroke-linecap:round" d="${pl([-0.3, 0, 0.04], [0.3, 0, 0.04]) + pl([0, -0.3, 0.04], [0, 0.3, 0.04])}"/>` +
+    bs('e', -0.03, -0.03, 0.04, 0.06, 0.06, 0.43) + (backFront ? seat + back : back + seat);
+};
+const monitor = (screen) => {
+  const panel = `<path${st('--e-t')} d="${poly([-0.48, -0.04, 0.7], [0.48, -0.04, 0.7], [0.48, 0.01, 0.7], [-0.48, 0.01, 0.7])}"/>` +
+    `<path${st(screen ? '--screen' : '--e-l')} d="${poly([-0.48, 0.01, 0.7], [0.48, 0.01, 0.7], [0.48, 0.01, 0.14], [-0.48, 0.01, 0.14])}"/>` +
+    `<path${st('--e-r')} d="${poly([0.48, -0.04, 0.7], [0.48, 0.01, 0.7], [0.48, 0.01, 0.14], [0.48, -0.04, 0.14])}"/>`;
+  const neck = bs('e', -0.03, screen ? -0.1 : 0.01, 0.02, 0.06, 0.05, 0.3);
+  return bs('e', -0.14, -0.1, 0, 0.28, 0.2, 0.02) + (screen ? neck + panel : panel + neck);
+};
+const rod = (z1) => `<path style="fill:none;stroke:var(--line);stroke-width:.8" d="${pl([0, 0, z1], [0, 0, CEIL - 3.85])}"/>`;
+const disc = (z, r, fill) => face('z', [0, 0, z], `<circle r="${r}"${st(fill)}/>`);
+const symbols = [
+  `<g id="${id('chn')}">${chair(false)}</g>`,
+  `<g id="${id('chs')}">${chair(true)}</g>`,
+  `<g id="${id('monf')}">${monitor(true)}</g>`,
+  `<g id="${id('monb')}">${monitor(false)}</g>`,
+  `<g id="${id('ap')}">${rod(0.07)}${disc(0, 13, '--d-r')}${disc(0.07, 13, '--d-t')}</g>`,
+  `<g id="${id('dome')}">${rod(0)}${disc(-0.05, 9, '--d-r')}${disc(0, 9, '--d-t')}<g transform="translate(${OX} ${OY})"><path${st('--smoke')} d="M-8.5 2a8.5 8.5 0 0 0 17 0Z"/>` +
+    `<circle style="fill:var(--ink)" cx="2.5" cy="6.5" r="1.8"/><path style="fill:none;stroke:var(--white);stroke-opacity:.55;stroke-linecap:round" d="M-5 4.5a6 6 0 0 0 2.5 3.5"/></g></g>`,
+  `<g id="${id('rdr')}"><rect width="8" height="13" rx="1.2"${st('--e-l')}/>${[0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => `<circle style="fill:var(--white);fill-opacity:.55" cx="${2 + c * 2}" cy="${6 + r * 2}" r=".6"/>`)).join('')}</g>`,
+].join('');
+
+// ---------- shell: floor, walls, rooms, furniture (painted back to front) ----------
+let shell = '';
+// slab + raised-floor tiles
+shell += g('fl', bx(-T, -T, -0.3, 14 + T, 10 + T, 0.3)) + face('z', [0, 0, 0], `<rect width="560" height="400" fill="${url('tiles')}"/>`);
+// walls: inner faces, end faces, L-shaped cap
+const wallY = poly([0, 0, 0], [14, 0, 0], [14, 0, H], [0, 0, H]);
+const wallX = poly([0, 0, 0], [0, 10, 0], [0, 10, H], [0, 0, H]);
+shell += g('w', path(wallY, 'l') + path(wallX, 'r') +
+  path(poly([14, -T, H], [14, 0, H], [14, 0, 0], [14, -T, 0]), 'r') +
+  path(poly([-T, 10, H], [0, 10, H], [0, 10, 0], [-T, 10, 0]), 'l') +
+  path(poly([-T, -T, H], [14, -T, H], [14, 0, H], [0, 0, H], [0, 10, H], [-T, 10, H]), 't'));
+// windows in the back-right wall (local a = x * 40, b = (H - z) * 40); the reveal shows the wall thickness
+const towers = [[0, 0.42], [0.1, 0.62], [0.2, 0.3], [0.31, 0.78], [0.44, 0.5], [0.55, 0.36], [0.64, 0.9], [0.76, 0.46], [0.87, 0.58]];
+const win = (x0, x1, z0, z1, sun) => {
+  const a0 = x0 * U, a1 = x1 * U, b0 = (H - z1) * U, b1 = (H - z0) * U, w = a1 - a0, h = b1 - b0, k = T * U;
+  return rect(a0, b0, w, h, 'sky', ` fill="${url('sky')}"`) +
+    (sun ? `<circle class="sun" cx="${r1(a0 + w * 0.62)}" cy="${r1(b1 - h * 0.3)}" r="9"/>` : '') +
+    towers.map(([f, t]) => rect(a0 + k + f * (w - k), b1 - k - t * h * 0.55, (w - k) * 0.085, t * h * 0.55, 'city')).join('') +
+    path(`M${a0} ${b0}H${a0 + k}V${b1 - k}L${a0} ${b1}Z`, 'jamb') +
+    path(`M${a0} ${b1}H${a1}V${b1 - k}H${a0 + k}Z`, 'sill') +
+    path(`M${r1(a0 + k + (w - k) / 2)} ${b0}V${b1 - k}M${a0 + k} ${r1(b0 + h * 0.3)}H${a1}`, 'mull');
+};
+shell += face('y', [0, 0, H], win(3.9, 5.6, 0.8, 2.9) + win(5.85, 7.55, 0.8, 2.9, true) + win(7.8, 9.5, 0.8, 2.9));
+// back-left wall: fire exit (push bar added by the security stage), entrance doors, exit sign
+// local a = (10 - y) * 40, b = (H - z) * 40
+const ent = { a0: 28, a1: 108, b0: 20, b1: 132 };
+shell += face('x', [0, 10, H],
+  rect(ent.a0, ent.b0, ent.a1 - ent.a0, ent.b1 - ent.b0, 'out') +
+  path(`M${ent.a1} ${ent.b0}H${ent.a1 - 10}V${ent.b1}H${ent.a1}Z`, 'jamb') +
+  rect(ent.a0, ent.b0, 40, 112, 'leaf') +
+  `<g class="swing">${rect(68, ent.b0, 40, 112, 'leaf')}${rect(71, 64, 2, 26, 'handle')}</g>` +
+  rect(63, 64, 2, 26, 'handle') +
+  rect(192, 22, 48, 110, 'door') + rect(196, 26, 40, 102, 'panel') +
+  rect(204, 8, 24, 9, 'exit', ' rx="1"') + rect(207, 10, 18, 5, 'exit-in'));
+// comms room: wall AC unit, distribution board, 42U rack, glass partitions
+shell += g('d', bx(0, 0.5, 2.6, 0.3, 1.4, 0.42)) + face('x', [0.3, 1.9, 2.98], `<path class="vent" d="M4 10H50M4 12.5H50"/>`);
+shell += g('e', bx(0, 2.15, 0.95, 0.14, 0.8, 1.05)) + face('x', [0.14, 2.95, 2.0], rect(3, 4, 26, 34, 'db') + rect(3, 20, 26, 1.5, 'mull'));
+const RK = { x: 0.55, y: 0.25, w: 1.3, d: 1.5, h: 2.8 };
+shell += g('e k', bx(RK.x, RK.y, 0, RK.w, RK.d, RK.h));
+shell += face('y', [RK.x, RK.y + RK.d, RK.h],
+  rect(3, 3, 46, 106, 'bay') + rect(5, 4, 42, 104, 'ru', ` fill="${url('ru')}"`) +
+  rect(5, 86, 42, 20, 'ups') + path('M9 92H23M9 95H23M9 98H23', 'vent') + rect(34, 91, 8, 5, 'upsd'));
+shell += face('x', [RK.x + RK.w, RK.y + RK.d, RK.h], path('M8 6V106M52 6V106', 'vent'));
+const glass = (k, x0, x1, fixed, doorAt) => {
+  // k 'y': panel on y = fixed from x0..x1; k 'x': panel on x = fixed from y = x1 down to x0 (drawn left to right)
+  const at = k === 'y' ? [x0, fixed, H] : [fixed, x1, H];
+  const w = (x1 - x0) * U, hh = H * U;
+  const mulls = []; for (let a = 44; a < w - 10; a += 44) if (!doorAt || a < doorAt[0] || a > doorAt[1]) mulls.push(a);
+  return face(k, at,
+    rect(0, 0, w, hh, 'glass') + path(`M0 0H${r1(w)}M0 3H${r1(w)}M0 ${hh}H${r1(w)}`, 'gl-line') +
+    (mulls.length ? path(mulls.map((a) => `M${r1(a)} 0V${hh}`).join(''), 'gl-line') : '') +
+    (doorAt ? path(`M${doorAt[0]} 18V${hh}M${doorAt[1]} 18V${hh}M${doorAt[0]} 18H${doorAt[1]}`, 'frame') + rect(doorAt[1] - 6, 62, 1.6, 22, 'handle') : ''));
+};
+shell += glass('x', 0, 3.4, 3.4) + glass('y', 0, 3.4, 3.4, [88, 124]);
+// meeting room: far chairs, table, near chairs, glass
+shell += [11.4, 12.2, 13.0].map((x) => use('chn', x, 1.15)).join('');
+shell += g('f', bx(11.5, 1.85, 0, 1.6, 0.4, 0.72) + bx(10.9, 1.45, 0.72, 2.6, 1.2, 0.06));
+shell += face('z', [12.2, 2.05, 0.78], '<ellipse class="puck" rx="6" ry="6"/>');
+shell += [11.4, 12.2, 13.0].map((x) => use('chs', x, 2.95)).join('');
+// meeting display (off) + bezel on the back wall; AV stage paints the picture over it
+shell += g('e k', bx(11.1, 0, 1.3, 2.2, 0.06, 1.24));
+shell += face('y', [11.1, 0.06, 2.54], rect(1.6, 1.6, 84.8, 46.4, 'scr'));
+shell += glass('x', 0, 3.8, 10) + glass('y', 10, 14, 3.8, [10, 46]);
+// open office: back-to-back bench of 6 desks with a frosted divider
+shell += [4.9, 6.9, 8.9].map((x) => use('chn', x, 4.05)).join('');
+shell += g('f', [3.9, 5.88, 7.86, 9.84].map((x) => bx(x, 4.5, 0, 0.06, 1.8, 1.0)).join('') + bx(3.9, 4.4, 1.0, 6, 2, 0.05));
+shell += face('z', [3.9, 4.4, 1.05], path('M80 0V80M160 0V80', 'seam') +
+  [40, 120, 200].map((a) => rect(a - 12, 12, 24, 7, 'kb') + rect(a - 12, 63, 24, 7, 'kb')).join(''));
+shell += [4.9, 6.9, 8.9].map((x) => use('monb', x, 5.22, 1.05)).join('');
+shell += g('frost', bx(3.95, 5.37, 1.05, 5.9, 0.06, 0.38));
+shell += [4.9, 6.9, 8.9].map((x) => use('monf', x, 5.6, 1.05)).join('');
+shell += [4.9, 6.9, 8.9].map((x) => use('chs', x, 6.8)).join('');
+// lobby: sofa against the left wall, planters
+shell += g('c', bx(0.05, 5.65, 0.3, 0.22, 1.3, 0.55) + bx(0.27, 5.65, 0.25, 0.62, 1.3, 0.22)) + g('e', bx(0.27, 5.65, 0, 0.62, 1.3, 0.25));
+const planter = (x, y) => g('f', bx(x - 0.25, y - 0.25, 0, 0.5, 0.5, 0.55)) +
+  g('leaf', [[0, 0, 1.0, 13], [-0.15, 0.1, 0.85, 10], [0.15, -0.1, 0.9, 11], [0.1, 0.15, 1.15, 8]].map(([dx, dy, z, r]) => { const [a, b] = P(x + dx, y + dy, z); return `<ellipse cx="${a}" cy="${b}" rx="${r}" ry="${r1(r * 0.75)}"/>`; }).join(''));
+shell += planter(3.0, 9.4);
+// reception: LED-wall partition, staff chair, desk with monitor and counter
+shell += g('w', bx(10.5, 5.8, 0, 3.5, 0.2, 2.8));
+shell += face('y', [10.8, 6.0, 2.45], rect(-2, -2, 120, 82, 'cab') + rect(0, 0, 116, 78, 'ledoff') + rect(0, 0, 116, 78, 'seams', ` fill="${url('seam')}"`));
+shell += use('chn', 12.2, 7.2) + g('f', bx(10.9, 7.7, 0, 2.6, 0.7, 1.05)) + use('monb', 12.0, 7.95, 1.05) + g('f', bx(10.85, 8.4, 1.05, 2.7, 0.22, 0.2) + bx(10.85, 8.4, 0, 2.7, 0.22, 1.05));
+shell += planter(13.5, 9.4);
+
+// ---------- cabling: ladder trays, Cat6A + fibre runs, service pole ----------
+const tray = (axis, c, a0, a1) => {
+  const at = (u, v, z) => (axis === 'x' ? [u, c + v, z] : [c + v, u, z]);
+  const rods = []; for (let u = a0 + 0.4; u < a1; u += 2.6) rods.push(pl(at(u, -0.22, TRAY + 0.1), at(u, -0.22, CEIL)), pl(at(u, 0.22, TRAY + 0.1), at(u, 0.22, CEIL)));
+  const rungs = []; for (let u = a0 + 0.15; u < a1; u += 0.45) rungs.push(pl(at(u, -0.2, TRAY + 0.02), at(u, 0.2, TRAY + 0.02)));
+  const rail = (v) => axis === 'x' ? bx(a0, c + v, TRAY, a1 - a0, 0.03, 0.1) : bx(c + v, a0, TRAY, 0.03, a1 - a0, 0.1);
+  return path(rods.join(''), 'rod') + g('tr', rail(-0.22) + path(rungs.join(''), 'rung') + rail(0.19));
+};
+const Z = TRAY + 0.06, AP = 3.85;
+const rack = (o) => [[1.2 + o, 0.95, RK.h], [1.2 + o, 0.95, Z], [1.2 + o, 3 + o, Z]];
+// each run: [kind, delay --d, points]; delay staggers trays first, then the drops at the end of each path
+const runs = [
+  ['fib', 0, [[0, 2.35, Z], [1.32, 2.35, Z], [1.32, 0.95, Z], [1.32, 0.95, RK.h]]],
+  ['fib', 0.03, [[0, 2.45, Z], [1.37, 2.45, Z], [1.37, 0.95, Z], [1.37, 0.95, RK.h]]],
+  ['cat', 0.06, [...rack(-0.12), [10 - 0.12, 3 - 0.12, Z], [10 - 0.12, 5.4, Z], [10.07, 5.4, Z], [10.07, 5.4, 1.1], [4.0, 5.4, 1.1]]],
+  ['cat', 0.1, [...rack(-0.06), [5.0, 2.94, Z], [5.0, 3.3, AP], [5.0, 6.6, AP]]],
+  ['cat', 0.13, [...rack(-0.06), [7.6, 2.94, Z], [7.6, 2.7, AP], [7.6, 1.6, AP]]],
+  ['cat', 0.16, [...rack(0), [12.0, 3, Z], [12.0, 2.7, AP], [12.0, 1.9, AP]]],
+  ['cat', 0.19, [...rack(0.06), [12.5, 3.06, Z], [12.5, 0.08, Z], [12.5, 0.08, 2.54]]],
+  ['cat', 0.22, [...rack(-0.03), [10 - 0.03, 2.97, Z], [10 - 0.03, 8.5, Z], [12.4, 8.5, AP]]],
+  ['cat', 0.25, [...rack(0.03), [10 + 0.03, 3.03, Z], [10 + 0.03, 5.9, Z], [10.75, 5.9, Z], [10.75, 5.9, 2.8]]],
+  ['cat', 0.28, [...rack(0.09), [10 + 0.09, 3.09, Z], [10 + 0.09, 7.6, Z], [7.0, 7.6, AP]]],
+  ['cat', 0.3, [...rack(0.12), [10 + 0.12, 3.12, Z], [10 + 0.12, 4.9, Z], [11.6, 4.9, AP]]],
+  ['cat', 0.32, [...rack(0.09), [9.6, 3.09, Z], [9.6, 0.1, Z], [9.6, 0.1, 3.12]]],
+  ['cat', 0.2, [...rack(0.15), [2.4 + 0.08, 3.15, Z], [2.48, 9.65, Z], [0.04, 9.65, Z], [0.04, 9.65, 1.5]]],
+  ['cat', 0.24, [...rack(0.15), [2.42, 3.15, Z], [2.42, 4.6, Z], [0.04, 4.6, Z], [0.04, 4.6, 2.78]]],
+  ['cat', 0.28, [...rack(0.15), [2.36, 3.15, Z], [2.36, 6.6, Z], [0.04, 6.6, Z], [0.04, 6.6, 3.05]]],
+  ['cat', 0.33, [...rack(0.15), [2.32, 3.15, Z], [2.32, 8.0, Z], [1.6, 8.0, AP]]],
+  ['cat', 0.36, [[1.2 + 0.18, 0.95, RK.h], [1.38, 0.95, Z], [1.38, 1.5, Z], [2.4, 1.5, AP]]],
+  ['cat', 0.38, [...rack(0.15), [2.0, 3.15, Z], [2.0, 3.4, Z], [2.0, 3.4, 1.62]]],
+];
+const runPath = (pts) => pl(...pts);
+let cabling = '';
+cabling += path(pl([10.07, 5.4, 0], [10.07, 5.4, 0.02]), 'rod') + g('e', bx(10.0, 5.33, 0, 0.14, 0.14, CEIL)) + face('z', [10.07, 5.4, 0], rect(-8, -8, 16, 16, 'fbox'));
+const trays = tray('y', 1.2, 0.8, 3.0) + tray('x', 3.0, 1.0, 12.8) + tray('y', 10.0, 3.22, 8.8) + tray('y', 2.4, 3.22, 9.8);
+cabling += g('trays', trays);
+cabling += g('runs', runs.map(([k, d, pts]) => {
+  const dd = runPath(pts), st = ` pathLength="1" style="--d:${d}"`;
+  return path(dd, `run case`, st) + path(dd, `run ${k}`, st);
+}).join(''));
+// rack: patch panels + fibre enclosure (local px on the rack front)
+const rackFront = (body) => face('y', [RK.x, RK.y + RK.d, RK.h], body);
+cabling += rackFront(rect(5, 6, 42, 3.5, 'pp') + rect(7, 7, 38, 1.5, 'fport', ` fill="${url('fport')}"`) +
+  [12, 34].map((y) => rect(5, y, 42, 5.5, 'pp k') + rect(7, y + 1, 38, 3.5, 'port', ` fill="${url('port')}"`) + rect(5, y + 6, 42, 2.5, 'mgr')).join(''));
+
+// ---------- network: switches + LEDs, ceiling APs, data pulses ----------
+const leds = [];
+const sw = [20, 42].map((y, s) => {
+  for (let i = 0; i < 12; i++) leds.push(rect(7.4 + i * 3.18, y + 0.6, 1.5, 0.9, i % 4 === 3 ? 'led amb' : 'led ok', ` style="--i:${(i * 7 + s * 5) % 11}"`));
+  return rect(5, y, 42, 4.5, 'sw k') + rect(7, y + 1.8, 38, 2, 'port', ` fill="${url('port')}"`);
+}).join('') + rect(5, 52, 42, 5, 'sw k') + rect(30, 53.5, 14, 2, 'port', ` fill="${url('port')}"`);
+const APS = [[5.0, 6.6], [7.6, 1.6], [12.0, 1.9], [12.4, 8.5]];
+let network = rackFront(g('dev', sw) + g('leds', leds.join('') + rect(8, 53.8, 1.5, 1.2, 'led ok', ' style="--i:3"') + rect(11, 53.8, 1.5, 1.2, 'led ok', ' style="--i:8"')));
+network += g('dev', APS.map(([x, y]) => use('ap', x, y, AP)).join(''));
+network += g('leds', APS.map(([x, y], i) => face('z', [x, y, AP + 0.07], `<circle class="ring" r="6"/><circle class="ripple" r="13" style="--i:${i}"/>`)).join(''));
+const pulseRuns = [2, 3, 4, 5, 7, 9, 12, 8];
+network += g('pulses', pulseRuns.map((ri, i) => `<rect class="pulse" x="-5" y="-1.6" width="10" height="3.2" rx="1.6" fill="${url('accB')}" style="offset-path:path('${runPath(runs[ri][2])}');--i:${i}"/>`).join(''));
+
+// ---------- security: domes, bullets, readers, push bar, sweeping fields of view ----------
+const DOMES = [[2.4, 1.5], [7.0, 7.6], [11.6, 4.9], [1.6, 8.0]];
+const cones = [
+  [[2.4, 1.5, AP], [0.6, 2.4, 0], [2.6, 3.3, 0]],
+  [[7.0, 7.6, AP], [5.2, 9.2, 0], [8.8, 9.6, 0]],
+  [[11.6, 4.9, AP], [10.7, 4.4, 0], [13.7, 5.2, 0]],
+  [[1.6, 8.0, AP], [0.3, 7.2, 0], [0.7, 9.7, 0]],
+  [[0.6, 6.6, 3.0], [3.4, 5.6, 0], [3.4, 8.2, 0]],
+  [[9.6, 0.6, 3.0], [8.9, 3.4, 0], [10.4, 3.1, 0]],
+];
+let security = g('cones', cones.map(([c, a, b], i) => {
+  const [cx, cy] = P(...c), rel = (p) => { const [x, y] = P(...p); return `${r1(x - cx)} ${r1(y - cy)}`; };
+  return `<g transform="translate(${cx} ${cy})"><path class="sweep" style="--i:${i}" d="M0 0L${rel(a)}Q${rel([(a[0] + b[0]) / 2 + (b[1] - a[1]) * 0.12, (a[1] + b[1]) / 2 + (a[0] - b[0]) * -0.12, 0])} ${rel(b)}Z" fill="${url('cone')}"/></g>`;
+}).join(''));
+const bulletX = g('e', bx(0, 6.55, 2.95, 0.12, 0.1, 0.1)) + g('d', bx(0.1, 6.48, 2.9, 0.5, 0.24, 0.2) + bx(0.08, 6.46, 3.1, 0.6, 0.28, 0.03)) + face('x', [0.6, 6.6, 3.0], '<circle class="lens" r="3.6"/>');
+const bulletY = g('e', bx(9.55, 0, 2.95, 0.1, 0.12, 0.1)) + g('d', bx(9.48, 0.1, 2.9, 0.24, 0.5, 0.2) + bx(9.46, 0.08, 3.1, 0.28, 0.6, 0.03)) + face('y', [9.6, 0.6, 3.0], '<circle class="lens" r="3.6"/>');
+const readerLed = '<circle class="rled red" cx="4" cy="2.6" r="1.1"/><circle class="rled grn" cx="4" cy="2.6" r="1.1"/>';
+security += g('dev', DOMES.map(([x, y]) => use('dome', x, y, AP)).join('') + g('dev-wall', bulletX) + g('dev-wall', bulletY) +
+  face('x', [0, 10, H], `<g class="dev-wall"><use href="#${id('rdr')}" x="10" y="72"/>${readerLed.replaceAll('cx="4"', 'cx="14"').replaceAll('cy="2.6"', 'cy="74.6"')}</g>` +
+    `<g class="dev-wall">${rect(196, 88, 40, 5, 'bar k', ' rx="1"')}${rect(194, 86, 5, 9, 'bar')}${rect(233, 86, 5, 9, 'bar')}${rect(206, 4, 22, 5, 'mag k')}</g>`) +
+  face('y', [1.8, 3.4, H], `<g class="dev-wall"><use href="#${id('rdr')}" x="0" y="66"/>${readerLed.replaceAll('cy="2.6"', 'cy="68.6"')}</g>`));
+
+// ---------- AV: meeting display + video bar, reception LED wall ----------
+let av = face('y', [11.1, 0.06, 2.54],
+  `<g class="boot"><g clip-path="${url('scrclip')}">${rect(1.6, 1.6, 84.8, 46.4, 'pic', ` fill="${url('scrgrad')}"`)}` +
+  `<rect class="sheen" x="-40" y="0" width="30" height="50" fill="${url('sheen')}"/>` +
+  [6, 33, 60].map((x) => rect(x, 8, 22, 22, 'tile', ' rx="1.5"')).join('') + rect(32, 38, 24, 4, 'tile', ' rx="2"') + '</g></g>' +
+  rect(1.6, 1.6, 84.8, 46.4, 'flash'));
+av += g('dev', g('e k', bx(11.75, 0.06, 1.1, 0.9, 0.09, 0.12)) + face('y', [11.75, 0.15, 1.22], path('M4 2H32', 'grille') + '<circle class="bar-led" cx="34" cy="2.4" r=".8"/>'));
+av += face('y', [10.8, 6.0, 2.45],
+  `<g clip-path="${url('ledclip')}">${rect(0, 0, 116, 78, 'ledpic', ` fill="${url('ledgrad')}"`)}` +
+  `<image href="${logoMark.src}" x="35" y="16" width="46" height="44" preserveAspectRatio="xMidYMid meet"/>` +
+  `<rect class="sheen led-sheen" x="-50" y="0" width="40" height="78" fill="${url('sheen')}"/>` +
+  `${rect(0, 0, 116, 78, 'scan', ` fill="${url('scan')}"`)}${rect(0, 0, 116, 78, 'seams', ` fill="${url('seam')}"`)}</g>` + rect(0, 0, 116, 78, 'flash'));
+
+// ---------- floor glows under the live zone ----------
+const glows = [[5.5, 3.2, 5], [3.0, 2.6, 4], [2.2, 7.6, 4], [12.0, 4.2, 4.6]]
+  .map(([x, y, r], i) => face('z', [x, y, 0], `<circle class="glow" data-g="${i}" r="${r * U}" fill="${url('glow')}"/>`)).join('');
+
+// ceiling plane: faint dot grid
+const ceiling = face('z', [0, 0, CEIL], `<rect width="560" height="400" fill="${url('dots')}"/>`);
+
+const live = still ? upto : -1;
+const stage = (i, body) => (still && i > upto ? '' : `<g class="stage${i === live ? ' is-live' : ''}" data-stage="${STAGES[i]}">${body}</g>`);
+const defs = `<defs>
+<linearGradient id="${id('accU')}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="960" y2="720"><stop class="s-a"/><stop class="s-b" offset="1"/></linearGradient>
+<linearGradient id="${id('accB')}"><stop class="s-a"/><stop class="s-b" offset="1"/></linearGradient>
+<radialGradient id="${id('cone')}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="210"><stop class="s-b" offset="0" stop-opacity=".25"/><stop class="s-b" offset="1" stop-opacity="0"/></radialGradient>
+<radialGradient id="${id('glow')}"><stop class="s-b" stop-opacity=".22"/><stop class="s-b" offset="1" stop-opacity="0"/></radialGradient>
+<linearGradient id="${id('sky')}" x1="0" y1="0" x2="0" y2="1"><stop class="sky-a"/><stop class="sky-b" offset="1"/></linearGradient>
+<linearGradient id="${id('scrgrad')}" x1="0" y1="0" x2="1" y2="1"><stop class="scr-a"/><stop class="scr-b" offset="1"/></linearGradient>
+<linearGradient id="${id('ledgrad')}" x1="0" y1="0" x2="1" y2=".6"><stop class="led-a"/><stop class="led-b" offset="1"/></linearGradient>
+<linearGradient id="${id('sheen')}"><stop class="sh" stop-opacity="0"/><stop class="sh" offset=".5" stop-opacity=".35"/><stop class="sh" offset="1" stop-opacity="0"/></linearGradient>
+<pattern id="${id('tiles')}" width="40" height="40" patternUnits="userSpaceOnUse"><path class="tile-l" d="M40 0V40H0"/></pattern>
+<pattern id="${id('dots')}" width="40" height="40" patternUnits="userSpaceOnUse"><circle class="dot" cx="20" cy="20" r="1.4"/></pattern>
+<pattern id="${id('ru')}" width="42" height="2.5" patternUnits="userSpaceOnUse"><path class="ru-l" d="M0 2.5H42"/></pattern>
+<pattern id="${id('port')}" width="3.2" height="2" patternUnits="userSpaceOnUse"><rect class="port-d" width="2.2" height="1.4"/></pattern>
+<pattern id="${id('fport')}" width="3.2" height="2" patternUnits="userSpaceOnUse"><rect class="fport-d" width="2" height="1.5"/></pattern>
+<pattern id="${id('seam')}" width="19.333" height="19.5" patternUnits="userSpaceOnUse"><path class="seam-l" d="M19.333 0V19.5H0"/></pattern>
+<pattern id="${id('scan')}" width="4" height="2" patternUnits="userSpaceOnUse"><rect class="scan-l" width="4" height=".7"/></pattern>
+<clipPath id="${id('ledclip')}"><rect class="ledfill" width="116" height="78"/></clipPath>
+<clipPath id="${id('floor')}"><path d="${poly([0, 0, 0], [14, 0, 0], [14, 10, 0], [0, 10, 0])}"/></clipPath>
+<clipPath id="${id('scrclip')}"><rect x="1.6" y="1.6" width="84.8" height="46.4"/></clipPath>
+${symbols}
+</defs>`;
+const body = defs + `<g class="glows" clip-path="${url('floor')}">${glows}</g>` + shell + ceiling +
+  stage(0, cabling) + stage(1, network) + stage(2, security) + stage(3, av);
+const v = still ? uptoVars(upto) : { cabling: 1, network: 1, security: 1, av: 1 };
+const style = `--p-cabling:${v.cabling};--p-network:${v.network};--p-security:${v.security};--p-av:${v.av};--acc:${url('accU')}`;
+---
+<svg
+  class={`os os--${tone} os--${mode}`}
+  viewBox="44 40 872 656"
+  role={still ? undefined : 'img'}
+  aria-label={still ? undefined : 'An office floor with structured cabling, network equipment and Wi-Fi, security cameras and door access, and meeting-room and reception screens, all connected.'}
+  aria-hidden={still ? 'true' : undefined}
+  data-active={still ? upto : undefined}
+  style={style}
+  set:html={body}
+/>
+<script>import '../scripts/scene-client.js';</script>
+
+<style is:global>
+  .os {
+    display: block; inline-size: 100%; block-size: auto; overflow: visible;
+    --edge: var(--line);
+  }
+  /* ---------- palettes: three tones per volume (top lightest, left mid, right darkest) ---------- */
+  .os--light {
+    --line: color-mix(in oklab, var(--ink) 34%, transparent);
+    --floor-t: color-mix(in oklab, var(--ink) 2%, var(--white)); --floor-l: color-mix(in oklab, var(--ink) 14%, var(--paper)); --floor-r: color-mix(in oklab, var(--ink) 24%, var(--paper));
+    --tile: color-mix(in oklab, var(--ink) 9%, transparent);
+    --w-t: var(--white); --w-l: color-mix(in oklab, var(--ink) 6%, var(--paper)); --w-r: color-mix(in oklab, var(--ink) 13%, var(--paper));
+    --f-t: var(--white); --f-l: color-mix(in oklab, var(--ink) 10%, var(--white)); --f-r: color-mix(in oklab, var(--ink) 20%, var(--white));
+    --c-t: color-mix(in oklab, var(--dusk-slate) 55%, var(--white)); --c-l: color-mix(in oklab, var(--dusk-slate) 72%, var(--white)); --c-r: color-mix(in oklab, var(--dusk-slate) 88%, var(--ink));
+    --e-t: color-mix(in oklab, var(--ink) 62%, var(--white)); --e-l: color-mix(in oklab, var(--ink) 82%, var(--white)); --e-r: var(--ink);
+    --d-t: var(--white); --d-l: color-mix(in oklab, var(--ink) 9%, var(--white)); --d-r: color-mix(in oklab, var(--ink) 18%, var(--white));
+    --glass: color-mix(in oklab, var(--aqua) 22%, transparent); --glass-line: color-mix(in oklab, var(--dusk-teal) 55%, transparent);
+    --sky-a: color-mix(in oklab, var(--aqua) 70%, var(--white)); --sky-b: color-mix(in oklab, var(--cta-from) 22%, var(--white));
+    --city: color-mix(in oklab, var(--dusk-teal) 22%, var(--white)); --sun: color-mix(in oklab, var(--cta-from) 45%, var(--white));
+    --out: color-mix(in oklab, var(--aqua) 30%, var(--white));
+    --screen: color-mix(in oklab, var(--ink) 88%, var(--dusk-teal));
+    --cat: color-mix(in oklab, var(--dusk-teal) 35%, #5B9BD5); --fibre: var(--aqua); --case: color-mix(in oklab, var(--ink) 62%, transparent);
+    --dot: color-mix(in oklab, var(--ink) 22%, transparent);
+    --leaf: color-mix(in oklab, var(--dusk-teal) 70%, var(--white));
+    --smoke: color-mix(in oklab, var(--ink) 70%, var(--dusk-teal));
+  }
+  .os--dark {
+    --line: color-mix(in oklab, var(--aqua) 30%, transparent);
+    --floor-t: color-mix(in oklab, var(--dusk-slate) 45%, var(--dusk-base)); --floor-l: color-mix(in oklab, var(--dusk-slate) 30%, var(--dusk-base)); --floor-r: var(--dusk-base);
+    --tile: color-mix(in oklab, var(--aqua) 9%, transparent);
+    --w-t: color-mix(in oklab, var(--dusk-slate) 60%, var(--on-dark-muted)); --w-l: color-mix(in oklab, var(--dusk-slate) 85%, var(--on-dark-muted)); --w-r: color-mix(in oklab, var(--dusk-slate) 70%, var(--dusk-base));
+    --f-t: color-mix(in oklab, var(--dusk-slate) 30%, var(--on-dark-muted)); --f-l: color-mix(in oklab, var(--dusk-slate) 62%, var(--on-dark-muted)); --f-r: color-mix(in oklab, var(--dusk-slate) 85%, var(--dusk-base));
+    --c-t: color-mix(in oklab, var(--dusk-teal) 70%, var(--on-dark-muted)); --c-l: var(--dusk-teal); --c-r: var(--dusk-deep);
+    --e-t: color-mix(in oklab, var(--dusk-slate) 50%, var(--dusk-base)); --e-l: color-mix(in oklab, var(--dusk-slate) 25%, var(--dusk-base)); --e-r: color-mix(in oklab, black 30%, var(--dusk-base));
+    --d-t: var(--on-dark); --d-l: var(--on-dark-muted); --d-r: color-mix(in oklab, var(--on-dark-muted) 60%, var(--dusk-slate));
+    --glass: color-mix(in oklab, var(--aqua) 12%, transparent); --glass-line: color-mix(in oklab, var(--aqua) 45%, transparent);
+    --sky-a: var(--dusk-teal); --sky-b: var(--dusk-amber);
+    --city: color-mix(in oklab, var(--dusk-deep) 80%, var(--dusk-amber)); --sun: color-mix(in oklab, var(--cta-from) 80%, var(--white));
+    --out: color-mix(in oklab, var(--dusk-deep) 70%, var(--dusk-base));
+    --screen: color-mix(in oklab, black 35%, var(--dusk-base));
+    --cat: color-mix(in oklab, var(--aqua) 30%, #4A8BC2); --fibre: var(--aqua); --case: color-mix(in oklab, black 55%, transparent);
+    --dot: color-mix(in oklab, var(--aqua) 22%, transparent);
+    --leaf: color-mix(in oklab, var(--dusk-teal) 70%, var(--aqua));
+    --smoke: color-mix(in oklab, black 40%, var(--dusk-deep));
+  }
+  .os .fl { --t: var(--floor-t); --l: var(--floor-l); --r: var(--floor-r); }
+  .os .w { --t: var(--w-t); --l: var(--w-l); --r: var(--w-r); }
+  .os .f { --t: var(--f-t); --l: var(--f-l); --r: var(--f-r); }
+  .os .c { --t: var(--c-t); --l: var(--c-l); --r: var(--c-r); }
+  .os .e { --t: var(--e-t); --l: var(--e-l); --r: var(--e-r); }
+  .os .d, .os .tr { --t: var(--d-t); --l: var(--d-l); --r: var(--d-r); }
+  .os .t { fill: var(--t); } .os .l { fill: var(--l); } .os .r { fill: var(--r); }
+  .os .t, .os .l, .os .r { stroke: var(--line); stroke-width: 0.7; stroke-linejoin: round; }
+  .os .k { stroke: var(--edge); }
+  .os .frost { --t: var(--glass); --l: var(--glass); --r: var(--glass); }
+  .os .frost path { stroke: var(--glass-line); }
+  .os .tile-l, .os .seam { fill: none; stroke: var(--tile); stroke-width: 1; }
+  .os .seam { stroke: var(--line); stroke-width: 0.6; }
+  .os .dot { fill: var(--dot); }
+  .os .sky { stroke: var(--line); stroke-width: 0.7; }
+  .os .sky-a { stop-color: var(--sky-a); } .os .sky-b { stop-color: var(--sky-b); }
+  .os .city { fill: var(--city); } .os .sun { fill: var(--sun); }
+  .os .jamb { fill: var(--w-r); } .os .sill { fill: var(--w-t); stroke: var(--line); stroke-width: 0.6; }
+  .os .mull, .os .vent, .os .grille { fill: none; stroke: var(--line); stroke-width: 1.4; }
+  .os .vent { stroke-width: 0.6; }
+  .os .out { fill: var(--out); }
+  .os .leaf, .os .door { fill: var(--glass); stroke: var(--glass-line); stroke-width: 1.4; }
+  .os .door { fill: var(--w-l); stroke: var(--line); }
+  .os .panel { fill: none; stroke: var(--line); stroke-width: 0.6; }
+  .os .handle, .os .base { fill: var(--e-l); stroke: var(--e-l); stroke-width: 1.4; stroke-linecap: round; }
+  .os .exit { fill: color-mix(in oklab, var(--led-ok) 70%, var(--ink)); } .os .exit-in { fill: color-mix(in oklab, var(--led-ok) 30%, var(--white)); }
+  .os .glass { fill: var(--glass); } .os .gl-line { fill: none; stroke: var(--glass-line); stroke-width: 1; }
+  .os .frame { fill: none; stroke: var(--glass-line); stroke-width: 2; }
+  .os .db { fill: var(--e-t); stroke: var(--line); stroke-width: 0.6; }
+  .os .bay { fill: var(--e-r); } .os .ru-l { stroke: color-mix(in oklab, var(--white) 12%, transparent); stroke-width: 0.5; }
+  .os .ups { fill: var(--e-t); } .os .upsd { fill: color-mix(in oklab, var(--aqua) 60%, var(--e-r)); }
+  .os .scr { fill: var(--screen); stroke: var(--line); stroke-width: 0.6; }
+  .os .kb { fill: var(--f-r); }
+  .os .puck { fill: var(--e-l); }
+  .os .leaf ellipse { fill: var(--leaf); stroke: color-mix(in oklab, var(--ink) 25%, transparent); stroke-width: 0.6; }
+  .os g.leaf { fill: none; stroke: none; }
+  .os .cab { fill: var(--e-r); } .os .ledoff { fill: var(--screen); }
+  .os .seam-l { fill: none; stroke: color-mix(in oklab, var(--ink) 60%, transparent); stroke-width: 0.8; }
+  .os .rod { fill: none; stroke: var(--line); stroke-width: 0.8; }
+  .os .rung { fill: none; stroke: var(--d-r); stroke-width: 1.2; }
+  .os .fbox { fill: var(--e-t); }
+  .os .lens { fill: var(--ink); stroke: color-mix(in oklab, var(--white) 30%, transparent); stroke-width: 0.6; }
+  .os .glint { fill: none; stroke: color-mix(in oklab, var(--white) 55%, transparent); stroke-width: 1; stroke-linecap: round; }
+  .os .rd { fill: var(--e-l); } .os .key { fill: color-mix(in oklab, var(--white) 55%, transparent); }
+  .os .bar { fill: var(--d-t); stroke: var(--e-l); stroke-width: 0.8; } .os .mag { fill: var(--e-t); }
+  .os .pp, .os .sw { fill: color-mix(in oklab, var(--ink) 55%, var(--white)); }
+  .os .sw { fill: color-mix(in oklab, var(--ink) 40%, var(--white)); }
+  .os .mgr { fill: var(--e-r); }
+  .os .port-d { fill: var(--e-r); } .os .fport-d { fill: var(--aqua); }
+  .os .s-a { stop-color: var(--cta-from); } .os .s-b { stop-color: var(--cta-to); }
+  .os .scr-a { stop-color: var(--dusk-teal); } .os .scr-b { stop-color: var(--dusk-deep); }
+  .os .led-a { stop-color: var(--dusk-teal); } .os .led-b { stop-color: var(--dusk-amber); }
+  .os .sh { stop-color: var(--white); }
+  .os .tile { fill: color-mix(in oklab, var(--white) 22%, transparent); }
+  .os .scan-l { fill: color-mix(in oklab, var(--ink) 6%, transparent); }
+  .os .flash { fill: var(--white); opacity: 0; }
+  .os .bar-led { fill: var(--white); }
+  .os .glow { opacity: 0; transition: opacity 0.5s ease; }
+  .os[data-active="0"] [data-g="0"], .os[data-active="1"] [data-g="1"], .os[data-active="2"] [data-g="2"], .os[data-active="3"] [data-g="3"] { opacity: 1; }
+  .os .is-live { --edge: var(--acc); --edge-s: var(--acc); }
+
+  /* ---------- stage progress (scroll) ---------- */
+  .os .run { fill: none; stroke-width: 1.3; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: calc(1 - clamp(0, (var(--p-cabling) - var(--d)) / 0.6, 1)); }
+  .os .run.case { stroke: var(--case); stroke-width: 2.6; }
+  .os .run.cat { stroke: var(--cat); } .os .run.fib { stroke: var(--fibre); stroke-width: 1.5; }
+  .os .trays, .os [data-stage="cabling"] > .e, .os [data-stage="cabling"] > .rod {
+    --q: clamp(0, var(--p-cabling) / 0.25, 1); opacity: var(--q); transform: translateY(calc((1 - var(--q)) * -8px));
+  }
+  .os .is-live .tr { --edge: var(--acc); }
+  .os .is-live .tr .t, .os .is-live .tr .l { stroke: var(--acc); }
+  .os [data-stage="cabling"] > g:not(.trays):not(.runs):not(.e) { opacity: clamp(0, (var(--p-cabling) - 0.3) / 0.3, 1); }
+  .os [data-stage="network"] .dev { --q: clamp(0, var(--p-network) / 0.4, 1); opacity: var(--q); transform: translateY(calc((1 - var(--q)) * 6px)); }
+  .os [data-stage="network"] .leds, .os .pulses { opacity: clamp(0, (var(--p-network) - 0.5) * 50, 1); }
+  .os [data-stage="security"] .dev { opacity: clamp(0, var(--p-security) / 0.3, 1); }
+  .os [data-stage="security"] .dev > use, .os .dev-wall {
+    --q: clamp(0, var(--p-security) / 0.4, 1); transform: scale(calc(0.5 + 0.5 * var(--q))); transform-box: fill-box; transform-origin: 50% 0;
+  }
+  .os .cones { opacity: clamp(0, (var(--p-security) - 0.35) / 0.3, 1); }
+  .os .boot { opacity: clamp(0, (var(--p-av) - 0.3) * 6, 1); }
+  .os [data-stage="av"] .flash { opacity: calc(0.6 * clamp(0, min((var(--p-av) - 0.14) * 12, (0.36 - var(--p-av)) * 12), 1)); }
+  .os [data-stage="av"] .dev { opacity: clamp(0, var(--p-av) / 0.25, 1); }
+  .os .ledfill { transform: scaleY(calc(round(down, clamp(0, (var(--p-av) - 0.3) / 0.6, 1) * 6, 1) / 6)); }
+
+  /* ---------- live highlight on key objects ---------- */
+  .os .is-live .k { stroke: var(--acc); stroke-width: 1.4; }
+
+  /* ---------- ambient (CSS only; tokens.css switches all animation off under reduced motion) ---------- */
+  .os .led.ok { fill: var(--led-ok); } .os .led.amb { fill: var(--cta-from); }
+  .os .led { animation: os-blink 1.7s steps(2, jump-none) infinite; animation-delay: calc(var(--i) * -0.29s); }
+  .os .ring { fill: none; stroke: var(--led-ok); stroke-width: 1.6; }
+  .os .ripple { fill: none; stroke: var(--cta-to); stroke-width: 1.4; opacity: 0; transform-box: fill-box; transform-origin: center; animation: os-ripple 3.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; animation-delay: calc(var(--i) * -0.8s); }
+  .os .pulse { offset-rotate: auto; offset-distance: 0%; opacity: 0; animation: os-run 3.2s linear infinite; animation-delay: calc(var(--i) * -0.7s); animation-duration: calc(2.4s + var(--i) * 0.22s); }
+  .os .sweep { transform-origin: 0 0; animation: os-sweep 7s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -1.3s); }
+  .os .rled.red { fill: var(--err); } .os .rled.grn { fill: var(--led-ok); opacity: 0; animation: os-unlock 6s ease-in-out infinite; }
+  .os .swing { transform-box: fill-box; transform-origin: 100% 50%; animation: os-door 6s ease-in-out infinite; }
+  .os .sheen { animation: os-sheen 7s ease-in-out infinite; }
+  .os .led-sheen { animation-duration: 9s; }
+  .os--still *, .os.is-paused * { animation-play-state: paused; }
+  .os--still * { animation: none; }
+  .os--still .rled.grn { opacity: 1; }
+  @keyframes os-blink { 0%, 70% { opacity: 1; } 71%, 100% { opacity: 0.25; } }
+  @keyframes os-ripple { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(3); opacity: 0; } }
+  @keyframes os-run { 0% { offset-distance: 0%; opacity: 0; } 8%, 88% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+  @keyframes os-sweep { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+  @keyframes os-unlock { 0%, 55%, 100% { opacity: 0; } 62%, 88% { opacity: 1; } }
+  @keyframes os-door { 0%, 58%, 92%, 100% { transform: none; } 66%, 84% { transform: scaleX(0.9); } }
+  @keyframes os-sheen { 0% { transform: translateX(0); } 60%, 100% { transform: translateX(180px); } }
+</style>

@@ -1,9 +1,9 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
 import { clients } from '../src/data/clients.js';
 const html = readFileSync('dist/index.html', 'utf8');
-test('hero: exact H1, system drawing, 14 unique client logos', () => {
+test('hero: exact H1, office scene, 14 unique client logos', () => {
   assert.match(html, /<h1[^>]*>Your office runs on systems\. We make them work as one\.<\/h1>/);
-  assert.match(html, /data-layer="network"/);
+  assert.match(html, /<svg class="os os--dark os--hero"[^>]*role="img"/);
   const alts = new Set([...html.matchAll(/<img[^>]*\salt="([^"]+)"/g)].map(m => m[1]));
   for (const c of clients) assert.ok(alts.has(c.name), c.name);
   assert.equal(clients.length, 14);

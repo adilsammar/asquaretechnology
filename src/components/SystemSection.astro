@@ -1,7 +1,16 @@
 ---
-// "Your office is one system": sticky exploded drawing + 4 steps (desktop, 300vh, scripted by explode-client.js).
-// Mobile (<= 768px): no pinning; each step shows its own exploded drawing with that layer lit.
-import SystemDrawing from './SystemDrawing.astro';
+// "Your office is one system": a sticky office scene built stage by stage as you scroll, beside 4 steps
+// (desktop, 340vh, scripted by scene-client.js). Mobile (<= 768px): no pinning; each step shows a still of the
+// scene built up to that stage, with that stage lit.
+import OfficeScene from './OfficeScene.astro';
+import CableTag from './CableTag.astro';
+// callouts over the scene, in % of the scene viewBox (44 40 872 656) (positions from OfficeScene's projection)
+const tags = [
+  { text: 'Cat6A and fibre runs', x: 52, y: 25 },
+  { text: 'Rack switches and Wi-Fi', x: 50, y: 12 },
+  { text: 'Cameras and door access', x: 6, y: 52 },
+  { text: 'LED wall and meeting display', x: 64, y: 86 },
+];
 const steps = [
   {
     title: 'Power & cabling',
@@ -33,7 +42,16 @@ const steps = [
 ---
 <section class="sys" aria-labelledby="sys-h">
   <div class="sys__in">
-    <div class="sys__stage"><SystemDrawing mode="section" tone="light" /></div>
+    <div class="sys__stage">
+      <div class="sys__scene">
+        <OfficeScene tone="light" mode="scroll" />
+        {tags.map(({ text, x, y }, i) => (
+          <span class="sys__tag" data-i={i} style={`inset-inline-start:${x}%;inset-block-start:${y}%`} aria-hidden="true">
+            <span class="tag-idle"><CableTag text={text} /></span><span class="tag-live"><CableTag text={text} tone="active" /></span>
+          </span>
+        ))}
+      </div>
+    </div>
     <div class="sys__copy">
       <div class="sys__intro">
         <h2 id="sys-h">Your office is one system</h2>
@@ -41,8 +59,8 @@ const steps = [
       </div>
       <ol class="sys__steps">
         {steps.map(({ title, text, links }, i) => (
-          <li class="step">
-            <div class="step__drawing" aria-hidden="true"><SystemDrawing mode="section" tone="light" active={i} /></div>
+          <li class="step" data-i={i}>
+            <div class="step__drawing"><OfficeScene tone="light" mode="still" upto={i} /></div>
             <h3>{title}</h3>
             <p>{text}</p>
             <ul class="step__links">
@@ -55,24 +73,29 @@ const steps = [
   </div>
 </section>
 
-<script>import '../scripts/explode-client.js';</script>
-
 <style>
   .sys { background: var(--paper); color: var(--ink); }
-  /* 300vh of scroll: 0-35% explodes, then one 16.25% slice per step (src/lib/explode.js).
-     Copy offsets below centre each step in the viewport while its layer is lit. */
+  /* 340vh: 240vh of scroll. 0-10% is the bare floor, then a 22% window per stage (src/lib/scene.js).
+     Each step's centre sits where the viewport centre is at its window's midpoint (0.21, 0.43, 0.65, 0.88). */
   .sys__in {
     max-inline-size: var(--max); margin-inline: auto; padding-inline: var(--gutter);
-    display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(2rem, 5vw, 5rem);
-    block-size: 300vh;
+    display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 4rem);
+    block-size: 340vh;
   }
   .sys__stage { position: sticky; inset-block-start: 0; block-size: 100svh; display: flex; align-items: center; }
-  .sys__stage :global(svg) { max-block-size: 88svh; }
-  .sys__intro { min-block-size: 120vh; padding-block-start: 22vh; box-sizing: border-box; }
+  .sys__scene { position: relative; inline-size: 100%; max-inline-size: calc(88svh * 872 / 656); margin-inline: auto; }
+  .sys__tag { position: absolute; pointer-events: none; transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+  .sys__tag :global(.cable-tag) { white-space: nowrap; box-shadow: 0 4px 14px rgb(30 43 51 / 12%); }
+  .tag-live { display: none; }
+  .sys.is-scrubbing .sys__tag { opacity: 0; transform: translateY(6px); }
+  .sys.is-scrubbing .sys__tag.is-on { opacity: 1; transform: none; }
+  .sys.is-scrubbing .tag-idle { display: none; }
+  .sys.is-scrubbing .tag-live { display: inline; }
+  .sys__intro { min-block-size: 74vh; padding-block-start: 22vh; box-sizing: border-box; }
   h2 { margin: 0; max-inline-size: 14ch; }
   .sys__intro p { margin: 0; margin-block-start: 20px; max-inline-size: 40ch; font-size: 19px; color: var(--muted); }
   .sys__steps, .step__links { list-style: none; margin: 0; padding: 0; }
-  .step { min-block-size: 32.5vh; display: flex; flex-direction: column; justify-content: center; }
+  .step { min-block-size: 53vh; display: flex; flex-direction: column; justify-content: center; }
   .step__drawing { display: none; }
   h3 { margin: 0; font-size: 1.6rem; transition: color 0.4s ease; }
   .step p { margin: 0; margin-block-start: 10px; max-inline-size: 42ch; color: var(--muted); }
@@ -85,7 +108,7 @@ const steps = [
   }
   .step__links a:hover { text-decoration-color: var(--ink); text-underline-offset: 6px; }
   @media (min-width: 769px) {
-    /* .is-on is set by explode-client.js. Only once a step is lit do the others' titles drop to --muted
+    /* .is-on is set by scene-client.js. Only once a step is lit do the others' titles drop to --muted
        (>= 6:1 on paper); with no lit step, no JS or reduced motion, every step reads the same. */
     .step::before {
       content: ''; inline-size: 44px; block-size: 3px; border-radius: 2px; margin-block-end: 14px;
@@ -101,7 +124,7 @@ const steps = [
     .sys__intro { min-block-size: 0; padding: 0; }
     .sys__steps { display: grid; gap: 48px; margin-block-start: 36px; }
     .step { min-block-size: 0; }
-    .step__drawing { display: block; max-inline-size: 420px; margin-block-end: 8px; }
+    .step__drawing { display: block; max-inline-size: 520px; margin-block-end: 8px; }
   }
   @media (max-width: 480px) { .sys__in { padding-inline: 16px; } }
 </style>

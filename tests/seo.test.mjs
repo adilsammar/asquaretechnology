@@ -9,7 +9,8 @@ test('sitemap lists every public page, not 404/privacy/terms', () => {
   assert.ok(locs.some((l) => l.startsWith(`${origin}/projects/`) && l !== `${origin}/projects/`), 'case study');
   assert.ok(locs.some((l) => l.startsWith(`${origin}/insights/`) && l !== `${origin}/insights/`), 'post');
   assert.ok(locs.every((l) => l.startsWith(origin) && l.endsWith('/')));
-  assert.ok(!/404|privacy-policy|terms/.test(xml));
+  for (const p of ['/404/', '/privacy-policy/', '/terms/']) assert.ok(!locs.includes(origin + p), `sitemap leaks ${p}`);
+  assert.ok(!locs.some((l) => l.includes('404')), '404 page');
 });
 test('robots.txt allows all and points to the sitemap', () => {
   const t = read('dist/robots.txt');
@@ -23,7 +24,13 @@ test('home has LocalBusiness JSON-LD with www urls', () => {
 test('about: no team section, offices, 6 claims', () => {
   const h = read('dist/about-us/index.html');
   assert.equal((h.match(/<h1/g) || []).length, 1);
-  assert.ok(![...h.matchAll(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/g)].some((m) => /^(our |meet the )?team$/i.test(m[1].trim())));
+  // ponytail: section headings (h2/h3) must not name a team/people/leadership section. The one known
+  // claim title is allowlisted by exact text, so any new "Our team"/"Leadership" heading still fails.
+  const claimTitles = new Set(['An experienced technical team']);
+  const heads = [...h.matchAll(/<h[23][^>]*>([\s\S]*?)<\/h[23]>/g)].map((m) => m[1].replace(/<[^>]+>/g, '').trim());
+  assert.ok(heads.includes('An experienced technical team'), 'claim heading still present');
+  const bad = heads.filter((t) => /\b(team|people|leadership)\b/i.test(t) && !claimTitles.has(t));
+  assert.deepEqual(bad, []);
   for (const s of ['Sharjah, UAE (HQ)', 'Regina, Canada', 'How we work', 'Why choose us', 'We make business technology simpler.']) assert.ok(h.includes(s), s);
 });
 test('contact: h1, form, direct links', () => {

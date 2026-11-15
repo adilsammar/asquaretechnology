@@ -13,6 +13,8 @@ if (svg) {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const wide = matchMedia('(min-width: 769px)');
   let queued = false, last = null;
+  const tags = [...sec.querySelectorAll('.sys__tag .cable-tag')];
+  const tone = (t) => tags.forEach((el) => el.classList.replace(t === 'active' ? 'cable-tag--light' : 'cable-tag--active', `cable-tag--${t}`));
 
   const update = () => {
     queued = false;
@@ -24,8 +26,13 @@ if (svg) {
     const v = stageProgress(p), a = activeStage(p);
     STAGES.forEach((s) => svg.style.setProperty(`--p-${s}`, v[s].toFixed(4)));
     svg.dataset.active = a;
-    if (!sec.classList.contains('is-scrubbing')) { sec.classList.add('is-scrubbing'); requestAnimationFrame(() => sec.classList.add('is-ready')); }
-    groups.forEach((g, i) => g.classList.toggle('is-live', i === a));
+    if (!sec.classList.contains('is-scrubbing')) {
+      sec.classList.add('is-scrubbing');
+      tone('active'); // only the live callout shows while scrubbing, in the accent tone
+      requestAnimationFrame(() => sec.classList.add('is-ready'));
+    }
+    groups.forEach((g, i) => { g.classList.toggle('is-live', i === a); g.classList.toggle('is-off', v[STAGES[i]] === 0); });
+    svg.classList.toggle('is-locked', v.security === 0); // the entrance door only swings once readers exist
     live.forEach((el) => el.classList.toggle('is-on', +el.dataset.i === a));
   };
   // back to the static complete scene (reduced motion switched on mid-visit, or narrowed to mobile)
@@ -33,7 +40,9 @@ if (svg) {
     STAGES.forEach((s) => svg.style.setProperty(`--p-${s}`, '1'));
     delete svg.dataset.active;
     sec.classList.remove('is-scrubbing', 'is-ready');
-    [...groups, ...live].forEach((el) => el.classList.remove('is-live', 'is-on'));
+    tone('light');
+    svg.classList.remove('is-locked');
+    [...groups, ...live].forEach((el) => el.classList.remove('is-live', 'is-on', 'is-off'));
     last = null;
   };
   const onChange = () => (still.matches || !wide.matches ? reset() : update());

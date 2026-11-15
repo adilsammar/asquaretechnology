@@ -4,12 +4,13 @@
 // scene built up to that stage, with that stage lit.
 import OfficeScene from './OfficeScene.astro';
 import CableTag from './CableTag.astro';
-// callouts over the scene, in % of the scene viewBox (44 40 872 656) (positions from OfficeScene's projection)
+// callouts over the scene, in % of the scene viewBox (44 40 872 656), from OfficeScene's projection.
+// Physical left/top on purpose: they pin to points in the drawing, which does not mirror in RTL.
 const tags = [
   { text: 'Cat6A and fibre runs', x: 52, y: 25 },
   { text: 'Rack switches and Wi-Fi', x: 50, y: 12 },
   { text: 'Cameras and door access', x: 6, y: 52 },
-  { text: 'LED wall and meeting display', x: 64, y: 86 },
+  { text: 'LED wall and meeting display', x: 46, y: 88 },
 ];
 const steps = [
   {
@@ -46,8 +47,8 @@ const steps = [
       <div class="sys__scene">
         <OfficeScene tone="light" mode="scroll" />
         {tags.map(({ text, x, y }, i) => (
-          <span class="sys__tag" data-i={i} style={`inset-inline-start:${x}%;inset-block-start:${y}%`} aria-hidden="true">
-            <span class="tag-idle"><CableTag text={text} /></span><span class="tag-live"><CableTag text={text} tone="active" /></span>
+          <span class="sys__tag" data-i={i} style={`left:${x}%;top:${y}%`} aria-hidden="true">
+            <CableTag text={text} />
           </span>
         ))}
       </div>
@@ -87,11 +88,8 @@ const steps = [
   .sys__tag { position: absolute; pointer-events: none; }
   .sys.is-ready .sys__tag { transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
   .sys__tag :global(.cable-tag) { white-space: nowrap; box-shadow: 0 4px 14px rgb(30 43 51 / 12%); }
-  .tag-live { display: none; }
   .sys.is-scrubbing .sys__tag { opacity: 0; transform: translateY(6px); }
   .sys.is-scrubbing .sys__tag.is-on { opacity: 1; transform: none; }
-  .sys.is-scrubbing .tag-idle { display: none; }
-  .sys.is-scrubbing .tag-live { display: inline; }
   .sys__intro { min-block-size: 74vh; padding-block-start: 22vh; box-sizing: border-box; }
   h2 { margin: 0; max-inline-size: 14ch; }
   .sys__intro p { margin: 0; margin-block-start: 20px; max-inline-size: 40ch; font-size: 19px; color: var(--muted); }

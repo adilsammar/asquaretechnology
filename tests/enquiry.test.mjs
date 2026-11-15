@@ -26,3 +26,10 @@ test('phone edge cases', () => {
   assert.ok('phone' in validateEnquiry({ ...ok, phone:'0501234567 ext 5' }));
   assert.deepEqual(Object.keys(validateEnquiry({ name:' ', email:' ', phone:' ', country:' ', service:' ' })).sort(), ['country','email','name','phone','service']);
 });
+test('Canadian local numbers become +1', () => {
+  assert.equal(normalizePhone('306 502 6224', 'Canada'), '+13065026224');
+  assert.equal(normalizePhone('(306) 502-6224', 'Canada'), '+13065026224');
+  assert.equal(normalizePhone('1 306 502 6224', 'Canada'), '+13065026224');
+  assert.equal(normalizePhone('058 883 2782', 'UAE'), '+971588832782');
+  assert.equal(buildWhatsAppUrl({ name:'A', email:'a@b.ca', phone:'306 502 6224', country:'Canada', service:'not-sure' }).includes(encodeURIComponent('Phone: +13065026224')), true);
+});

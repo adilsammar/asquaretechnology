@@ -86,7 +86,7 @@ const featured = (await getProjects()).filter((p) => p.data.featured).map((p, i)
   .proof { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-block-start: 34px; color: var(--on-dark-muted); font-size: 14px; }
   .proof p { margin: 0; }
   .proof strong { display: block; color: var(--on-dark); font: 800 26px / 1.2 var(--font-display); font-stretch: 110%; letter-spacing: -0.02em; }
-  .hero__logos { max-inline-size: var(--max); margin-inline: auto; padding: 20px var(--gutter); border-block-start: 1px solid rgb(255 255 255 / 12%); }
+  .hero__logos { max-inline-size: var(--max); margin-inline: auto; padding: 20px var(--gutter); border-block-start: 1px solid color-mix(in srgb, var(--on-dark) 12%, transparent); }
   .featured { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); }
   @media (min-width: 861px) {
     .featured { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto auto; }

@@ -1,0 +1,12 @@
+---
+// Breadcrumb trail: pass the parents as { label, href } and the current page's name as `current`.
+interface Props { parents: { label: string; href: string }[]; current: string }
+const { parents, current } = Astro.props;
+---
+<nav aria-label="Breadcrumb" class="crumbs">
+  {parents.map((p) => <><a href={p.href}>{p.label}</a> / </>)}<span aria-current="page">{current}</span>
+</nav>
+<style>
+  .crumbs { font-size: 0.95rem; color: var(--muted); margin-block-end: 1.5rem; }
+  .crumbs a { display: inline-block; padding-block: 0.7rem; min-inline-size: 44px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--link-underline); text-underline-offset: 4px; }
+</style>

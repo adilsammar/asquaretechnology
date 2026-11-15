@@ -60,7 +60,7 @@ test('real logo in header and footer, new favicon', () => {
   assert.match(html, /rel="icon"[^>]*href="\/favicon\.png"/);
   assert.match(html, /rel="apple-touch-icon"/);
 });
-test('contact page form keeps the full proof aside (logos + quote)', () => {
+test('contact page form keeps the proof aside (quote only, no logos)', () => {
   const html = readFileSync('dist/contact/index.html', 'utf8');
   assert.match(html, /class="enq__proof[^"]*"[\s\S]*<blockquote[ >]/);
 });

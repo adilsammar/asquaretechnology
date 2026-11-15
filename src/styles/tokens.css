@@ -65,7 +65,8 @@ h1 { font-size: var(--h1); }
 h2 { font-size: var(--h2); }
 
 ::selection { background: var(--aqua); color: var(--ink); }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 5px var(--ink); }
+.sec--dusk :focus-visible, .hdr--dark :focus-visible, .ftr :focus-visible, .mnav__panel :focus-visible, .mega__panel :focus-visible { box-shadow: 0 0 0 5px var(--on-dark); }
 
 .skip-link {
   position: absolute;

@@ -23,7 +23,7 @@ test('home sections in order', () => {
 test('home content: industries links, project slots, verbatim quotes', async () => {
   const { industries } = await import('../src/data/industries.js');
   const { testimonials } = await import('../src/data/testimonials.js');
-  for (const i of industries) assert.ok(html.includes(`href="/projects/?industry=${i.id}"`), i.id);
+  for (const i of industries) assert.ok(html.includes(i.line), i.id); // industries with no project are plain text (see site.test.mjs)
   for (const n of ['Delayed-egress door security photo', 'Conference room AV integration photo', 'Commercial CCTV installation photo']) assert.ok(html.includes(n), n);
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/'/g, '&#39;');
   for (const t of testimonials) assert.ok(html.includes(t.quote) || html.includes(esc(t.quote)), t.name);

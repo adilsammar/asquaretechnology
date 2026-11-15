@@ -14,7 +14,8 @@ test('/projects/ has 3 cards, filters, empty state', () => {
   const html = read('/projects/');
   assert.equal((html.match(/<article class="pc /g) || []).length, 3);
   assert.ok(html.includes('No projects in this category yet. Ask us for references.'));
-  assert.ok(html.includes('?industry=') || html.includes('industry='));
+  assert.ok(!html.includes('industry='), 'no industry chips while every project has industry: null');
+  assert.ok(html.includes('?service='));
   assert.ok(!html.includes('TODO('));
 });
 test('/clients/ has 14 client and 27 brand logos', async () => {

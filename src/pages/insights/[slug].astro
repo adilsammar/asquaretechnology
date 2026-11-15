@@ -1,5 +1,6 @@
 ---
 import Layout from '../../components/Layout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
 import Section from '../../components/Section.astro';
 import Button from '../../components/Button.astro';
 import CableTag from '../../components/CableTag.astro';
@@ -27,9 +28,7 @@ const schema = {
 <Layout title={`${d.title} | Asquare Technologies`} description={d.excerpt} path={`/insights/${post.id}/`} schema={schema}>
   <Section reveal={false}>
     <div class="hero">
-      <nav aria-label="Breadcrumb" class="crumbs">
-        <a href="/">Home</a> / <a href="/insights/">Insights</a> / <span aria-current="page">{d.title}</span>
-      </nav>
+      <Breadcrumb parents={[{ label: 'Home', href: '/' }, { label: 'Insights', href: '/insights/' }]} current={d.title} />
       <h1>{d.title}</h1>
       <p class="meta">
         {svc && <a href={`/${svc.slug}/`} class="tag"><CableTag text={svc.name} /></a>}
@@ -51,8 +50,6 @@ const schema = {
 </Layout>
 <style>
   .hero { padding-block-start: 76px; }
-  .crumbs { font-size: 0.95rem; color: var(--muted); margin-block-end: 1.5rem; }
-  .crumbs a { display: inline-block; padding-block: 0.7rem; min-inline-size: 44px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--link-underline); text-underline-offset: 4px; }
   h1 { margin: 0; font-stretch: 118%; line-height: 1.1; letter-spacing: -0.02em; max-inline-size: 22ch; overflow-wrap: anywhere; font-size: clamp(2rem, 4.5vw, 3.25rem); }
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; margin: 1.5rem 0 0; color: var(--muted); }
   .tag { display: inline-flex; align-items: center; min-block-size: 44px; text-decoration: none; }

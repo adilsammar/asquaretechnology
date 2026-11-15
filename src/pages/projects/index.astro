@@ -7,13 +7,14 @@ import { getProjects, cardProps } from '../../lib/projects.js';
 import { industries } from '../../data/industries.js';
 import { bySlug } from '../../data/services.js';
 const projects = await getProjects();
+const usedIndustries = industries.filter((i) => projects.some((p) => p.data.industry === i.id));
 const svcChips = [...new Set(projects.flatMap((p) => p.data.services))].map((slug) => ({ id: slug, name: bySlug(slug)?.name ?? slug }));
 ---
 <Layout title="Projects: IT, Security & AV Installations | Asquare Technologies" description="Projects delivered by Asquare Technologies across the UAE: door security, meeting-room AV and CCTV. Filter by service or industry, and ask us for references." path="/projects/">
   <Section reveal={false}>
     <div class="head">
       <h1>Projects</h1>
-      <p>Sites we have designed, installed and handed over. Filter by service or industry.</p>
+      <p>Sites we have designed, installed and handed over.{usedIndustries.length > 0 ? ' Filter by service or industry.' : ' Filter by service.'}</p>
     </div>
     <div class="filters" data-filters>
       <div class="fg" data-key="service">
@@ -23,13 +24,13 @@ const svcChips = [...new Set(projects.flatMap((p) => p.data.services))].map((slu
           {svcChips.map((c) => <li><a href={`?service=${c.id}`} data-value={c.id}>{c.name}</a></li>)}
         </ul>
       </div>
-      <div class="fg" data-key="industry">
+      {usedIndustries.length > 0 && <div class="fg" data-key="industry">
         <h2>Industry</h2>
         <ul>
           <li><a href="/projects/" data-value="" aria-current="true">All</a></li>
-          {industries.map((i) => <li><a href={`?industry=${i.id}`} data-value={i.id}>{i.name}</a></li>)}
+          {usedIndustries.map((i) => <li><a href={`?industry=${i.id}`} data-value={i.id}>{i.name}</a></li>)}
         </ul>
-      </div>
+      </div>}
     </div>
     <div class="grid" id="project-grid">
       {projects.map((p) => (

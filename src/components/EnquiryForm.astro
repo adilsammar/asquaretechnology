@@ -1,6 +1,7 @@
 ---
-// Enquiry form + proof row. No JS: posts to PUBLIC_FORM_ENDPOINT if set, otherwise the form's action is the WhatsApp chat
-// (opens WhatsApp with no prefilled text). With JS: enquiry-client.js validates inline, then POSTs JSON or opens WhatsApp with the message prefilled.
+// Enquiry form + optional quote. With PUBLIC_FORM_ENDPOINT: the form posts there (urlencoded without JS; JSON via enquiry-client.js).
+// Without an endpoint and without JS: the form stays hidden and only the WhatsApp link and phone number show; with JS the form is
+// un-hidden, validates inline, and opens WhatsApp with the message prefilled.
 import { services } from '../data/services.js';
 import { testimonials } from '../data/testimonials.js';
 import { contact } from '../data/facts.js';
@@ -47,7 +48,7 @@ const wa = `https://wa.me/${contact.whatsapp}`;
       <p class="enq__status" aria-live="polite"></p>
     </div>
   </form>
-  <p class="enq__alt"><a href={wa}>Message us on WhatsApp</a><br />Or call {contact.phoneUae}</p>
+  <p class="enq__alt"><a href={wa}>Message us on WhatsApp</a><br />Or call <a class="enq__tel" href={`tel:${contact.telUae}`}>{contact.phoneUae}</a></p>
   </div>
   {proofMode && <aside class="enq__proof" aria-label="Who we work with">
     <figure>
@@ -74,7 +75,7 @@ const wa = `https://wa.me/${contact.whatsapp}`;
   .enq__submit { min-block-size: 48px; padding-inline: 1.75rem; border: 0; border-radius: 999px; background: var(--grad-cta); color: var(--on-cta); font: 600 1rem/1 var(--font-body); cursor: pointer; }
   .enq__submit:hover { box-shadow: var(--shadow-cta); }
   .enq__alt { margin: 1.25rem 0 0; color: var(--fg); }
-  .enq__alt a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
+  .enq__alt a { display: inline-flex; align-items: center; min-block-size: 44px; color: inherit; font-weight: 600; text-underline-offset: 3px; }
   .enq__submit:disabled { opacity: 0.6; cursor: progress; }
   .enq__status { margin: 0.75rem 0 0; color: var(--fg); }
   .enq__status a { color: inherit; text-underline-offset: 3px; }

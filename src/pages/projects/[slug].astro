@@ -1,11 +1,13 @@
 ---
 import Layout from '../../components/Layout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
 import Section from '../../components/Section.astro';
 import Button from '../../components/Button.astro';
 import Placeholder from '../../components/Placeholder.astro';
 import CableTag from '../../components/CableTag.astro';
 import EnquiryForm from '../../components/EnquiryForm.astro';
 import { Image } from 'astro:assets';
+import { logoSrc, logoDims } from '../../lib/logos.js';
 import { render } from 'astro:content';
 import { getProjects } from '../../lib/projects.js';
 import { bySlug } from '../../data/services.js';
@@ -20,9 +22,6 @@ const { Content } = await render(project);
 const hasBody = Boolean(project.body?.trim());
 const svcs = d.services.map((s: string) => bySlug(s)).filter(Boolean);
 const projBrands = d.brands.map((id: string) => brands.find((b) => b.id === id)).filter(Boolean);
-const logos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/brands/*.webp', { eager: true });
-const src = (logo: string) => logos[`/src/assets/${logo}`].default;
-const dims = (m: ImageMetadata) => { const w = Math.min(m.width, 240); return { width: w, height: Math.round((w * m.height) / m.width) }; };
 const first = svcs[0];
 // Meta description: frontmatter `description` wins. Otherwise a complete-sentence template; the first tail landing in 150-160 chars is used.
 // The every-page length test guards this: if a new project's template output is out of range, add a `description` to its frontmatter.
@@ -37,9 +36,7 @@ const description = d.description ?? tails.map((t) => head + t).find((x) => x.le
 <Layout title={`${d.title} | Asquare Technologies`} description={description} path={`/projects/${project.id}/`}>
   <Section reveal={false}>
     <div class="hero">
-      <nav aria-label="Breadcrumb" class="crumbs">
-        <a href="/">Home</a> / <a href="/projects/">Projects</a> / <span aria-current="page">{d.title}</span>
-      </nav>
+      <Breadcrumb parents={[{ label: 'Home', href: '/' }, { label: 'Projects', href: '/projects/' }]} current={d.title} />
       <h1>{d.title}</h1>
       <dl class="meta">
         <div><dt>Client</dt><dd>{d.client ?? <Placeholder kind="text" note="client name" />}</dd></div>
@@ -61,7 +58,7 @@ const description = d.description ?? tails.map((t) => head + t).find((x) => x.le
       <div>
         <h2>Brands used</h2>
         {projBrands.length
-          ? <ul class="logos">{projBrands.map((b: any) => <li><Image src={src(b.logo)} alt={b.name} {...dims(src(b.logo))} loading="lazy" /></li>)}</ul>
+          ? <ul class="logos">{projBrands.map((b: any) => <li><Image src={logoSrc(b.logo)} alt={b.name} {...logoDims(logoSrc(b.logo))} loading="lazy" /></li>)}</ul>
           : <Placeholder kind="text" note="brands used" />}
       </div>
       <div class="wide">
@@ -74,14 +71,12 @@ const description = d.description ?? tails.map((t) => head + t).find((x) => x.le
     {d.quote && <blockquote class="quote"><p>{d.quote}</p></blockquote>}
   </Section>
   <Section tone="white" id="enquiry-section">
-    <div class="sec-head"><div><h2>Planning something similar?</h2><p>Tell us about your site and we will reply within one working day.</p></div></div>
+    <div class="sec-head"><div><h2>Planning something similar?</h2><p>Tell us about your site and we'll get back to you as soon as we can.</p></div></div>
     <EnquiryForm service={first?.slug ?? ''} />
   </Section>
 </Layout>
 <style>
   .hero { padding-block-start: 76px; }
-  .crumbs { font-size: 0.95rem; color: var(--muted); margin-block-end: 1.5rem; }
-  .crumbs a { display: inline-block; padding-block: 0.7rem; min-inline-size: 44px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--link-underline); text-underline-offset: 4px; }
   h1 { margin: 0; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; max-inline-size: 20ch; overflow-wrap: anywhere; }
   .meta { display: grid; gap: 1rem 2.5rem; margin: 2rem 0 0; grid-template-columns: repeat(auto-fit, minmax(10rem, max-content)); }
   .meta dt { color: var(--muted); font-size: 0.95rem; }

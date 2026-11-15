@@ -1,11 +1,9 @@
 ---
 // "Brands we install and support": logos grouped by system. Grayscale until hover on pointer devices; full colour on touch.
 import { Image } from 'astro:assets';
+import { logoSrc, logoDims } from '../lib/logos.js';
 import { brands, brandCategories } from '../data/brands.js';
-const logos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/brands/*.webp', { eager: true });
-const src = (logo: string) => logos[`/src/assets/${logo}`].default;
 // Render at the file's own aspect ratio, capped at 240px wide so small logos are never upscaled.
-const dims = (m: ImageMetadata) => { const w = Math.min(m.width, 240); return { width: w, height: Math.round((w * m.height) / m.width) }; };
 ---
 <div class="sec-head">
   <div>
@@ -19,7 +17,7 @@ const dims = (m: ImageMetadata) => { const w = Math.min(m.width, 240); return { 
       <h3>{c.name}</h3>
       <ul>
         {brands.filter((b) => b.category === c.id).map((b) => (
-          <li><Image src={src(b.logo)} alt={b.name} {...dims(src(b.logo))} loading="lazy" /></li>
+          <li><Image src={logoSrc(b.logo)} alt={b.name} {...logoDims(logoSrc(b.logo))} loading="lazy" /></li>
         ))}
       </ul>
     </div>

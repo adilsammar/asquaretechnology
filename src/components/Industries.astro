@@ -1,6 +1,8 @@
 ---
 // "Industries we serve": a plain text list, each linking to its filtered projects. No cards, no icons.
 import { industries } from '../data/industries.js';
+import { getProjects } from '../lib/projects.js';
+const used = new Set((await getProjects()).map((p) => p.data.industry));
 ---
 <div class="ind">
   <div class="ind__head">
@@ -12,7 +14,7 @@ import { industries } from '../data/industries.js';
       <li>
         <h3>{x.name}</h3>
         <p>{x.line}</p>
-        <a class="link-u" href={`/projects/?industry=${x.id}`}>{x.name} projects</a>
+        {used.has(x.id) && <a class="link-u" href={`/projects/?industry=${x.id}`}>{x.name} projects</a>}
       </li>
     ))}
   </ul>
@@ -22,7 +24,7 @@ import { industries } from '../data/industries.js';
   h2 { margin: 0; max-inline-size: 14ch; }
   .ind__head p { margin: 0.75rem 0 0; max-inline-size: 36ch; color: var(--muted); font-size: 19px; }
   .ind__list { list-style: none; margin: 0; padding: 0; display: grid; column-gap: clamp(2rem, 4vw, 3.5rem); }
-  li { padding-block: 1.25rem 0.5rem; border-block-start: 1px solid var(--rule); }
+  li { padding-block: 1.25rem 1rem; border-block-start: 1px solid var(--rule); }
   h3 { margin: 0; font-size: 1.3rem; }
   li p { margin: 0.4rem 0 0; color: var(--muted); max-inline-size: 44ch; }
   li a { display: inline-flex; align-items: center; min-block-size: 44px; }

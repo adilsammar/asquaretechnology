@@ -35,7 +35,7 @@ const p = { fill: 'currentColor', 'aria-hidden': 'true', width: 20, height: 20, 
   </div>
 </footer>
 <style>
-  .ftr { background: radial-gradient(60% 80% at 85% 0%, rgb(31 94 110 / 45%), transparent 70%), radial-gradient(40% 50% at 10% 100%, rgb(255 154 60 / 10%), transparent 70%), var(--dusk-base); color: var(--on-dark-muted); padding-block: clamp(3rem, 6vw, 5rem) 2rem; }
+  .ftr { background: radial-gradient(60% 80% at 85% 0%, color-mix(in srgb, var(--dusk-teal) 45%, transparent), transparent 70%), radial-gradient(40% 50% at 10% 100%, color-mix(in srgb, var(--dusk-amber) 10%, transparent), transparent 70%), var(--dusk-base); color: var(--on-dark-muted); padding-block: clamp(3rem, 6vw, 5rem) 2rem; }
   .ftr__in { max-inline-size: var(--max); margin-inline: auto; padding-inline: var(--gutter); display: grid; gap: 2.5rem; }
   .ftr .ftr__logo { justify-self: start; padding: 14px; background: var(--paper); border-radius: 12px; }
   .ftr__logo img { display: block; block-size: 104px; inline-size: auto; }

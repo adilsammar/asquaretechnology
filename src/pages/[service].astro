@@ -1,5 +1,6 @@
 ---
 import Layout from '../components/Layout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
 import Section from '../components/Section.astro';
 import Button from '../components/Button.astro';
 import ProcessSteps from '../components/ProcessSteps.astro';
@@ -7,6 +8,7 @@ import RelatedProjects from '../components/RelatedProjects.astro';
 import Faq from '../components/Faq.astro';
 import EnquiryForm from '../components/EnquiryForm.astro';
 import { Image } from 'astro:assets';
+import { logoSrc, logoDims } from '../lib/logos.js';
 import { services } from '../data/services.js';
 import { brands } from '../data/brands.js';
 import { getProjects, cardProps } from '../lib/projects.js';
@@ -18,9 +20,6 @@ export function getStaticPaths() {
 }
 const { service } = Astro.props;
 const related = (await getProjects()).filter((p) => p.data.services.includes(service.slug)).map(cardProps);
-const logos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/brands/*.webp', { eager: true });
-const src = (logo: string) => logos[`/src/assets/${logo}`].default;
-const dims = (m: ImageMetadata) => { const w = Math.min(m.width, 240); return { width: w, height: Math.round((w * m.height) / m.width) }; };
 const svcBrands = service.brands.map((id: string) => brands.find((b) => b.id === id)).filter(Boolean);
 const schema = service.faqs?.length ? {
   '@context': 'https://schema.org', '@type': 'FAQPage',
@@ -31,13 +30,11 @@ const insights = (await getInsights()).filter((p) => p.data.service === service.
 <Layout title={service.title} description={service.description} path={`/${service.slug}/`} schema={schema}>
   <Section reveal={false}>
     <div class="hero">
-      <nav aria-label="Breadcrumb" class="crumbs">
-        <a href="/">Home</a> / <a href="/services/">Services</a> / <span aria-current="page">{service.name}</span>
-      </nav>
+      <Breadcrumb parents={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }]} current={service.name} />
       <h1>{service.name}</h1>
       <p class="lede">{service.promise}</p>
       <div class="actions">
-        <Button href="#enquiry">Request a site survey for {service.name}</Button>
+        <Button href="#enquiry-section">Request a site survey for {service.name}</Button>
         <Button href={`https://wa.me/${contact.whatsapp}`} variant="ghost" rel="noopener">WhatsApp us</Button>
       </div>
     </div>
@@ -60,7 +57,7 @@ const insights = (await getInsights()).filter((p) => p.data.service === service.
   {svcBrands.length > 0 && (
     <Section tone="white">
       <div class="sec-head"><div><h2>Brands we use</h2></div></div>
-      <ul class="logos">{svcBrands.map((b: any) => <li><Image src={src(b.logo)} alt={b.name} {...dims(src(b.logo))} loading="lazy" /></li>)}</ul>
+      <ul class="logos">{svcBrands.map((b: any) => <li><Image src={logoSrc(b.logo)} alt={b.name} {...logoDims(logoSrc(b.logo))} loading="lazy" /></li>)}</ul>
     </Section>
   )}
   {service.faqs?.length > 0 && (
@@ -73,14 +70,12 @@ const insights = (await getInsights()).filter((p) => p.data.service === service.
     <ul class="plain">{insights.map((p) => <li><a class="link-u" href={`/insights/${p.id}/`}>{p.data.title}</a> <span class="when">{fmtDate(p.data.date)}</span></li>)}</ul>
   </Section>}
   <Section tone="white" id="enquiry-section">
-    <div class="sec-head"><div><h2>Request a site survey</h2><p>Tell us about your site and we will reply within one working day.</p></div></div>
+    <div class="sec-head"><div><h2>Request a site survey</h2><p>Tell us about your site and we'll get back to you as soon as we can.</p></div></div>
     <EnquiryForm service={service.slug} />
   </Section>
 </Layout>
 <style>
   .hero { padding-block-start: 76px; }
-  .crumbs { font-size: 0.95rem; color: var(--muted); margin-block-end: 1.5rem; }
-  .crumbs a { display: inline-block; padding-block: 0.7rem; min-inline-size: 44px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--link-underline); text-underline-offset: 4px; }
   h1 { margin: 0; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; max-inline-size: 18ch; overflow-wrap: anywhere; }
   .lede { margin: 1.25rem 0 0; font-size: 1.25rem; max-inline-size: 46ch; color: var(--muted); }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 2rem; }

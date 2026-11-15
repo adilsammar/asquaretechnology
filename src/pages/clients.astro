@@ -6,10 +6,8 @@ import CableTag from '../components/CableTag.astro';
 import Testimonials from '../components/Testimonials.astro';
 import BrandGrid from '../components/BrandGrid.astro';
 import { Image } from 'astro:assets';
+import { logoSrc, logoDims } from '../lib/logos.js';
 import { clients } from '../data/clients.js';
-const logos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/clients/*.webp', { eager: true });
-const src = (logo: string) => logos[`/src/assets/${logo}`].default;
-const dims = (m: ImageMetadata) => { const w = Math.min(m.width, 240); return { width: w, height: Math.round((w * m.height) / m.width) }; };
 ---
 <Layout title="Clients & Brands We Work With | Asquare Technologies" description="Businesses across the UAE trust Asquare Technologies with their networks, security and meeting rooms. See our clients, what they say and the brands we install." path="/clients/">
   <Section reveal={false}>
@@ -23,7 +21,7 @@ const dims = (m: ImageMetadata) => { const w = Math.min(m.width, 240); return { 
     <ul class="clients">
       {clients.map((c) => (
         <li>
-          <div class="tile"><Image src={src(c.logo)} alt={c.name} {...dims(src(c.logo))} loading="lazy" /></div>
+          <div class="tile"><Image src={logoSrc(c.logo)} alt={c.name} {...logoDims(logoSrc(c.logo))} loading="lazy" /></div>
           {c.services.length > 0 && <p class="tags">{c.services.map((s: string) => <CableTag text={s} />)}</p>}
         </li>
       ))}

@@ -1,10 +1,9 @@
 ---
 // CSS-only marquee: the list is rendered twice and the track slides by -50%. Reduced motion: static wrapped grid.
 import { Image } from 'astro:assets';
+import { logoSrc } from '../lib/logos.js';
 interface Props { items: { name: string; logo: string }[]; label?: string }
 const { items, label = 'Trusted by businesses across the UAE' } = Astro.props;
-const logos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/clients/*.webp', { eager: true });
-const src = (logo: string) => logos[`/src/assets/${logo}`].default;
 ---
 <div class="mq">
   <p class="mq__label">{label}</p>
@@ -13,7 +12,7 @@ const src = (logo: string) => logos[`/src/assets/${logo}`].default;
       {[false, true].map((copy) => (
         <ul class="mq__list" aria-hidden={copy ? 'true' : undefined}>
           {items.map((c) => (
-            <li><Image src={src(c.logo)} alt={c.name} width={200} height={150} loading="lazy" /></li>
+            <li><Image src={logoSrc(c.logo)} alt={c.name} width={200} height={150} loading="lazy" /></li>
           ))}
         </ul>
       ))}

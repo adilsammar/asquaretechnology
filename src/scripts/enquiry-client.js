@@ -25,16 +25,16 @@ document.querySelectorAll('form.enq__form').forEach((form) => {
     if (first) { first.focus(); return; }
     if (!endpoint) { window.location.href = buildWhatsAppUrl(fields); return; }
     button.disabled = true; form.setAttribute('aria-busy', 'true'); status.textContent = 'Sending…';
-    const payload = { ...fields, phone: normalizePhone(fields.phone), serviceName: services.find((s) => s.slug === fields.service)?.name ?? 'Not sure yet' };
+    const payload = { ...fields, phone: normalizePhone(fields.phone, fields.country), phoneRaw: fields.phone, serviceName: services.find((s) => s.slug === fields.service)?.name ?? 'Not sure yet' };
     try {
       const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) });
       if (!res.ok) throw new Error(String(res.status));
       form.reset();
-      status.textContent = "Thanks, we'll call you within one working day.";
+      status.textContent = "Thanks, we'll get back to you as soon as we can.";
     } catch {
       status.replaceChildren("That didn't send. Please ", Object.assign(document.createElement('a'), { href: buildWhatsAppUrl(fields), textContent: 'WhatsApp us' }), ' instead.');
-      button.disabled = false;
     } finally {
+      button.disabled = false;
       form.removeAttribute('aria-busy');
     }
   });

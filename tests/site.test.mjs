@@ -32,3 +32,12 @@ test('every internal href resolves to a dist file or directory', () => {
   }
   assert.deepEqual([...new Set(bad)], []);
 });
+
+test('no page links to /projects/?industry=X for an industry with zero projects', async () => {
+  const { readdirSync, readFileSync: rf } = await import('node:fs');
+  const { industries } = await import('../src/data/industries.js');
+  const used = new Set(readdirSync('src/content/projects').filter((f) => f.endsWith('.md')).map((f) => rf(`src/content/projects/${f}`, 'utf8').match(/^industry:\s*(\S+)/m)?.[1]));
+  const bad = [];
+  for (const i of industries.filter((x) => !used.has(x.id))) for (const [f, h] of pages) if (h.includes(`industry=${i.id}`)) bad.push(`${f}: ${i.id}`);
+  assert.deepEqual(bad, []);
+});

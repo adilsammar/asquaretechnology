@@ -87,7 +87,7 @@ const steps = [
   .sys__scene { position: relative; inline-size: 100%; max-inline-size: calc(88svh * 872 / 656); margin-inline: auto; }
   .sys__tag { position: absolute; pointer-events: none; }
   .sys.is-ready .sys__tag { transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
-  .sys__tag :global(.cable-tag) { white-space: nowrap; box-shadow: 0 4px 14px rgb(30 43 51 / 12%); }
+  .sys__tag :global(.cable-tag) { white-space: nowrap; box-shadow: 0 4px 14px color-mix(in srgb, var(--ink) 12%, transparent); }
   .sys.is-scrubbing .sys__tag { opacity: 0; transform: translateY(6px); }
   .sys.is-scrubbing .sys__tag.is-on { opacity: 1; transform: none; }
   .sys__intro { min-block-size: 74vh; padding-block-start: 22vh; box-sizing: border-box; }

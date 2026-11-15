@@ -1,6 +1,80 @@
 ---
 import Layout from '../components/Layout.astro';
+import Section from '../components/Section.astro';
+import Button from '../components/Button.astro';
+import Placeholder from '../components/Placeholder.astro';
+import ProcessSteps from '../components/ProcessSteps.astro';
+import OfficeCards from '../components/OfficeCards.astro';
+import { company } from '../data/facts.js';
+import { testimonials } from '../data/testimonials.js';
+const claims = [
+  { t: 'End-to-end delivery', d: 'One team plans, installs, tests and hands over, so nothing falls between suppliers.' },
+  { t: 'An experienced technical team', d: 'Engineers who work on networks, security and AV every day.' },
+  { t: 'Brands we know well', d: 'We install and support equipment we have worked with before.' },
+  { t: 'Solutions sized to the business', d: 'We recommend what your site needs, not the biggest package.' },
+  { t: 'Professional execution', d: 'Clear plans, tidy installation and testing before handover.' },
+  { t: 'Support after handover', d: 'We stay available for support and maintenance once the work is done.' },
+];
+const quotes = testimonials.slice(0, 2);
 ---
 <Layout title="About us | Asquare Technologies" description="About Asquare Technologies: an IT, security and audio-visual integrator with offices in Sharjah, UAE and Regina, Canada, serving businesses on both sides." path="/about-us/">
-  <h1>About us</h1>
+  <Section reveal={false}>
+    <div class="head">
+      <h1>We make business technology simpler.</h1>
+      <p>{company.mission}</p>
+    </div>
+  </Section>
+  <Section tone="white">
+    <div class="sec-head"><div><h2>Our story</h2></div></div>
+    <Placeholder kind="text" note="company story" />
+  </Section>
+  <Section>
+    <div class="sec-head"><div><h2>What we believe</h2></div></div>
+    <div class="belief">
+      <p>Your office is one system. The network, cameras, door access, meeting rooms and screens all depend on each other, so we design and install them together.</p>
+      <p class="tag">{company.tagline}</p>
+    </div>
+  </Section>
+  <Section tone="white"><ProcessSteps /></Section>
+  <Section>
+    <div class="sec-head"><div><h2>Offices</h2><p>Two offices, one team approach.</p></div></div>
+    <OfficeCards />
+  </Section>
+  <Section tone="white">
+    <div class="sec-head"><div><h2>Why choose us</h2></div></div>
+    <ul class="claims">{claims.map((c) => <li><h3>{c.t}</h3><p>{c.d}</p></li>)}</ul>
+  </Section>
+  <Section>
+    <div class="sec-head"><div><h2>What our clients say</h2></div></div>
+    <div class="quotes">
+      {quotes.map((t) => (
+        <figure><blockquote><p>{t.quote}</p></blockquote><figcaption><strong>{t.name}</strong>, {t.company}</figcaption></figure>
+      ))}
+    </div>
+  </Section>
+  <Section tone="white">
+    <div class="cta">
+      <h2>Planning a new office, upgrade or security project?</h2>
+      <p>Tell us about your site and we will recommend where to start.</p>
+      <Button href="/contact/">Request a site survey</Button>
+    </div>
+  </Section>
 </Layout>
+<style>
+  .head { padding-block-start: 76px; }
+  h1 { margin: 0; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; max-inline-size: 18ch; }
+  .head p { margin: 1rem 0 0; font-size: 1.25rem; color: var(--muted); max-inline-size: 46ch; }
+  .belief p { margin: 0 0 1rem; max-inline-size: 56ch; font-size: 1.25rem; }
+  .belief .tag { font: 800 clamp(1.5rem, 3vw, 2.2rem) / 1.2 var(--font-display); font-stretch: 110%; letter-spacing: -0.02em; }
+  .claims { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .claims h3 { margin: 0; }
+  .claims p { margin: 0.5rem 0 0; color: var(--muted); }
+  .quotes { display: grid; gap: 2.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+  figure { margin: 0; }
+  blockquote { margin: 0; }
+  blockquote p { margin: 0; font: 500 1.15rem / 1.5 var(--font-body); }
+  figcaption { margin-block-start: 1rem; color: var(--muted); }
+  figcaption strong { color: var(--ink); font-weight: 600; }
+  .cta h2 { margin: 0; }
+  .cta p { margin: 0.75rem 0 1.5rem; color: var(--muted); font-size: 1.15rem; }
+</style>

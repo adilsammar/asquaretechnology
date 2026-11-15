@@ -1,0 +1,17 @@
+---
+import Layout from '../components/Layout.astro';
+import Section from '../components/Section.astro';
+import Placeholder from '../components/Placeholder.astro';
+---
+<Layout title="Privacy Policy | Asquare Technologies" description="How Asquare Technologies handles the details you share when you contact us about networks, CCTV, door access, meeting rooms, screens and site surveys." path="/privacy-policy/" noindex>
+  <Section reveal={false}>
+    <div class="legal">
+      <h1>Privacy Policy</h1>
+      <Placeholder kind="text" note="privacy policy text" />
+    </div>
+  </Section>
+</Layout>
+<style>
+  .legal { padding-block-start: 76px; }
+  h1 { margin: 0 0 1.5rem; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; }
+</style>

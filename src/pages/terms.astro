@@ -1,0 +1,17 @@
+---
+import Layout from '../components/Layout.astro';
+import Section from '../components/Section.astro';
+import Placeholder from '../components/Placeholder.astro';
+---
+<Layout title="Terms of Service | Asquare Technologies" description="The terms that apply to using the Asquare Technologies website and requesting a site survey for networks, CCTV, door access, meeting rooms and screens." path="/terms/" noindex>
+  <Section reveal={false}>
+    <div class="legal">
+      <h1>Terms of Service</h1>
+      <Placeholder kind="text" note="terms of service text" />
+    </div>
+  </Section>
+</Layout>
+<style>
+  .legal { padding-block-start: 76px; }
+  h1 { margin: 0 0 1.5rem; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; }
+</style>

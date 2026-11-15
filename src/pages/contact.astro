@@ -1,9 +1,32 @@
 ---
 import Layout from '../components/Layout.astro';
 import Section from '../components/Section.astro';
+import Button from '../components/Button.astro';
 import EnquiryForm from '../components/EnquiryForm.astro';
+import OfficeCards from '../components/OfficeCards.astro';
+import { contact } from '../data/facts.js';
 ---
 <Layout title="Contact | Asquare Technologies" description="Contact Asquare Technologies in Sharjah, UAE or Regina, Canada. Request a site survey for networks, CCTV, door access, meeting rooms and screens today." path="/contact/">
-  <h1>Contact</h1>
-  <Section><EnquiryForm /></Section>
+  <Section reveal={false}>
+    <h1>Tell us about your site</h1>
+    <EnquiryForm />
+  </Section>
+  <Section tone="white">
+    <div class="sec-head"><div><h2>Talk to us directly</h2></div></div>
+    <ul class="direct">
+      <li><Button href={`https://wa.me/${contact.whatsapp}`} rel="noopener">WhatsApp us</Button></li>
+      <li><a href={`tel:${contact.telUae}`}>UAE: {contact.phoneUae}</a></li>
+      <li><a href={`tel:${contact.telCa}`}>Canada: {contact.phoneCa}</a></li>
+      <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
+    </ul>
+  </Section>
+  <Section>
+    <div class="sec-head"><div><h2>Our offices</h2></div></div>
+    <OfficeCards />
+  </Section>
 </Layout>
+<style>
+  h1 { margin: 76px 0 2rem; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; }
+  .direct { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 2rem; }
+  .direct a:not(.btn) { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--ink); font-weight: 600; text-underline-offset: 3px; text-decoration-color: var(--link-underline); }
+</style>

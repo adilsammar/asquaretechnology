@@ -1,10 +1,11 @@
 ---
-const { title, description, path, image = '/og-default.png' } = Astro.props;
+const { title, description, path, image = '/og.jpg', noindex = false } = Astro.props;
 const url = new URL(path, Astro.site).href;
 const img = new URL(image, Astro.site).href;
 ---
 <title>{title}</title>
 <meta name="description" content={description} />
+{noindex && <meta name="robots" content="noindex" />}
 <link rel="canonical" href={url} />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Asquare Technologies" />

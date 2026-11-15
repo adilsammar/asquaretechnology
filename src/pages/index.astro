@@ -15,14 +15,23 @@ import BrandGrid from '../components/BrandGrid.astro';
 import StatsBand from '../components/StatsBand.astro';
 import { getProjects, cardProps } from '../lib/projects.js';
 import { clients } from '../data/clients.js';
-import { contact, stats } from '../data/facts.js';
+import { company, contact, stats } from '../data/facts.js';
 const projects = stats[0];
+const origin = Astro.site!.origin;
+const localBusiness = {
+  '@context': 'https://schema.org', '@type': 'LocalBusiness', name: company.name, url: `${origin}/`, image: `${origin}/og.jpg`,
+  telephone: contact.telUae, email: contact.email, slogan: company.tagline,
+  address: { '@type': 'PostalAddress', streetAddress: '7MHM+852, E88, Al Mtsannid Suburb', addressLocality: 'Sharjah', addressCountry: 'AE' },
+  sameAs: [contact.linkedin, contact.instagram],
+  department: [{ '@type': 'LocalBusiness', name: `${company.name} Canada`, telephone: contact.telCa, address: { '@type': 'PostalAddress', streetAddress: '4040 Gordon Rd', addressLocality: 'Regina', addressRegion: 'SK', postalCode: 'S4S 6W2', addressCountry: 'CA' } }],
+};
 const featured = (await getProjects()).filter((p) => p.data.featured).map((p, i) => ({ ...cardProps(p), size: i === 0 ? 'large' : 'small' }) as const);
 ---
 <Layout
   title="IT, Security & AV Systems in Sharjah, UAE & Canada | Asquare Technologies"
   description="Asquare Technologies designs, installs and supports networks, CCTV, door access, meeting rooms and screens for businesses in Sharjah, the UAE and Canada."
   path="/"
+  schema={localBusiness}
   dark
 >
   <section class="hero">

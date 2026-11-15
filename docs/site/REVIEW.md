@@ -13,8 +13,8 @@ Reviewed 2026-11-15 against `npm run build` + `astro preview` (production build,
 
 | Area | Score | Evidence (screenshot/measurement) | Fix |
 |---|---|---|---|
-| Point of view | Strong | The hero is the isometric office scene: rack, cable trays, cameras, access door, meeting room and LED wall. It shows Asquare's own systems, and a competitor couldn't use it (review-home-1440.png). | None |
-| Promise | Strong | The h1 says "Your office runs on systems. We make them work as one." The lede names what (networks, cameras, door access, meeting rooms, screens), who (businesses) and where (UAE and Canada) above the fold at both widths (review-home-390.png). | None |
+| Point of view | Strong | The hero is the isometric office scene: rack, cable trays, cameras, access door, meeting room and LED wall. It shows Asquare's own systems, and a competitor couldn't use it (review/review-home-1440.png). | None |
+| Promise | Strong | The h1 says "Your office runs on systems. We make them work as one." The lede names what (networks, cameras, door access, meeting rooms, screens), who (businesses) and where (UAE and Canada) above the fold at both widths (review/review-home-390.png). | None |
 | Proof | Mixed | 14 client logos sit in the hero band. Five testimonials (first name, company) appear on home, about and clients. A testimonial sits beside each form, with no logos there. **Project photos are styled placeholders.** Testimonials have no surnames or roles. | Client-dependent: CLIENT-REQUESTS.md §A (project photos, client names, scope) and §C (testimonial details, logo permission) |
 | Conversion path | Strong | "Request a site survey" is visible on load at 1440 (header and hero) and 390 (hero and sticky mobile bar). The tel and wa.me links are correct (tests). The service dropdown lists all 10 services plus "Not sure yet" (enquiry test). With no `PUBLIC_FORM_ENDPOINT`, the form opens WhatsApp with the message prefilled. | Form endpoint pending: CLIENT-REQUESTS.md §E |
 | Typography | Strong (was Mixed) | Archivo (wdth 115%) for display and IBM Plex Sans for body, both self-hosted. The longest body measure is 68ch (insights post) and the service page measures 62ch. **Before the fix there were 55 one-word orphan lines in h1–h3 at 390.** After `text-wrap: balance` there are 8. All 8 are balanced two-line h1s whose last word is long ("CCTV &" / "Surveillance"), so the font size, not the wrapping, sets those breaks. | `text-wrap: balance` on h1–h4 (tokens.css) |
@@ -79,3 +79,13 @@ Manual checklist (audit.md):
 - Chrome reports "Lazy-loaded images should have explicit dimensions". Every `<img>` has `width` and `height` (verified), so this is treated as a false positive.
 
 Phase 7 (deploy) needs the user's go-ahead and hosting access.
+
+## Final review fixes
+- Phone numbers: `normalizePhone(raw, country)` turns Canadian local numbers (10 digits, or 11 starting with 1) into `+1XXXXXXXXXX`. The JSON payload now carries `phoneRaw` as typed.
+- Services mega menu is anchored to the header container, so it fits the viewport at every width from 1024 up (measured 1024 to 1440, no overflow). It also closes on an outside click.
+- Industry links and filter chips only appear when at least one project uses that industry (all are plain text for now).
+- Focus ring: the amber outline gets an ink halo (light halo on dark surfaces) so it meets 3:1 on every surface.
+- Enquiry form: the submit button re-enables after a successful send, the phone number is a `tel:` link, service-page CTA targets `#enquiry-section`, and the "within one working day" promise is replaced with "as soon as we can".
+- Tokens and structure: remaining hard-coded colours moved to tokens (WhatsApp green and the marquee mask stay), logo helpers moved to `src/lib/logos.js`, breadcrumb extracted to `Breadcrumb.astro`.
+- Tests: new Canadian phone, empty-industry and exact filter assertions; stale test names fixed.
+- Docs: README rewritten, `.env.example` added, review screenshots copied to `docs/site/review/`.

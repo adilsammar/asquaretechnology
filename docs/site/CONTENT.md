@@ -235,7 +235,7 @@ Launch with 3 posts (1, 2, 7). The rest follow at 2 per month. Each post: frontm
   - "Request a site survey" button
 - **Floating WhatsApp button** on every page. Hidden when the form is in view on mobile.
 - **Footer:** see Home §12.
-- **Proof near every CTA:** a client-logo row or a testimonial sits next to each form.
+- **Proof near every CTA:** a testimonial or the trust strip (client logos live in the logo carousel and on the Clients page, not beside forms).
 - **Structured data:** LocalBusiness (Sharjah) + Organization; FAQPage on service pages; Article on posts.
 
 ---

@@ -25,13 +25,40 @@ test('no dist page leaks TODO(; home has FAB and header details', () => {
   assert.match(html, /aria-label="Chat on WhatsApp"/);
   assert.match(html, /<header[\s\S]*<details[\s\S]*<\/header>/);
 });
-test('home enquiry band keeps client-logo proof next to the form', async () => {
+test('home enquiry area has no client logos', async () => {
   const { clients } = await import('../src/data/clients.js');
   const html = readFileSync('dist/index.html', 'utf8');
   const band = html.slice(html.indexOf('id="enquiry"'), html.indexOf('</section>', html.indexOf('id="enquiry"')));
   const names = new Set(clients.map((c) => c.name));
   const alts = [...band.matchAll(/<img[^>]*\salt="([^"]+)"/g)].map((m) => m[1]).filter((a) => names.has(a));
-  assert.ok(alts.length >= 4, `logos: ${alts.length}`);
+  assert.equal(alts.length, 0);
+  assert.ok(!band.includes('enq__logos'));
+});
+const webpSize = (f) => { // tiny WebP header parse: VP8, VP8L, VP8X
+  const b = readFileSync(f); const k = b.toString('ascii', 12, 16);
+  if (k === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+  if (k === 'VP8L') { const v = b.readUInt32LE(21); return [1 + (v & 0x3fff), 1 + ((v >> 14) & 0x3fff)]; }
+  return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+};
+test('brand logo imgs keep the source file aspect ratio', async () => {
+  const { brands } = await import('../src/data/brands.js');
+  const html = readFileSync('dist/index.html', 'utf8');
+  const sec = html.slice(html.indexOf('Brands we install and support'));
+  for (const b of brands) {
+    const tag = sec.match(new RegExp(`<img[^>]*alt="${b.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>`));
+    assert.ok(tag, b.name);
+    const w = +tag[0].match(/\swidth="(\d+)"/)[1], h = +tag[0].match(/\sheight="(\d+)"/)[1];
+    const [sw, sh] = webpSize(`src/assets/${b.logo}`);
+    assert.ok(Math.abs(w / h / (sw / sh) - 1) < 0.02, `${b.name}: ${w}x${h} vs ${sw}x${sh}`);
+  }
+});
+test('real logo in header and footer, new favicon', () => {
+  const html = readFileSync('dist/index.html', 'utf8');
+  assert.ok(!html.includes('<b aria-hidden="true">a</b>'));
+  assert.match(html, /<header[\s\S]*<img[^>]*logo-mark[\s\S]*<\/header>/);
+  assert.match(html, /<footer[\s\S]*<img[^>]*logo-lockup[\s\S]*<\/footer>/);
+  assert.match(html, /rel="icon"[^>]*href="\/favicon\.png"/);
+  assert.match(html, /rel="apple-touch-icon"/);
 });
 test('contact page form keeps the full proof aside (logos + quote)', () => {
   const html = readFileSync('dist/contact/index.html', 'utf8');

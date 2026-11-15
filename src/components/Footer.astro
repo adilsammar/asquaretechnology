@@ -1,11 +1,14 @@
 ---
 import { nav } from '../data/nav.js';
 import { contact, offices } from '../data/facts.js';
+import { Image } from 'astro:assets';
+import logoLockup from '../assets/brand/logo-lockup.png';
 const year = new Date().getFullYear();
 const p = { fill: 'currentColor', 'aria-hidden': 'true', width: 20, height: 20, viewBox: '0 0 24 24' };
 ---
 <footer class="ftr">
   <div class="ftr__in">
+    <a class="ftr__logo" href="/" aria-label="Asquare Technologies home"><Image src={logoLockup} alt="" width={84} height={108} densities={[1, 2]} loading="lazy" /></a>
     <div class="ftr__cols">
       {nav.footer.map((c) => (
         <div><h2 class="ftr__h">{c.title}</h2><ul>{c.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul></div>
@@ -34,6 +37,8 @@ const p = { fill: 'currentColor', 'aria-hidden': 'true', width: 20, height: 20, 
 <style>
   .ftr { background: radial-gradient(60% 80% at 85% 0%, rgb(31 94 110 / 45%), transparent 70%), radial-gradient(40% 50% at 10% 100%, rgb(255 154 60 / 10%), transparent 70%), var(--dusk-base); color: var(--on-dark-muted); padding-block: clamp(3rem, 6vw, 5rem) 2rem; }
   .ftr__in { max-inline-size: var(--max); margin-inline: auto; padding-inline: var(--gutter); display: grid; gap: 2.5rem; }
+  .ftr .ftr__logo { justify-self: start; padding: 14px; background: var(--paper); border-radius: 12px; }
+  .ftr__logo img { display: block; block-size: 104px; inline-size: auto; }
   .ftr__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 2rem; }
   .ftr__h { margin: 0 0 0.75rem; font: 700 1.05rem var(--font-display); color: var(--on-dark); }
   .ftr ul { list-style: none; margin: 0; padding: 0; }

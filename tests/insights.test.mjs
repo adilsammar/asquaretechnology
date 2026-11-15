@@ -26,3 +26,13 @@ test('each post has Article JSON-LD, service link, CTA, one h1', () => {
 test('service pages link their related insights', () => {
   for (const [s, svc] of posts) assert.ok(read(svc).includes(`href="/insights/${s}/"`), svc);
 });
+import { readdirSync, statSync } from 'node:fs';
+const walk = (d) => readdirSync(d).flatMap((f) => { const p = `${d}/${f}`; return statSync(p).isDirectory() ? walk(p) : p.endsWith('.html') ? [p] : []; });
+test('JSON-LD URLs use the canonical www origin', () => {
+  for (const f of walk('dist')) {
+    for (const m of readFileSync(f, 'utf8').matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)) {
+      for (const u of [...m[1].matchAll(/"(?:mainEntityOfPage|url|@id)":"(https?:[^"]+)"/g)].map((x) => x[1])) assert.ok(u.startsWith('https://www.asquaretechnologies.ae/'), `${f} ${u}`);
+    }
+  }
+  assert.ok(read('/insights/security-is-infrastructure/').includes('"mainEntityOfPage":"https://www.asquaretechnologies.ae/insights/security-is-infrastructure/"'));
+});

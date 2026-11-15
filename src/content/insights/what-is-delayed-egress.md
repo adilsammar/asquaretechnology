@@ -12,9 +12,9 @@ This post explains what it is, how it works and what to think about before you a
 
 Egress is the way out of a building. Delayed egress means that when someone pushes an exit door, it does not open right away. It opens after a short wait.
 
-During the wait, an alarm sounds and the building team is alerted. Then the door releases. In a real emergency, the door can open at once.
+During the wait, an alarm can sound and alert the building team. Then the door releases. In a real emergency, the door can open at once.
 
-The point is simple. A person can still leave, but staff get a few seconds to notice and respond. This is useful for doors where an unwatched exit would be a risk, such as stock rooms, side exits or doors to restricted areas.
+The point is simple. A person can still leave, but staff get a few seconds to notice and respond. This is useful for doors where an unwatched exit would be a risk, for example stock rooms, side exits or doors to restricted areas.
 
 ## How it works in practice
 
@@ -56,6 +56,6 @@ Do not treat this post as a guide to the rules. It is a plain explanation of how
 
 ## Plan it with an installer who sees the whole system
 
-Delayed egress works best as part of a wider access control plan. Our [access control and door security](/best-biometric-access-control-system/) service covers readers, door hardware, exit devices and the links between them.
+Delayed egress works best as part of a wider access control plan. Our [access control and door security](/best-biometric-access-control-system/) service covers fingerprint, card and PIN readers, electronic and magnetic locks, central management of many doors and CCTV integration.
 
 If you have a door in mind, [Request a site survey](/contact/) and we will look at it with you.

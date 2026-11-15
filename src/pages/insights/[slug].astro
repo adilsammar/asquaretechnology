@@ -15,7 +15,7 @@ const d = post.data;
 const { Content } = await render(post);
 const svc = bySlug(d.service);
 const iso = d.date.toISOString().slice(0, 10);
-const url = `https://asquaretechnologies.ae/insights/${post.id}/`;
+const url = new URL(`/insights/${post.id}/`, Astro.site).href;
 const schema = {
   '@context': 'https://schema.org', '@type': 'Article',
   headline: d.title, datePublished: iso, dateModified: iso, description: d.excerpt,

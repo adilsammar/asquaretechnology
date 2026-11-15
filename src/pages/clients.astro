@@ -1,0 +1,52 @@
+---
+import Layout from '../components/Layout.astro';
+import Section from '../components/Section.astro';
+import Button from '../components/Button.astro';
+import CableTag from '../components/CableTag.astro';
+import Testimonials from '../components/Testimonials.astro';
+import BrandGrid from '../components/BrandGrid.astro';
+import { Image } from 'astro:assets';
+import { clients } from '../data/clients.js';
+const logos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/clients/*.webp', { eager: true });
+const src = (logo: string) => logos[`/src/assets/${logo}`].default;
+const dims = (m: ImageMetadata) => { const w = Math.min(m.width, 240); return { width: w, height: Math.round((w * m.height) / m.width) }; };
+---
+<Layout title="Clients & Brands We Work With | Asquare Technologies" description="Businesses across the UAE trust Asquare Technologies with their networks, security and meeting rooms. See our clients, what they say and the brands we install." path="/clients/">
+  <Section reveal={false}>
+    <div class="head">
+      <h1>Clients and brands</h1>
+      <p>Businesses across the UAE trust us with their networks, security and meeting rooms.</p>
+    </div>
+  </Section>
+  <Section tone="white">
+    <div class="sec-head"><div><h2>Our clients</h2></div></div>
+    <ul class="clients">
+      {clients.map((c) => (
+        <li>
+          <div class="tile"><Image src={src(c.logo)} alt={c.name} {...dims(src(c.logo))} loading="lazy" /></div>
+          {c.services.length > 0 && <p class="tags">{c.services.map((s: string) => <CableTag text={s} />)}</p>}
+        </li>
+      ))}
+    </ul>
+  </Section>
+  <Section><Testimonials /></Section>
+  <Section tone="white"><BrandGrid /></Section>
+  <Section>
+    <div class="cta">
+      <h2>Planning a new office, upgrade or security project?</h2>
+      <p>Tell us about your site and we will recommend where to start.</p>
+      <Button href="/contact/">Request a site survey</Button>
+    </div>
+  </Section>
+</Layout>
+<style>
+  .head { padding-block-start: 76px; }
+  h1 { margin: 0; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; }
+  .head p { margin: 1rem 0 0; font-size: 1.25rem; color: var(--muted); max-inline-size: 46ch; }
+  .clients { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); align-items: start; }
+  .tile { aspect-ratio: 3 / 2; display: flex; align-items: center; justify-content: center; padding: 14px; background: var(--white); border: 1px solid var(--rule); border-radius: 10px; box-shadow: var(--shadow-soft); }
+  .tile img { display: block; inline-size: auto; block-size: auto; max-inline-size: 100%; max-block-size: 100%; object-fit: contain; }
+  .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.6rem 0 0; }
+  .cta h2 { margin: 0; }
+  .cta p { margin: 0.75rem 0 1.5rem; color: var(--muted); font-size: 1.15rem; }
+</style>

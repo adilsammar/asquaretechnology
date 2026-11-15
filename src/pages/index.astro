@@ -13,15 +13,11 @@ import Testimonials from '../components/Testimonials.astro';
 import Industries from '../components/Industries.astro';
 import BrandGrid from '../components/BrandGrid.astro';
 import StatsBand from '../components/StatsBand.astro';
+import { getProjects, cardProps } from '../lib/projects.js';
 import { clients } from '../data/clients.js';
 import { contact, stats } from '../data/facts.js';
 const projects = stats[0];
-// ponytail: placeholder frames until Task 9 feeds the projects collection into the same <ProjectCard>s
-const featured = [
-  { title: 'Delayed-egress door system', service: 'Access control', note: 'delayed-egress project', size: 'large' },
-  { title: 'Conference room AV integration', service: 'Audio-visual', note: 'conference room AV project', size: 'small' },
-  { title: 'Commercial CCTV installation', service: 'CCTV', note: 'commercial CCTV project', size: 'small' },
-] as const;
+const featured = (await getProjects()).filter((p) => p.data.featured).map((p, i) => ({ ...cardProps(p), size: i === 0 ? 'large' : 'small' }) as const);
 ---
 <Layout
   title="IT, Security & AV Systems in Sharjah, UAE & Canada | Asquare Technologies"

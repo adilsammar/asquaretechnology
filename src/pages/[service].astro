@@ -9,12 +9,14 @@ import EnquiryForm from '../components/EnquiryForm.astro';
 import { Image } from 'astro:assets';
 import { services } from '../data/services.js';
 import { brands } from '../data/brands.js';
+import { getProjects, cardProps } from '../lib/projects.js';
 import { contact } from '../data/facts.js';
 
 export function getStaticPaths() {
   return services.map((service) => ({ params: { service: service.slug }, props: { service } }));
 }
 const { service } = Astro.props;
+const related = (await getProjects()).filter((p) => p.data.services.includes(service.slug)).map(cardProps);
 const logos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/brands/*.webp', { eager: true });
 const src = (logo: string) => logos[`/src/assets/${logo}`].default;
 const dims = (m: ImageMetadata) => { const w = Math.min(m.width, 240); return { width: w, height: Math.round((w * m.height) / m.width) }; };
@@ -52,7 +54,7 @@ const insights: unknown[] = []; // Task 10 fills this from the blog; the section
   <Section tone="white"><ProcessSteps texts={service.steps} /></Section>
   <Section>
     <div class="sec-head"><div><h2>Related projects</h2></div></div>
-    <RelatedProjects />
+    <RelatedProjects projects={related} />
   </Section>
   {svcBrands.length > 0 && (
     <Section tone="white">
@@ -92,5 +94,4 @@ const insights: unknown[] = []; // Task 10 fills this from the blog; the section
     .split { grid-template-columns: 1fr 1fr; gap: 5rem; }
     .incl { grid-template-columns: 1fr 1fr; }
   }
-  @media (max-width: 860px) { .hero { padding-block-start: 76px; } }
 </style>

@@ -1,0 +1,103 @@
+---
+import Layout from '../../components/Layout.astro';
+import Section from '../../components/Section.astro';
+import Button from '../../components/Button.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getProjects, cardProps } from '../../lib/projects.js';
+import { industries } from '../../data/industries.js';
+import { bySlug } from '../../data/services.js';
+const projects = await getProjects();
+const svcChips = [...new Set(projects.flatMap((p) => p.data.services))].map((slug) => ({ id: slug, name: bySlug(slug)?.name ?? slug }));
+---
+<Layout title="Projects: IT, Security & AV Installations | Asquare Technologies" description="Projects delivered by Asquare Technologies across the UAE: door security, meeting-room AV and CCTV. Filter by service or industry, and ask us for references." path="/projects/">
+  <Section reveal={false}>
+    <div class="head">
+      <h1>Projects</h1>
+      <p>Sites we have designed, installed and handed over. Filter by service or industry.</p>
+    </div>
+    <div class="filters" data-filters>
+      <div class="fg" data-key="service">
+        <h2>Service</h2>
+        <ul>
+          <li><a href="/projects/" data-value="" aria-current="true">All</a></li>
+          {svcChips.map((c) => <li><a href={`?service=${c.id}`} data-value={c.id}>{c.name}</a></li>)}
+        </ul>
+      </div>
+      <div class="fg" data-key="industry">
+        <h2>Industry</h2>
+        <ul>
+          <li><a href="/projects/" data-value="" aria-current="true">All</a></li>
+          {industries.map((i) => <li><a href={`?industry=${i.id}`} data-value={i.id}>{i.name}</a></li>)}
+        </ul>
+      </div>
+    </div>
+    <div class="grid" id="project-grid">
+      {projects.map((p) => (
+        <div class="cell" data-service={p.data.services.join(' ')} data-industry={p.data.industry ?? ''}><ProjectCard {...cardProps(p)} /></div>
+      ))}
+    </div>
+    <p class="empty" id="project-empty" hidden>No projects in this category yet. Ask us for references.</p>
+    <p class="more">More case studies coming soon. <a class="link-u" href="/contact/">Ask for references</a>.</p>
+  </Section>
+  <Section tone="white">
+    <div class="cta">
+      <h2>Planning a similar project?</h2>
+      <p>Tell us about your site and we will recommend where to start.</p>
+      <Button href="/contact/">Request a site survey</Button>
+    </div>
+  </Section>
+</Layout>
+<script>
+  const root = document.querySelector('[data-filters]');
+  if (root) {
+    const cells = [...document.querySelectorAll('#project-grid .cell')];
+    const empty = document.getElementById('project-empty');
+    const groups = [...root.querySelectorAll('.fg')];
+    const params = new URLSearchParams(location.search);
+    const state = {};
+    const apply = () => {
+      let shown = 0;
+      cells.forEach((c) => {
+        const ok = groups.every((g) => {
+          const k = g.dataset.key;
+          return !state[k] || (c.dataset[k] || '').split(' ').includes(state[k]);
+        });
+        c.hidden = !ok;
+        if (ok) shown++;
+      });
+      empty.hidden = shown > 0;
+      groups.forEach((g) => g.querySelectorAll('a').forEach((a) => {
+        if ((a.dataset.value || '') === (state[g.dataset.key] || '')) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      }));
+    };
+    groups.forEach((g) => { state[g.dataset.key] = params.get(g.dataset.key) || ''; });
+    root.addEventListener('click', (e) => {
+      const a = e.target.closest('a[data-value]');
+      if (!a) return;
+      e.preventDefault();
+      state[a.closest('.fg').dataset.key] = a.dataset.value;
+      const q = new URLSearchParams(Object.entries(state).filter(([, v]) => v)).toString();
+      history.replaceState(null, '', q ? `?${q}` : location.pathname);
+      apply();
+    });
+    apply();
+  }
+</script>
+<style>
+  .head { padding-block-start: 76px; }
+  h1 { margin: 0; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; }
+  .head p { margin: 1rem 0 0; font-size: 1.25rem; color: var(--muted); max-inline-size: 46ch; }
+  .filters { display: grid; gap: 1.25rem 3rem; margin-block: 2.5rem; }
+  .fg h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+  .fg ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .fg a { display: inline-flex; align-items: center; min-block-size: 44px; padding-inline: 1.1rem; border: 1px solid var(--ink); border-radius: 999px; color: var(--ink); text-decoration: none; font-weight: 500; }
+  .fg a:hover { background: var(--white); }
+  .fg a[aria-current="true"] { background: var(--ink); color: var(--on-dark); }
+  .grid { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+  .cell[hidden], .empty[hidden] { display: none; }
+  .empty { margin: 0; color: var(--muted); font-size: 1.1rem; }
+  .more { margin: 2.5rem 0 0; color: var(--muted); }
+  .cta h2 { margin: 0; }
+  .cta p { margin: 0.75rem 0 1.5rem; color: var(--muted); font-size: 1.15rem; }
+</style>

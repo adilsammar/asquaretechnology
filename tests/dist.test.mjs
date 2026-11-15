@@ -77,7 +77,8 @@ test('10 service pages: h1, title, FAQPage, preselected form', async () => {
     if (s.faqs?.length) assert.match(html, /"@type":"FAQPage"/, s.slug);
     assert.match(html, new RegExp(`<option value="${s.slug}"[^>]*selected`), s.slug);
   }
-  assert.match(readFileSync(page('/cctv-camera-installation/'), 'utf8'), /Case studies coming soon\. Ask us for references\./);
+  assert.match(readFileSync(page('/networking-solutions/'), 'utf8'), /Case studies coming soon\. Ask us for references\./);
+  assert.match(readFileSync(page('/cctv-camera-installation/'), 'utf8'), /href="\/projects\/commercial-cctv-installation\/"/);
 });
 test('services overview lists every service and the CTA', async () => {
   const { services } = await import('../src/data/services.js');

@@ -80,7 +80,7 @@ const insights = (await getInsights()).filter((p) => p.data.service === service.
 <style>
   .hero { padding-block-start: 76px; }
   .crumbs { font-size: 0.95rem; color: var(--muted); margin-block-end: 1.5rem; }
-  .crumbs a { display: inline-block; padding-block: 0.7rem; color: var(--ink); text-decoration: underline; text-decoration-color: var(--link-underline); text-underline-offset: 4px; }
+  .crumbs a { display: inline-block; padding-block: 0.7rem; min-inline-size: 44px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--link-underline); text-underline-offset: 4px; }
   h1 { margin: 0; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; max-inline-size: 18ch; overflow-wrap: anywhere; }
   .lede { margin: 1.25rem 0 0; font-size: 1.25rem; max-inline-size: 46ch; color: var(--muted); }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 2rem; }

@@ -59,6 +59,7 @@ h1, h2, h3, h4 {
   font-weight: 800;
   letter-spacing: -0.022em;
   line-height: 1.08;
+  text-wrap: balance;
 }
 h1 { font-size: var(--h1); }
 h2 { font-size: var(--h2); }
@@ -71,6 +72,8 @@ h2 { font-size: var(--h2); }
   inset-inline-start: var(--gutter);
   inset-block-start: -100px;
   padding: 0.5rem 1rem;
+  min-block-size: 44px;
+  box-sizing: border-box;
   background: var(--ink);
   color: var(--on-dark);
   z-index: 100;

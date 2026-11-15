@@ -81,7 +81,7 @@ const description = d.description ?? tails.map((t) => head + t).find((x) => x.le
 <style>
   .hero { padding-block-start: 76px; }
   .crumbs { font-size: 0.95rem; color: var(--muted); margin-block-end: 1.5rem; }
-  .crumbs a { display: inline-block; padding-block: 0.7rem; color: var(--ink); text-decoration: underline; text-decoration-color: var(--link-underline); text-underline-offset: 4px; }
+  .crumbs a { display: inline-block; padding-block: 0.7rem; min-inline-size: 44px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--link-underline); text-underline-offset: 4px; }
   h1 { margin: 0; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; max-inline-size: 20ch; overflow-wrap: anywhere; }
   .meta { display: grid; gap: 1rem 2.5rem; margin: 2rem 0 0; grid-template-columns: repeat(auto-fit, minmax(10rem, max-content)); }
   .meta dt { color: var(--muted); font-size: 0.95rem; }

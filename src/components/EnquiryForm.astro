@@ -27,7 +27,7 @@ const wa = `https://wa.me/${contact.whatsapp}`;
       <input id={`${id}-phone`} name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby={`${id}-phone-err`} />
       <p class="err" id={`${id}-phone-err`}></p></div>
     <div class="f"><label for={`${id}-country`}>Country <span aria-hidden="true">*</span></label>
-      <select id={`${id}-country`} name="country" required aria-describedby={`${id}-country-err`}>
+      <select id={`${id}-country`} name="country" autocomplete="country-name" required aria-describedby={`${id}-country-err`}>
         <option value="">Choose a country</option><option>UAE</option><option>Canada</option>
       </select>
       <p class="err" id={`${id}-country-err`}></p></div>

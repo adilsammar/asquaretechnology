@@ -24,7 +24,7 @@ if (svg) {
     const v = stageProgress(p), a = activeStage(p);
     STAGES.forEach((s) => svg.style.setProperty(`--p-${s}`, v[s].toFixed(4)));
     svg.dataset.active = a;
-    sec.classList.add('is-scrubbing');
+    if (!sec.classList.contains('is-scrubbing')) { sec.classList.add('is-scrubbing'); requestAnimationFrame(() => sec.classList.add('is-ready')); }
     groups.forEach((g, i) => g.classList.toggle('is-live', i === a));
     live.forEach((el) => el.classList.toggle('is-on', +el.dataset.i === a));
   };
@@ -32,7 +32,7 @@ if (svg) {
   const reset = () => {
     STAGES.forEach((s) => svg.style.setProperty(`--p-${s}`, '1'));
     delete svg.dataset.active;
-    sec.classList.remove('is-scrubbing');
+    sec.classList.remove('is-scrubbing', 'is-ready');
     [...groups, ...live].forEach((el) => el.classList.remove('is-live', 'is-on'));
     last = null;
   };

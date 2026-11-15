@@ -71,6 +71,9 @@ const symbols = [
 let shell = '';
 // slab + raised-floor tiles
 shell += g('fl', bx(-T, -T, -0.3, 14 + T, 10 + T, 0.3)) + face('z', [0, 0, 0], `<rect width="560" height="400" fill="${url('tiles')}"/>`);
+// soft contact shadows under the heavy pieces
+shell += face('z', [0, 0, 0], [[0.55, 0.25, 1.3, 1.5], [3.9, 4.4, 6.1, 2], [10.9, 1.45, 2.6, 1.2], [10.85, 7.7, 2.7, 0.92], [0.05, 5.65, 0.84, 1.3], [10.5, 5.8, 3.5, 0.2], [2.75, 9.15, 0.5, 0.5], [13.25, 9.15, 0.5, 0.5]]
+  .map(([x, y, w, d]) => rect((x + 0.04) * U, (y + 0.04) * U, (w + 0.14) * U, (d + 0.14) * U, 'ao', ' rx="6"')).join(''));
 // walls: inner faces, end faces, L-shaped cap
 const wallY = poly([0, 0, 0], [14, 0, 0], [14, 0, H], [0, 0, H]);
 const wallX = poly([0, 0, 0], [0, 10, 0], [0, 10, H], [0, 0, H]);
@@ -314,6 +317,7 @@ const style = `--p-cabling:${v.cabling};--p-network:${v.network};--p-security:${
     --dot: color-mix(in oklab, var(--ink) 22%, transparent);
     --leaf: color-mix(in oklab, var(--dusk-teal) 70%, var(--white));
     --smoke: color-mix(in oklab, var(--ink) 70%, var(--dusk-teal));
+    --ao: color-mix(in oklab, var(--ink) 7%, transparent);
   }
   .os--dark {
     --line: color-mix(in oklab, var(--aqua) 30%, transparent);
@@ -333,6 +337,7 @@ const style = `--p-cabling:${v.cabling};--p-network:${v.network};--p-security:${
     --dot: color-mix(in oklab, var(--aqua) 22%, transparent);
     --leaf: color-mix(in oklab, var(--dusk-teal) 70%, var(--aqua));
     --smoke: color-mix(in oklab, black 40%, var(--dusk-deep));
+    --ao: color-mix(in oklab, black 22%, transparent);
   }
   .os .fl { --t: var(--floor-t); --l: var(--floor-l); --r: var(--floor-r); }
   .os .w { --t: var(--w-t); --l: var(--w-l); --r: var(--w-r); }
@@ -350,6 +355,7 @@ const style = `--p-cabling:${v.cabling};--p-network:${v.network};--p-security:${
   .os .dot { fill: var(--dot); }
   .os .sky { stroke: var(--line); stroke-width: 0.7; }
   .os .sky-a { stop-color: var(--sky-a); } .os .sky-b { stop-color: var(--sky-b); }
+  .os .ao { fill: var(--ao); }
   .os .city { fill: var(--city); } .os .sun { fill: var(--sun); }
   .os .jamb { fill: var(--w-r); } .os .sill { fill: var(--w-t); stroke: var(--line); stroke-width: 0.6; }
   .os .mull, .os .vent, .os .grille { fill: none; stroke: var(--line); stroke-width: 1.4; }
@@ -431,9 +437,15 @@ const style = `--p-cabling:${v.cabling};--p-network:${v.network};--p-security:${
   .os .swing { transform-box: fill-box; transform-origin: 100% 50%; animation: os-door 6s ease-in-out infinite; }
   .os .sheen { animation: os-sheen 7s ease-in-out infinite; }
   .os .led-sheen { animation-duration: 9s; }
-  .os--still *, .os.is-paused * { animation-play-state: paused; }
-  .os--still * { animation: none; }
-  .os--still .rled.grn { opacity: 1; }
+  .os.is-paused * { animation-play-state: paused !important; }
+  /* stills: no motion; pulses sit frozen along their runs and the reader shows green */
+  .os--still * { animation: none !important; }
+  .os--still .rled.grn, .os--still .pulse { opacity: 1; }
+  .os--still .pulse { offset-distance: calc(18% + var(--i) * 9%); }
+  @media (prefers-reduced-motion: reduce) {
+    .os .rled.grn, .os .pulse { opacity: 1; }
+    .os .pulse { offset-distance: calc(18% + var(--i) * 9%); }
+  }
   @keyframes os-blink { 0%, 70% { opacity: 1; } 71%, 100% { opacity: 0.25; } }
   @keyframes os-ripple { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(3); opacity: 0; } }
   @keyframes os-run { 0% { offset-distance: 0%; opacity: 0; } 8%, 88% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }

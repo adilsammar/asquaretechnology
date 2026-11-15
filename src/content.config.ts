@@ -19,6 +19,7 @@ const projects = defineCollection({
     quote: z.string().nullable(),
     draft: z.boolean(),
     featured: z.boolean(),
+    description: z.string().optional(),
     order: z.number().default(99),
   }),
 });

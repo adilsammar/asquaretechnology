@@ -24,19 +24,15 @@ const logos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/brands/*
 const src = (logo: string) => logos[`/src/assets/${logo}`].default;
 const dims = (m: ImageMetadata) => { const w = Math.min(m.width, 240); return { width: w, height: Math.round((w * m.height) / m.width) }; };
 const first = svcs[0];
-// Fixed complete-sentence tails, longest first; the first that lands in 150-160 chars wins. If none fits (very long title), cut the head at a word boundary.
+// Meta description: frontmatter `description` wins. Otherwise a complete-sentence template; the first tail landing in 150-160 chars is used.
+// The every-page length test guards this: if a new project's template output is out of range, add a `description` to its frontmatter.
 const head = `${d.title}: ${first?.name ?? 'Technology'}`;
 const tails = [
   ' project by Asquare Technologies in the UAE. See the challenge, what we did and the result. Ask us for references.',
   ' project by Asquare Technologies. See the challenge, what we did and the result. Ask us for references.',
   ' project by Asquare Technologies. See the challenge, our work and the result. Ask us for references.',
 ];
-let description = tails.map((t) => head + t).find((x) => x.length >= 150 && x.length <= 160);
-if (!description) {
-  const tail = tails[2];
-  const room = 160 - tail.length - 1;
-  description = (head.length > room ? head.slice(0, room).replace(/\s+\S*$/, '') + '…' : head) + tail;
-}
+const description = d.description ?? tails.map((t) => head + t).find((x) => x.length >= 150 && x.length <= 160) ?? head + tails[2];
 ---
 <Layout title={`${d.title} | Asquare Technologies`} description={description} path={`/projects/${project.id}/`}>
   <Section reveal={false}>

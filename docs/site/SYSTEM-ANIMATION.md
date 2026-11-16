@@ -207,3 +207,74 @@ The section grows from 300vh to about 360vh. Mobile gets 5 stills. `scene.js` ST
 - **A second, neutral parked car** stands in bay 3 (perimeter stage) so the car park reads as in use.
 - **Floor glows** now paint above the floor slab; before, the opaque slab hid them.
 - **Hero framing:** the office reads ~14–15% smaller in the hero because the viewBox widened (872 → 1016) to include the car park. Kept deliberately so the drawing does not bleed into the text column; pending the user's confirmation.
+
+## 8. Phase 3 plan: the visitor journey (draft, needs approval)
+
+**Feedback (2026-11-16):**
+- The landing (hero) animation has no people counting, the cars don't move, and the boom barrier isn't automatic.
+- Redesign the human figure.
+- Tell one story: **a car arrives → the boom barrier opens automatically → the car drives in and parks → a person gets out → walks to the entrance, is counted and recorded → opens the door with a fingerprint → walks to the meeting room → the presentation starts and the Asquare logo comes up on the screen.**
+
+### 8.1 One protagonist, one timeline
+- The whole journey is driven by **one number, `--j` (0 → 1)**. Every moving part reads `--j` (car position, boom angle, door, person position and pose, counter, screen). Both scenes share the same CSS:
+  - **Hero (landing):** `--j` is animated automatically on a **~24 s loop** (CSS `@property --j` registered as `<number>` and animated with keyframes; no JS needed), with a 1.5 s fade-out/reset at the end of each loop.
+  - **"One system" scroll section:** `--j` is scrubbed by scroll across the last three stages, so the visitor's journey *is* the scroll story (see §8.4).
+- **Reduced motion and no-JS:** `--j` = 1, the final frame. The person stands in the meeting room, the logo is on the screen, the car is parked, the boom is down, and the counter shows "In +1".
+
+### 8.2 Journey beats (`--j` ranges; hero seconds at a 24 s loop)
+| Beat | `--j` | Hero time | What happens | Systems shown |
+|---|---|---|---|---|
+| 1. Arrive | 0.00–0.12 | 0–3 s | Car drives in from the road edge with headlights on. Tracking brackets lock on | Outdoor camera, tracking |
+| 2. ANPR + boom | 0.12–0.22 | 3–5.3 s | The car stops at the stop line. A plate scan sweeps (small loupe in scroll mode, a subtle scan line in the hero) and a tick appears. **The boom lifts on its own**, the car passes, and **the boom lowers** behind it | ANPR, automatic barrier |
+| 3. Park | 0.22–0.34 | 5.3–8 s | The car turns into bay 2, the headlights go off, and the brackets shrink to "tracked" | Car-park cameras |
+| 4. Step out | 0.34–0.42 | 8–10 s | The driver's door opens (swing), **the person steps out**, the door closes, and the car's indicator blinks once (locked) | — |
+| 5. Walk + counted | 0.42–0.58 | 10–14 s | The person walks along the pavement to the entrance. The PTZ turns to follow, the outdoor-camera brackets track them, and **crossing the counting line flashes it** with the counter at **"In +1"** | PTZ follow, people counting |
+| 6. Fingerprint + recorded | 0.58–0.68 | 14–16.3 s | The person stops at the reader and raises a hand. The fingerprint ridges scan, the light turns green, and **the door opens**. The entrance camera shows a red **REC** dot, and a small "Entry recorded" tag appears beside it | Biometric access, recording |
+| 7. Walk to meeting room | 0.68–0.84 | 16.3–20 s | The person walks through the lobby and past the reception LED wall (showing the camera grid) to the glass meeting room. The meeting-room door slides | Indoor cameras (subtle) |
+| 8. Presentation | 0.84–1.00 | 20–24 s | The person stops beside the display. **The display boots** (flash → dark → gradient), and **the Asquare logo fades and scales in** on the screen. The video-bar light comes on and the person gestures toward the screen | AV |
+| Loop reset (hero only) | — | 24–25.5 s | The person and car fade out, the logo fades out, everything resets, and the car re-enters | — |
+
+### 8.3 The human figure: redesign
+- **True isometric, about 1.75u tall** (in proportion to the car and doors). Built from simple solids with **three-tone shading**: head with short dark hair; neck; a **jacket** torso (slate, with the open collar showing a light shirt); a slim lanyard as an "access badge" accent line; **arms** as two-segment capsules; **legs** as trousers with darker shoes. No face details; a single light rim on the head side catches the dusk light.
+- **4 poses**, all as `<symbol>`s:
+  - walk A and walk B (alternating legs and arms; the walk cycle swaps A/B every 0.25 s via `steps(2)` while walking)
+  - stand
+  - reach (arm extended to the reader, and to the screen in the presentation)
+- **2 facing directions** along the iso axes (+x and +y), done by mirroring the symbol: `scale(-1, 1)` on a counter-sheared group.
+- A soft contact shadow ellipse sits under the feet. Colours come from tokens only (no skin-tone guesswork: hands and face use one neutral warm token, the same in light and dark tones).
+- The old walker figures (the two capsules) are removed. In scroll mode, a second, quieter colleague figure is optional. Default: **one protagonist only**, for clarity.
+
+### 8.4 Scroll section: reorder to follow the story
+The scroll section keeps 5 steps, but **perimeter now comes before cameras & access**, so the journey reads in order:
+
+| # | Step | Window | Scroll drives |
+|---|---|---|---|
+| 1 | Power & cabling | 0.10–0.28 | (unchanged) |
+| 2 | Network & Wi-Fi | 0.28–0.46 | (unchanged) |
+| 3 | **Perimeter & parking** | 0.46–0.64 | Devices appear, then `--j` 0 → 0.42 (arrive, ANPR, boom, park, step out) |
+| 4 | **Cameras & access** | 0.64–0.82 | Devices appear, then `--j` 0.42 → 0.84 (walk, counted, fingerprint, recorded, walk to the meeting room) |
+| 5 | AV & displays | 0.82–1.00 | Screens boot, then `--j` 0.84 → 1 (presentation: logo on the meeting display). The finale pulse runs after it |
+
+- The step copy for steps 3 and 4 swaps order. The text is unchanged except one line: step 4 becomes "…fingerprint readers open the doors only for the right people, and every entry is recorded."
+- The loupes (plate, fingerprint, counter) show in scroll mode at the matching beats. The hero uses subtle in-scene cues instead (scan line, ridge glow, line flash, REC dot, "In +1" pill), keeping the landing view clean.
+- **The meeting display** shows the logo. The reception LED wall shows the 2×2 camera grid (the security feed), so the logo has one clear home: the presentation.
+
+### 8.5 Hero (landing) behaviour
+- Hero = the same scene in `mode="hero"`, now with the **journey loop** (§8.2) plus the existing ambient life (data pulses, AP rings, PTZ pan between beats).
+- **Pauses** when off screen (existing IntersectionObserver) and **restarts at beat 1** when it scrolls back into view, so visitors always see the story from the start.
+- The loop is 24 s, and the first frame shows the empty car park. If the page loads with the hero at the bottom of the viewport, the loop still starts at beat 1 when it enters view.
+- **Reduced motion:** the final frame (§8.1), with no loop.
+
+### 8.6 Technical notes
+- `@property --j { syntax: '<number>'; inherits: true; initial-value: 1; }`. The hero uses `animation: os-journey 25.5s linear infinite` on the svg, and scroll mode sets `--j` inline from `scene-client.js`. Sub-progress per beat comes from `clamp(0, (var(--j) - a) / (b - a), 1)` in CSS (one small helper mixin pattern per element). The car path is written as straight iso segments with a turn: the car's translate and rotate are computed per segment.
+- Fallback: browsers without `@property` (very old) show the final frame instead of the loop.
+- Accent rule: the protagonist's tracking brackets and the active device use the accent. Everything else stays calm (ruling R6 still holds).
+- Budget: the scene stays ≤ 75 KB raw (the person symbols replace the old walkers). Home page weight is unchanged in shape (7 scene copies, brotli ~23–25 KB).
+- Tests: `scene.js` gains `journeySegment(p)` mapping scroll p → `--j` for steps 3–5 (boundaries tested). A dist check confirms the hero has the journey animation hook and that `--j:1` is the default.
+
+### 8.7 Build order (one task, reviewed)
+1. Person redesign (symbols, poses, facing, walk cycle) in a test frame, checked in light and dark at 1440 and 390.
+2. The journey timeline in the hero (`@property` loop) with all 8 beats and the reset.
+3. Scroll section: reorder stages 3 and 4, `journeySegment`, copy swap, loupes on beats.
+4. Meeting-display logo presentation, with the LED wall showing the camera grid.
+5. Reduced motion, pause/restart, budgets, screenshots and a short screen recording (GIF) of the hero loop if the tools allow. Independent review, then the user's review.

@@ -29,6 +29,7 @@ This is the list of content and decisions we need from you for the new website. 
 | 🔴 | Confirm that the **14 client logos** on the current site can appear on the new site |
 | 🔴 | Confirm the numbers: **165+ projects** and **6+ years**. Are they current? Does "6+ years" mean company age or team experience? |
 | 🟠 | Do you have **formal partner status** with any brands (e.g. Hikvision, Fortinet, Aruba)? If yes, which ones and at what level, and send the certificate. Otherwise we label them "Brands we install and support" |
+| 🟠 | **Brand logo files** for **Wisenet, ZKTeco, Techlogiks Canada, Avalon and Norden** (SVG or high-res PNG). The copies on your current site are squashed; we replaced the other 22 with official files. Also confirm which "Avalon" brand you mean |
 | 🟠 | **Testimonials:** surnames and job titles for Hari Haram, Mustafa, Purushottaman, Stephen and Ajiba, plus their OK to be named. Photos are optional |
 | 🟠 | Which services did each of the other 9 clients use? (Culines, Data Tel, Dhe Swagat, Kathis, Open Master Games, Space Deck, Wiz Kidz, Al Tawr Center, Ayur Vaidya) |
 | 🟢 | Do you have Google reviews? If so, we can show the real rating instead of the current unsourced "5.0" |

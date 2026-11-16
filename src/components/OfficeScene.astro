@@ -2,13 +2,14 @@
 // One office floor as a true-isometric cutaway (docs/site/SYSTEM-ANIMATION.md §6, §7), generated from grid units:
 // x runs along the back-right wall (0..14), y along the back-left wall (0..10), z is up; 1u = 40 viewBox px.
 // The site in front of the entrance side (y > 10) carries the road, barrier and parking bays.
-// Five stage groups read --p-cabling|network|perimeter|security|av (0..1). The inline defaults are 1 (complete), so
+// Six stage groups read --p-cabling|network|perimeter|security|av|out (0..1). The inline defaults are 1 (complete), so
 // no-JS and reduced motion show the finished floor; scene-client.js scrubs them in mode="scroll".
-// One visitor's journey (§8) reads --j (0..1): the car, the barrier, the person, the doors and the meeting display.
-// scene-client.js writes it per frame (hero loop) or from scroll; stills pin it; the inline default 1 is the final frame.
+// One round trip (§8, §9) runs on --j (0..1): the visitor's car, barrier, readers, doors, the staff and the meeting.
+// scene.js turns --j into beat values and people's frames; scene-client.js writes them per frame (hero loop) or from
+// scroll; the markup carries the frame at --j 1 (the calm office after the visitor left), stills their step's end.
 // tone: light (paper) | dark (dusk). mode: hero (complete + journey loop) | scroll | still (stages <= upto, no ambient).
 import logoMark from '../assets/brand/logo-mark.png';
-import { STAGES, STARTS, upto as uptoVars, journeySegment, CAR, BAYS, LANE, STOP, DRIVE, PARKED } from '../lib/scene.js';
+import { WALL, STAGES, STARTS, upto as uptoVars, journeySegment, CAR, BAYS, LANE, STOP, DRIVE, PARKED, CAST, LOOP, POSES as PS, personAt, OPERATOR, beats, personCss } from '../lib/scene.js';
 interface Props { tone?: 'light' | 'dark'; mode?: 'hero' | 'scroll' | 'still'; upto?: number }
 const { tone = 'light', mode = 'hero', upto = 4 } = Astro.props;
 const still = mode === 'still';
@@ -33,7 +34,7 @@ const bx = (x, y, z, w, d, h) =>
 const g = (cls, body, extra = '') => `<g class="${cls}"${extra}>${body}</g>`;
 // flat detail authored in local px on one plane: 'y' (a = +x, b = down), 'x' (a = -y, b = down), 'z' (a = +x, b = +y)
 const M = { y: `${C} .5 0 1`, x: `${C} -.5 0 1`, z: `${C} .5 -${C} .5` };
-const face = (k, at, body, cls = '') => `<g${cls ? ` class="${cls}"` : ''} transform="matrix(${M[k]} ${P(...at).join(' ')})">${body}</g>`;
+const face = (k, at, body, cls = '', extra = '') => `<g${cls ? ` class="${cls}"` : ''}${extra} transform="matrix(${M[k]} ${P(...at).join(' ')})">${body}</g>`;
 const rect = (x, y, w, h, cls, extra = '') => `<rect class="${cls}" x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}"${extra}/>`;
 const use = (sym, x, y, z = 0, cls = '') => { const [a, b] = P(x, y, z); return `<use href="#${id(sym)}" x="${r1(a - OX)}" y="${r1(b - OY)}"${cls ? ` class="${cls}"` : ''}/>`; };
 
@@ -92,10 +93,10 @@ const ptor = `<path${st('--pj-t')} d="${poly([-0.12, -0.2, 1.42], [0.12, -0.2, 1
   `<path${fill('--shirt')} d="${poly([0.12, -0.08, 1.42], [0.12, 0.08, 1.42], [0.115, 0, 1.27])}"/>` +
   `<path${sk('--lan', 1)} d="${pl([0.12, -0.08, 1.41], [0.11, 0, 1.16], [0.12, 0.08, 1.41])}"/>` +
   `<path${fill('--lan')} d="${poly([0.111, -0.04, 1.18], [0.111, 0.04, 1.18], [0.105, 0.04, 1.07], [0.105, -0.04, 1.07])}"/>` +
-  `<path${sk('--skin', 3.8)} d="${pl([0, 0, 1.4], [0, 0, 1.5])}"/><circle cx="${hx}" cy="${hy}" r="6.4"${fill('--face')}/>` +
+  `<path${sk('--skin', 3.8)} d="${pl([0, 0, 1.4], [0, 0, 1.5])}"/><g style="transform:translate(calc(var(--hx,0)*1px),calc(var(--hy,0)*1px))"><circle cx="${hx}" cy="${hy}" r="6.4"${fill('--face')}/>` +
   `<path${fill('--face-r')} d="M${hx + 1.6} ${r1(hy - 6.2)}A6.4 6.4 0 0 1 ${hx + 1.6} ${r1(hy + 6.2)}A8 8 0 0 0 ${hx + 1.6} ${r1(hy - 6.2)}Z"/>` +
   `<path${fill('--p-hair')} d="M${r1(hx - 6.4)} ${r1(hy + 1)}A6.4 6.4 0 0 1 ${hx + 6} ${r1(hy - 2.2)}Q${hx + 1.5} ${r1(hy - 2.8)} ${r1(hx - 0.6)} ${r1(hy + 0.6)}L${r1(hx - 1.8)} ${r1(hy + 3.8)}Q${r1(hx - 4.8)} ${r1(hy + 4)} ${r1(hx - 6.4)} ${r1(hy + 1)}Z"/>` +
-  `<path${sk('--rim', 1.2)} d="M${hx + 4.2} ${r1(hy - 4.8)}A6.4 6.4 0 0 1 ${hx + 6.3} ${r1(hy + 1)}"/>`;
+  `<path${sk('--rim', 1.2)} d="M${hx + 4.2} ${r1(hy - 4.8)}A6.4 6.4 0 0 1 ${hx + 6.3} ${r1(hy + 1)}"/></g>`;
 // legs [y, knee x, foot x] (near y > 0 first), arms [elbow, hand] for the near (+y) and far (-y) side
 const leg = ([y, kx, fx], v) => `<path${sk(v, 4.8)} d="${pl([0, y, 0.86], [kx, y, 0.46], [fx, y, 0.09])}"/><path${sk('--p-shoe', 4)} d="${pl([fx - 0.03, y, 0.04], [fx + 0.1, y, 0.04])}"/>`;
 const arm = (y, pts, v) => { const [a, b] = P(...pts[1]); return `<path${sk(v, 4.2)} d="${pl([0, y, 1.37], ...pts)}"/><circle cx="${a}" cy="${b}" r="2.2"${fill('--skin')}/>`; };
@@ -110,6 +111,24 @@ const POSES = {
 const figure = ([legs, near, far]) => arm(-0.215, far, '--jr') +
   legs.map((l, i) => [l, i ? '--pt-r' : '--pt-l']).sort((a, b) => a[0][0] + a[0][2] - b[0][0] - b[0][2]).map(([l, v]) => leg(l, v)).join('') +
   `<use href="#${id('ptor')}"/>` + arm(0.215, near, '--jl');
+// seated poses (§9.1): hips on the seat, thighs forward, the torso lowered by dz; forearms on the desk (working, the near
+// hand types: --ty) or resting toward the meeting table (listening); the half pose is the moment between sitting and standing
+const legAt = (y, hip, knee, foot, v) => { const d = Math.sign(knee[0] - hip[0]) || 1; return `<path${sk(v, 4.8)} d="${pl([hip[0], y, hip[1]], [knee[0], y, knee[1]], [foot[0], y, foot[1]])}"/><path${sk('--p-shoe', 4)} d="${pl([foot[0] - 0.03 * d, y, 0.04], [foot[0] + 0.1 * d, y, 0.04])}"/>`; };
+const armAt = (y, sz, pts, v, hand = '') => { const [a, b] = P(...pts[1]); return `<path${sk(v, 4.2)} d="${pl([0, y, sz], ...pts)}"/><circle cx="${a}" cy="${b}" r="2.2"${fill('--skin')}${hand}/>`; };
+// sx = -1 draws the pose turned away (knees and forearms toward -x): with the back-view palette and the mirror that is
+// someone seated facing -x or -y, which the front pose can't fake because seated legs aren't symmetric
+const sat = (sx, dx, dz, hip, knee, foot, near, far, hand) => {
+  const X = ([x, z]) => [x * sx, z], A = (pts) => pts.map(([x, y, z]) => [x * sx, y, z]);
+  const [tx, ty] = [r1(sx * dx * U * C), r1(sx * dx * U * 0.5 - dz * U)], sz = 1.37 + dz;
+  return armAt(-0.215, sz, A(far), '--jr') + legAt(-0.085, X(hip), X(knee), X(foot), '--pt-r') + legAt(0.085, X(hip), X(knee), X(foot), '--pt-l') +
+    `<use href="#${id('ptor')}" transform="translate(${tx} ${ty})"/>` + armAt(0.215, sz, A(near), '--jl', hand);
+};
+const SEAT = {
+  psw: [0, -0.22, [0, 0.62], [0.44, 0.6], [0.46, 0.06], [[0.12, 0.23, 0.92], [0.4, 0.2, 1.08]], [[0.12, -0.23, 0.92], [0.4, -0.2, 1.08]], ' style="transform:translateY(calc(var(--ty,0)*-1px))"'],
+  psl: [0, -0.22, [0, 0.62], [0.44, 0.6], [0.46, 0.06], [[0.06, 0.24, 0.88], [0.3, 0.18, 0.82]], [[0.06, -0.24, 0.88], [0.3, -0.18, 0.82]]],
+  phf: [0.06, -0.12, [0.03, 0.74], [0.34, 0.46], [0.12, 0.06], [[0.12, 0.235, 0.98], [0.32, 0.2, 0.8]], [[0.12, -0.235, 0.98], [0.32, -0.2, 0.8]]],
+};
+const SEATED = Object.fromEntries(Object.entries(SEAT).flatMap(([k, a]) => [[k, sat(1, ...a)], [`${k}b`, sat(-1, ...a)]]));
 const symbols = [
   `<g id="${id('chn')}">${chair(false)}</g>`,
   `<g id="${id('chs')}">${chair(true)}</g>`,
@@ -122,19 +141,34 @@ const symbols = [
   `<g id="${id('car')}">${car}</g>`,
   `<g id="${id('ptor')}">${ptor}</g>`,
   ...Object.entries(POSES).map(([k, p]) => `<g id="${id(k)}">${figure(p)}</g>`),
+  ...Object.entries(SEATED).map(([k, b]) => `<g id="${id(k)}">${b}</g>`),
+  // one person: every pose, shown by --d<n> (scene-client.js / personAt() set the one in use)
+  `<g id="${id('pp')}">${PS.map((k, i) => `<use href="#${id(k)}" style="display:var(--d${i},none)"/>`).join('')}</g>`,
 ].join('');
 
-// the visitor at one depth of the paint order: the scene paints back to front, so the figure is drawn in 4 layers
-// (outdoors, the doorway, the open office, the meeting room) and CSS shows the one that matches where it stands
-const who = (cls, extra = '') => `<g class="who jv ${cls}">${face('z', [0, 0, 0], '<ellipse class="ao" rx="11" ry="9"/>')}` +
-  `<g class="fig">${Object.keys(POSES).map((k) => `<use href="#${id(k)}" class="${k}"/>`).join('')}</g>${extra}</g>`;
+// people (§9.1): each is drawn in the paint slots their path crosses (the scene paints back to front; slotOf() in
+// scene.js picks the slot for where they stand) and only the slot in use is shown. scene-client.js writes position,
+// pose, facing and head/hand nudges per frame; the markup carries the frame at the scene's --j (1, or a still's step).
+const J0 = still ? +journeySegment(STARTS[upto + 1]).toFixed(4) : 1, T0 = J0 * LOOP;
+// a beat value (scene.js beats()) read by this element: scene-client.js keeps it current, the markup has the default
+const B0 = beats(J0), num = (v) => +v.toFixed(4);
+// ("name:alias" writes beat `name` as --alias, so repeated parts can share one CSS rule)
+const jvar = (names, extra = '') => `data-v="${names}" style="${names.split(' ').map((n) => { const [k, a = k] = n.split(':'); return `--${a}:${num(B0[k])}`; }).join(';')}${extra ? `;${extra}` : ''}"`;
+const slots = Object.fromEntries(Object.keys(CAST).map((w) => {
+  const set = new Set(); for (let t = 0; t <= LOOP; t += 0.05) set.add(personAt(w, t).slot); return [w, set];
+}));
+const people = (slot) => Object.keys(CAST).filter((w) => slots[w].has(slot)).map((w) => {
+  const st = personAt(w, T0), on = st.slot === slot && st.a > 0;
+  return `<g class="who pal${CAST[w].pal ?? 0}" data-who="${w}" data-slot="${slot}" style="${on ? personCss(st) : 'display:none'}">` +
+    `${face('z', [0, 0, 0], '<ellipse class="ao" rx="11" ry="9"/>')}<g class="fig"><use href="#${id('pp')}"/></g></g>`;
+}).join('');
 
 // ---------- shell: floor, walls, rooms, furniture (painted back to front) ----------
 let shell = '';
 // slab + raised-floor tiles
 shell += g('fl', bx(-T, -T, -0.3, 14 + T, 10 + T, 0.3)) + face('z', [0, 0, 0], `<rect width="560" height="400" fill="${url('tiles')}"/>`);
 // soft contact shadows under the heavy pieces
-shell += face('z', [0, 0, 0], [[0.55, 0.25, 1.3, 1.5], [3.9, 4.4, 6.1, 2], [10.9, 1.45, 2.6, 1.2], [10.85, 7.7, 2.7, 0.92], [0.05, 5.65, 0.84, 1.3], [10.5, 5.8, 3.5, 0.2], [2.75, 9.15, 0.5, 0.5], [13.25, 9.15, 0.5, 0.5]]
+shell += face('z', [0, 0, 0], [[0.55, 0.25, 1.3, 1.5], [3.9, 4.4, 6.1, 2], [10.9, 1.45, 2.6, 1.2], [10.85, 7.7, 2.7, 0.75], [11.9, 8.55, 0.6, 0.6], [0.05, 5.65, 0.84, 1.3], [10.5, 5.8, 3.5, 0.2], [2.75, 9.15, 0.5, 0.5], [13.25, 9.15, 0.5, 0.5]]
   .map(([x, y, w, d]) => rect((x + 0.04) * U, (y + 0.04) * U, (w + 0.14) * U, (d + 0.14) * U, 'ao', ' rx="6"')).join(''));
 // site (y > 10, below the floor line, so it never overlaps the room): plinth with a 2-lane road off the left edge,
 // a raised pavement, an entry lane that turns into 2 parallel bays past the barrier; local px from (XL, 10)
@@ -174,12 +208,12 @@ shell += face('x', [0, 10, H],
   rect(ent.a0, ent.b0, ent.a1 - ent.a0, ent.b1 - ent.b0, 'out') +
   path(`M${ent.a1} ${ent.b0}H${ent.a1 - 10}V${ent.b1}H${ent.a1}Z`, 'jamb') +
   rect(ent.a0, ent.b0, 40, 112, 'leaf') +
-  `<g class="swing jv">${rect(68, ent.b0, 40, 112, 'leaf')}${rect(71, 64, 2, 26, 'handle')}</g>` +
+  `<g class="swing" ${jvar('ed')}>${rect(68, ent.b0, 40, 112, 'leaf')}${rect(71, 64, 2, 26, 'handle')}</g>` +
   rect(63, 64, 2, 26, 'handle') +
   rect(192, 22, 48, 110, 'door') + rect(196, 26, 40, 102, 'panel') +
   rect(204, 8, 24, 9, 'exit', ' rx="1"') + rect(207, 10, 18, 5, 'exit-in'));
 // the same leaf swung open into the lobby (plane y = 7.3, hinged at the far jamb): the swing crossfades the two
-shell += face('y', [0, 7.3, H - 0.5], `<g class="swung jv">${rect(0, 0, 40, 112, 'leaf')}${rect(31, 44, 2, 26, 'handle')}</g>`);
+shell += face('y', [0, 7.3, H - 0.5], `<g class="swung" ${jvar('ed')}>${rect(0, 0, 40, 112, 'leaf')}${rect(31, 44, 2, 26, 'handle')}</g>`);
 // façade return at the entrance corner: a short pier of the cut-away front wall, carrying the outdoor cameras
 shell += g('w', bx(-T, 10 - T, 0, 0.5 + T, T, H));
 // comms room: wall AC unit, distribution board, 42U rack, glass partitions
@@ -200,40 +234,41 @@ const glass = (k, x0, x1, fixed, doorAt, slide) => {
     rect(0, 0, w, hh, 'glass') + path(`M0 0H${r1(w)}M0 3H${r1(w)}M0 ${hh}H${r1(w)}`, 'gl-line') +
     (mulls.length ? path(mulls.map((a) => `M${r1(a)} 0V${hh}`).join(''), 'gl-line') : '') +
     (doorAt ? path(`M${doorAt[0]} 18V${hh}M${doorAt[1]} 18V${hh}M${doorAt[0]} 18H${doorAt[1]}`, 'frame') +
-      (slide ? `<g class="slide jv">${rect(doorAt[0] + 1, 19, doorAt[1] - doorAt[0] - 2, hh - 19, 'leaf')}${rect(doorAt[1] - 6, 62, 1.6, 22, 'handle')}</g>` : rect(doorAt[1] - 6, 62, 1.6, 22, 'handle')) : ''));
+      (slide ? `<g class="slide" ${jvar(`${slide}:o`, `--w:${doorAt[1] - doorAt[0] - 4}px`)}>${rect(doorAt[0] + 1, 19, doorAt[1] - doorAt[0] - 2, hh - 19, 'leaf')}${rect(doorAt[1] - 6, 62, 1.6, 22, 'handle')}</g>` : rect(doorAt[1] - 6, 62, 1.6, 22, 'handle')) : ''));
 };
 shell += glass('x', 0, 3.4, 3.4) + glass('y', 0, 3.4, 3.4, [88, 124]);
-// meeting room: far chairs, table, near chairs, glass
-shell += [11.4, 12.2, 13.0].map((x) => use('chn', x, 1.15)).join('');
-shell += g('f', bx(11.5, 1.85, 0, 1.6, 0.4, 0.72) + bx(10.9, 1.45, 0.72, 2.6, 1.2, 0.06));
-shell += face('z', [12.2, 2.05, 0.78], '<ellipse class="puck" rx="6" ry="6"/>');
-shell += [11.4, 12.2, 13.0].map((x) => use('chs', x, 2.95)).join('');
-// meeting display (off) + bezel on the back wall; AV stage paints the picture over it
+// meeting room, back to front: display on the back wall, side glass (with a sliding door to the open floor), the far
+// chairs with the people behind or on them between, table, near-row sitters, near chairs, the front aisle, front glass
 shell += g('e k', bx(11.1, 0, 1.3, 2.2, 0.06, 1.24));
 shell += face('y', [11.1, 0.06, 2.54], rect(1.6, 1.6, 84.8, 46.4, 'scr'));
-// the visitor in the meeting room: in front of the side glass, seen through the front glass and its sliding door
-// (the first near chair is in front of the presenter's feet, so it is painted again over them)
-shell += glass('x', 0, 3.8, 10) + who('who-m') + use('chs', 11.4, 2.95) + glass('y', 10, 14, 3.8, [2, 38], true);
-// open office: back-to-back bench of 6 desks with a frosted divider
-shell += [4.9, 6.9, 8.9].map((x) => use('chn', x, 4.05)).join('');
+shell += glass('x', 0, 3.8, 10, [2, 30], 'sd2') + people('m0');
+shell += [11.4, 12.2, 13.0].map((x, i) => use('chn', x, 1.15) + people(`m${i + 1}`)).join('');
+shell += g('f', bx(11.5, 1.85, 0, 1.6, 0.4, 0.72) + bx(10.9, 1.45, 0.72, 2.6, 1.2, 0.06));
+shell += face('z', [12.2, 2.05, 0.78], '<ellipse class="puck" rx="6" ry="6"/>');
+shell += people('mn') + [11.4, 12.2, 13.0].map((x) => use('chs', x, 2.95)).join('');
+shell += people('m') + glass('y', 10, 14, 3.8, [2, 38], 'sd1');
+// open office: back-to-back bench of 6 desks with a frosted divider; people behind the far row (fb), on a far chair
+// (f0-f2), on the near row (nr, under their chair's back)
+shell += people('fb') + [4.9, 6.9, 8.9].map((x, i) => use('chn', x, 4.05) + people(`f${i}`)).join('');
 shell += g('f', [3.9, 5.88, 7.86, 9.84].map((x) => bx(x, 4.5, 0, 0.06, 1.8, 1.0)).join('') + bx(3.9, 4.4, 1.0, 6, 2, 0.05));
 shell += face('z', [3.9, 4.4, 1.05], path('M80 0V80M160 0V80', 'seam') +
   [40, 120, 200].map((a) => rect(a - 12, 12, 24, 7, 'kb') + rect(a - 12, 63, 24, 7, 'kb')).join(''));
 shell += [4.9, 6.9, 8.9].map((x) => use('monb', x, 5.22, 1.05)).join('');
 shell += g('frost', bx(3.95, 5.37, 1.05, 5.9, 0.06, 0.38));
 shell += [4.9, 6.9, 8.9].map((x) => use('monf', x, 5.6, 1.05)).join('');
-shell += [4.9, 6.9, 8.9].map((x) => use('chs', x, 6.8)).join('');
-// lobby: sofa against the left wall, planters
+shell += people('nr') + [4.9, 6.9, 8.9].map((x) => use('chs', x, 6.8)).join('');
+// lobby: sofa against the left wall; people walking the open office (in front of the desks, behind the planter,
+// the video wall and the security desk)
 shell += g('c', bx(0.05, 5.65, 0.3, 0.22, 1.3, 0.55) + bx(0.27, 5.65, 0.25, 0.62, 1.3, 0.22)) + g('e', bx(0.27, 5.65, 0, 0.62, 1.3, 0.25));
 const planter = (x, y) => g('f', bx(x - 0.25, y - 0.25, 0, 0.5, 0.5, 0.55)) +
   g('leaf', [[0, 0, 1.0, 13], [-0.15, 0.1, 0.85, 10], [0.15, -0.1, 0.9, 11], [0.1, 0.15, 1.15, 8]].map(([dx, dy, z, r]) => { const [a, b] = P(x + dx, y + dy, z); return `<ellipse cx="${a}" cy="${b}" rx="${r}" ry="${r1(r * 0.75)}"/>`; }).join(''));
-shell += planter(3.0, 9.4);
-// the visitor crossing the open office: in front of the desks, behind the LED wall and the reception desk
-shell += who('who-o');
-// reception: LED-wall partition, staff chair, desk with monitor and counter
+shell += people('o') + planter(3.0, 9.4);
+// security desk: the reception partition is the video wall (security stage paints it); the operator sits at the desk
+// facing it (-y), with a monitor toward them
 shell += g('w', bx(10.5, 5.8, 0, 3.5, 0.2, 2.8));
-shell += face('y', [10.8, 6.0, 2.45], rect(-2, -2, 120, 82, 'cab') + rect(0, 0, 116, 78, 'ledoff') + rect(0, 0, 116, 78, 'seams', ` fill="${url('seam')}"`));
-shell += use('chn', 12.2, 7.2) + g('f', bx(10.9, 7.7, 0, 2.6, 0.7, 1.05)) + use('monb', 12.0, 7.95, 1.05) + g('f', bx(10.85, 8.4, 1.05, 2.7, 0.22, 0.2) + bx(10.85, 8.4, 0, 2.7, 0.22, 1.05));
+shell += face('y', [10.8, 6.0, 2.45], rect(-2, -2, 120, 82, 'cab') + rect(0, 0, 116, 78, 'ledoff'));
+shell += g('f', bx(10.9, 7.7, 0, 2.6, 0.7, 1.05)) + use('monf', 11.7, 7.95, 1.05) + use('monf', 12.7, 7.95, 1.05);
+shell += people('op') + use('chs', ...OPERATOR);
 shell += planter(13.5, 9.4);
 
 // ---------- cabling: ladder trays, Cat6A + fibre runs, service pole ----------
@@ -250,7 +285,7 @@ const rack = (o) => [[1.2 + o, 0.95, RK.h], [1.2 + o, 0.95, Z], [1.2 + o, 3 + o,
 const runs = [
   ['fib', 0, [[0, 2.35, Z], [1.32, 2.35, Z], [1.32, 0.95, Z], [1.32, 0.95, RK.h]]],
   ['fib', 0.03, [[0, 2.45, Z], [1.37, 2.45, Z], [1.37, 0.95, Z], [1.37, 0.95, RK.h]]],
-  ['cat', 0.06, [...rack(-0.12), [10 - 0.12, 3 - 0.12, Z], [10 - 0.12, 5.4, Z], [10.07, 5.4, Z], [10.07, 5.4, 1.1], [4.0, 5.4, 1.1]]],
+  ['cat', 0.06, [...rack(-0.12), [10 - 0.12, 3 - 0.12, Z], [10 - 0.12, 5.4, Z], [9.8, 5.4, Z], [9.8, 5.4, 1.1], [4.0, 5.4, 1.1]]],
   ['cat', 0.1, [...rack(-0.06), [5.0, 2.94, Z], [5.0, 3.3, AP], [5.0, 6.6, AP]]],
   ['cat', 0.13, [...rack(-0.06), [7.6, 2.94, Z], [7.6, 2.7, AP], [7.6, 1.6, AP]]],
   ['cat', 0.16, [...rack(0), [12.0, 3, Z], [12.0, 2.7, AP], [12.0, 1.9, AP]]],
@@ -269,7 +304,8 @@ const runs = [
 ];
 const runPath = (pts) => pl(...pts);
 let cabling = '';
-cabling += path(pl([10.07, 5.4, 0], [10.07, 5.4, 0.02]), 'rod') + g('e', bx(10.0, 5.33, 0, 0.14, 0.14, CEIL)) + face('z', [10.07, 5.4, 0], rect(-8, -8, 16, 16, 'fbox'));
+// power pole from the ceiling down onto the bench spine (it leaves the aisle east of the bench clear)
+cabling += g('e', bx(9.73, 5.33, 1.05, 0.14, 0.14, CEIL - 1.05));
 const trays = tray('y', 1.2, 0.8, 3.0) + tray('x', 3.0, 1.0, 12.8) + tray('y', 10.0, 3.22, 8.8) + tray('y', 2.4, 3.22, 9.8);
 cabling += g('trays', trays);
 cabling += g('runs', runs.map(([k, d, pts]) => {
@@ -310,47 +346,65 @@ const cone = ([c, a, b], i, cls = 'sweep') => {
   return `<g transform="translate(${cx} ${cy})"><path class="${cls}" style="--i:${i}" d="M0 0L${rel(a)}Q${rel([(a[0] + b[0]) / 2 + (b[1] - a[1]) * 0.12, (a[1] + b[1]) / 2 + (a[0] - b[0]) * -0.12, z])} ${rel(b)}Z"/></g>`;
 };
 const PCX = 0.75; // people-counting sensor over the entrance: its view of the doorway and the counting line across it
-let security = g('cones', cones.map((c, i) => cone(c, i)).join('')) + g('pcount jv', cone([[PCX, 8.3, AP - 0.08], [PCX + 0.4, 7.3, 0], [PCX - 0.4, 9.3, 0]], 0, 'view') +
-  face('z', [PCX, 7.35, 0], '<path class="cline" pathLength="1" d="M0 0V76"/><path class="cline fl" d="M0 0V76"/>'));
+let security = g('cones', cones.map((c, i) => cone(c, i)).join('')) + g('pcount', cone([[PCX, 8.3, AP - 0.08], [PCX + 0.4, 7.3, 0], [PCX - 0.4, 9.3, 0]], 0, 'view') +
+  face('z', [PCX, 7.35, 0], '<path class="cline" pathLength="1" d="M0 0V76"/><path class="cline fl" d="M0 0V76"/>'), ` ${jvar('fl')}`);
 const bulletX = g('e', bx(0, 6.55, 2.95, 0.12, 0.1, 0.1)) + g('d', bx(0.1, 6.48, 2.9, 0.5, 0.24, 0.2) + bx(0.08, 6.46, 3.1, 0.6, 0.28, 0.03)) + face('x', [0.6, 6.6, 3.0], '<circle class="lens" r="3.6"/>');
 const bulletY = g('e', bx(9.55, 0, 2.95, 0.1, 0.12, 0.1)) + g('d', bx(9.48, 0.1, 2.9, 0.24, 0.5, 0.2) + bx(9.46, 0.08, 3.1, 0.28, 0.6, 0.03)) + face('y', [9.6, 0.6, 3.0], '<circle class="lens" r="3.6"/>');
 const readerLed = (cx, cy, cls = '') => `<circle class="rled red" cx="${cx}" cy="${cy}" r="1.1"/><circle class="rled grn${cls}" cx="${cx}" cy="${cy}" r="1.1"/>`;
 security += g('dev', DOMES.map(([x, y]) => use('dome', x, y, AP)).join('') + g('dev-wall', bulletX) + g('dev-wall', bulletY) +
-  face('x', [0, 10, H], `<g class="dev-wall fpr jv"><rect class="fp-body k" x="113" y="64" width="9" height="19" rx="1.6"/>` +
-    `<rect class="fp-win" x="115" y="72" width="5" height="7.5" rx="2.4"/>${readerLed(117.5, 67.6, ' fp')}</g>` +
+  face('x', [0, 10, H], `<g class="dev-wall fpr" ${jvar('xph:h xpw:w xpl:l')}><circle class="fp-halo" cx="14.5" cy="75.5" r="14" fill="${url('hot')}"/><rect class="fp-body k" x="10" y="64" width="9" height="19" rx="1.6"/>` +
+    `<rect class="fp-win" x="12" y="72" width="5" height="7.5" rx="2.4"/><rect class="fp-win hot" x="12" y="72" width="5" height="7.5" rx="2.4"/>${readerLed(14.5, 67.6, ' fp')}</g>` +
     `<g class="dev-wall">${rect(196, 88, 40, 5, 'bar k', ' rx="1"')}${rect(194, 86, 5, 9, 'bar')}${rect(233, 86, 5, 9, 'bar')}${rect(206, 4, 22, 5, 'mag k')}</g>`) +
   face('y', [1.8, 3.4, H], `<g class="dev-wall"><use href="#${id('rdr')}" x="0" y="66"/>${readerLed(4, 68.6)}</g>`));
 security += g('dev-wall pcam', path(pl([PCX, 8.3, AP], [PCX, 8.3, CEIL]), 'rod') + g('d', bx(PCX - 0.2, 8.1, AP - 0.08, 0.4, 0.4, 0.08)) +
   face('y', [PCX - 0.2, 8.5, AP - 0.04], '<circle class="lens" cx="5" r="1.3"/><circle class="lens" cx="11" r="1.3"/>'));
 // entrance fingerprint reader on the corner pier, facing the car park (the inside one by the jamb is the exit reader);
 // its window glows while a finger is read
-security += g('dev-wall fpo jv', g('e k', bx(0.25, 10, 1.18, 0.12, 0.04, 0.34)) + face('y', [0.25, 10.04, 1.52],
+security += g('dev-wall fpo', g('e k', bx(0.25, 10, 1.18, 0.12, 0.04, 0.34)) + face('y', [0.25, 10.04, 1.52],
   `<circle class="fp-halo" cx="2.4" cy="8" r="13" fill="${url('hot')}"/><rect class="fp-win" x=".8" y="5" width="3.2" height="6.4" rx="1.4"/>` +
-  `<rect class="fp-win hot" x=".8" y="5" width="3.2" height="6.4" rx="1.4"/>${readerLed(2.4, 2.4, ' fp fpo-led').replace(/r="1.1"/g, 'r=".9"')}`));
+  `<rect class="fp-win hot" x=".8" y="5" width="3.2" height="6.4" rx="1.4"/>${readerLed(2.4, 2.4, ' fp').replace(/r="1.1"/g, 'r=".9"')}`), ` ${jvar('fph:h fpw:w fpl:l')}`);
 // recording: a REC dot on the entrance dome once the visitor is in
 const [rcx, rcy] = P(1.6, 8.0, AP);
-security += `<circle class="rec jv" cx="${r1(rcx + 11)}" cy="${r1(rcy + 5)}" r="2.6"/>`;
+security += `<circle class="rec" ${jvar('rec')} cx="${r1(rcx + 11)}" cy="${r1(rcy + 5)}" r="2.6"/>`;
 // the visitor in the doorway, painted over the counting line and the floor cones
-security += who('who-d');
+// the security video wall on the reception partition (§9.3): 3 x 2 tiles. Cameras show a plan of their zone with the
+// visitor's dot (and the car); the tile the visitor is in takes the accent border. A status column with steady
+// ticks, and an event log where a bar slides in at each recorded entry and exit. Shapes only, no text.
+const TW = 37.3, TH = 38, tileAt = (k) => [(k % 3) * (TW + 2), k > 2 ? TH + 2 : 0];
+const plans = { 0: 'M3 14H34M3 26H34M14 9V14M24 9V14M9 26V31', 1: 'M8 33V8H29V33M8 21H29', 3: 'M5 13H30V19H5ZM5 25H21M27 25V32', 4: 'M8 12H29V24H8ZM10 6H27' };
+const camTile = (k) => { const [x, y] = tileAt(k), w = WALL.find((c) => c.k === k);
+  return `<g transform="translate(${x} ${y})">${rect(0, 0, TW, TH, 'feed')}${path(plans[k], 'feed-l')}` +
+    (k === 0 ? `<rect class="vw-car" ${jvar('cx0:x cy0:y co0:o')} x="-3.5" y="-2" width="7" height="4" rx="1"/>` : '') +
+    `<g class="vw-dot" ${jvar(`vx${k}:x vy${k}:y vo${k}:o`)}><circle r="1.8"/><path d="M-4 -2V-4H-2M2 -4H4V-2M4 2V4H2M-2 4H-4V2"/></g>` +
+    `<circle class="rec-s" cx="4" cy="4" r="1.3"/><rect class="vw-live" ${jvar(`vk${k}:o`)} x=".6" y=".6" width="${TW - 1.2}" height="${TH - 1.2}" rx="1"/></g>`; };
+const [sx, sy] = tileAt(2), [lx, ly] = tileAt(5);
+const status = `<g transform="translate(${sx} ${sy})">${rect(0, 0, TW, TH, 'feed')}` +
+  [0, 1, 2].map((r) => `${rect(5, 7 + r * 10, 4, 4, 'vw-ic', ' rx="1"')}${rect(12, 8 + r * 10, 12, 2, 'vw-bar', ' rx="1"')}<path class="vw-ok" d="M27 ${9 + r * 10}l1.6 1.6 3-3.2"/>`).join('') + '</g>';
+const log = `<g transform="translate(${lx} ${ly})">${rect(0, 0, TW, TH, 'feed')}<g clip-path="${url('logclip')}"><g class="vw-log" ${jvar('lg la')}>` +
+  [-2, -1, 0, 1, 2].map((r) => { const w = [20, 26, 16, 24, 18][r + 2]; return rect(5, 8 + r * 9, w, 3, 'vw-bar', ' rx="1.5"') + (r < 0 ? `<rect class="vw-new" ${jvar('lgn')} x="5" y="${8 + r * 9}" width="${w}" height="3" rx="1.5"/>` : ''); }).join('') +
+  '</g></g></g>';
+security += g('vwall', face('y', [10.8, 6.0, 2.45], `${rect(0, 0, 116, 78, 'ledpic')}${[0, 1, 3, 4].map(camTile).join('')}${status}${log}` +
+  `${rect(0, 0, 116, 78, 'scan', ` fill="${url('scan')}"`)}<rect class="sheen led-sheen" x="-50" y="0" width="40" height="78" fill="${url('sheen')}"/>`));
+security += people('d');
 
 // ---------- loupes: circular insets at ~3x with a hairline leader (scroll + still only; one stage at a time) ----------
 const LR = 44;
-const loupe = (cls, [dx, dy], [cx, cy], body) => {
+const loupe = (cls, [dx, dy], [cx, cy], body, attrs = '') => {
   const k = LR / Math.hypot(dx - cx, dy - cy);
-  return `<g class="loupe ${cls}"><path class="lp-lead" d="M${dx} ${dy}L${r1(cx + (dx - cx) * k)} ${r1(cy + (dy - cy) * k)}"/><circle class="lp-dot" cx="${dx}" cy="${dy}" r="2.4"/>` +
+  return `<g class="loupe ${cls}" ${attrs}><path class="lp-lead" d="M${dx} ${dy}L${r1(cx + (dx - cx) * k)} ${r1(cy + (dy - cy) * k)}"/><circle class="lp-dot" cx="${dx}" cy="${dy}" r="2.4"/>` +
     `<g transform="translate(${cx} ${cy})"><circle class="lp-bg" r="${LR}"/><g clip-path="${url('lp')}">${body}</g><circle class="lp-ring" r="${LR}"/></g></g>`;
 };
 const lp = (i, body) => (mode === 'hero' || (still && i !== upto) ? '' : body);
-security += lp(3, loupe('lp-fp jv', P(0.31, 10.04, 1.35), [6, 186],
+security += lp(3, loupe('lp-fp', P(0.31, 10.04, 1.35), [6, 186],
   `<rect class="fp-body" x="-15" y="-36" width="30" height="66" rx="5"/><rect class="fp-win" x="-11" y="-8" width="22" height="27" rx="9"/>` +
   `<circle class="rled red" cx="0" cy="-25" r="2.6"/><circle class="rled grn lp-led" cx="0" cy="-25" r="2.6"/>` +
   `<rect class="finger" x="-11" y="-3" width="22" height="70" rx="11"/>` +
   `<g class="ridges">${[2, 4, 6, 8, 10].map((r, i) => `<path pathLength="1" style="--k:${i}" d="M-${r} 16a${r} ${r} 0 0 1 ${2 * r} 0"/>`).join('')}</g>` +
-  `<rect class="fp-scan" x="-11" y="15" width="22" height="1.6"/>`) +
-  loupe('lp-pc jv', P(PCX, 8.3, AP - 0.08), [118, 116],
+  `<rect class="fp-scan" x="-11" y="15" width="22" height="1.6"/>`, jvar('lfp fq rg fso fsy lpg')) +
+  loupe('lp-pc', P(PCX, 8.3, AP - 0.08), [118, 116],
   `<rect class="lp-jamb" x="-46" y="-5" width="16" height="10"/><rect class="lp-jamb" x="30" y="-5" width="16" height="10"/>` +
   `<path class="cline" d="M-30 0H30"/><path class="cline fl" d="M-30 0H30"/>` +
-  `<g class="lp-man"><ellipse rx="11" ry="6.5"/><circle r="5"/></g>`));
+  `<g class="lp-man"><ellipse rx="11" ry="6.5"/><circle r="5"/></g>`, jvar('lpc fl lpm')));
 
 // ---------- perimeter: outdoor bullet + PTZ on the pier, ANPR pole, barrier, the tracked car ----------
 const [zx, zy] = P(0.1, 10.5, 2.82);
@@ -362,23 +416,27 @@ const ptz = g('e', bx(0.05, 10, 3.12, 0.1, 0.55, 0.07) + bx(0.05, 10.45, 3.04, 0
   `<ellipse cy="-8.8" rx="9.8" ry="5.7"${st('--d-t')}/><path${st('--smoke')} d="M-8 1a8 8 0 0 0 16 0Z"/><circle cx="2.4" cy="5.6" r="1.7"${fill('--ink')}/></g>`;
 // median island on the lane divider: barrier column (boom across the entry lane), lighting pole with the ANPR camera
 // aimed back at the stop line. It sits in front of the entry lane, so it paints after the car.
+const boomArm = (cls) => `<g class="${cls}"><rect class="bm" y="-1.7" width="56" height="3.4" rx="1.2"/>` + [10, 26, 42].map((x) => rect(x, -1.7, 8, 3.4, 'bm-s')).join('') + '<circle class="bm-hub" r="2.6"/></g>';
 const island = g('pv', bx(1.9, 11.82, GZ, 2.0, 0.36, 0.12)) + g('e k', bx(2.45, 11.88, KB, 0.3, 0.3, 0.85)) +
-  face('x', [BAR, 11.88, KB + 0.72], `<g class="boom"><rect class="bm" y="-1.7" width="56" height="3.4" rx="1.2"/>` +
-    [10, 26, 42].map((x) => rect(x, -1.7, 8, 3.4, 'bm-s')).join('') + '<circle class="bm-hub" r="2.6"/></g>') +
+  // two booms on the one column: the entry arm over the entry lane, the exit arm (mirrored) over the exit lane
+  face('x', [BAR, 11.88, KB + 0.72], boomArm('boom')) + face('x', [BAR, 12.18, KB + 0.72], `<g transform="scale(-1 1)">${boomArm('boom boom2')}</g>`) +
   g('e', bx(3.6, 11.95, KB, 0.1, 0.1, 3.0) + bx(3.6, 12.05, 2.78, 0.1, 0.5, 0.05) + bx(3.53, 12.4, 2.7, 0.24, 0.32, 0.08)) +
   face('z', [3.53, 12.4, 2.7], '<rect class="lamp" x="2" y="2" width="5.6" height="8.8" rx="1"/>') +
-  g('d k', bx(3.2, 11.98, 1.15, 0.4, 0.2, 0.18) + bx(3.16, 11.96, 1.33, 0.48, 0.24, 0.035));
-let perimeter = g('cones pcones jv', cone([[0.17, 10.6, 2.0], [-0.6, 12.9, GZ], [1.8, 13.3, GZ]], 0, 'fixed') +
+  g('d k', bx(3.2, 11.98, 1.15, 0.4, 0.2, 0.18) + bx(3.16, 11.96, 1.33, 0.48, 0.24, 0.035)) +
+  g('d k', bx(3.7, 12.0, 1.15, 0.4, 0.2, 0.18) + bx(3.68, 11.98, 1.33, 0.46, 0.24, 0.035)) + face('x', [4.1, 12.2, 1.27], '<circle class="lens" cx="4" r="2"/>');
+let perimeter = g('cones pcones', cone([[0.17, 10.6, 2.0], [-0.6, 12.9, GZ], [1.8, 13.3, GZ]], 0, 'fixed') +
   cone([[0.1, 10.5, 2.66], [4.4, 10.5, GZ], [5.6, 12.6, GZ]], 1, 'pan') + cone([[3.2, 12.08, 1.24], [1.4, 10.6, GZ], [1.3, 11.8, GZ]], 2, 'fixed anpr') +
   cone([[3.2, 12.08, 1.24], [1.4, 10.6, GZ], [1.3, 11.8, GZ]], 2, 'anpr-hot') +
+  // the exit lane's ANPR camera looks along the lane toward the car park
+  cone([[4.1, 12.1, 1.24], [6.4, 12.25, GZ], [6.2, 13.3, GZ]], 3, 'fixed') + cone([[4.1, 12.1, 1.24], [6.4, 12.25, GZ], [6.2, 13.3, GZ]], 3, 'anpr-out') +
   // the PTZ follows the visitor along the pavement (beat 5): aimed in CSS at the figure's feet
-  `<g transform="translate(${P(0.1, 10.5, 2.66).join(' ')})"><path class="follow" d="M0 0L200 -24Q213 0 200 24Z"/></g>`);
+  `<g transform="translate(${P(0.1, 10.5, 2.66).join(' ')})"><path class="follow" d="M0 0L200 -24Q213 0 200 24Z"/></g>`, ` ${jvar('fol fa fs scan scan2')}`);
 perimeter += g('pdev', g('dev-wall', outdoor) + g('dev-wall', ptz));
 // the visitor's car, drawn at rear x = 0 in the approach line; CSS drives it along the lane (--cx), pulls it in to the
 // kerb (--cy) and works the headlights, the driver's door, the indicators and the plate scan
 const CY = LANE, [dx0, dy0] = P(0, CY, GZ), [pvx, pvy] = P(CL / 2, CY + CW / 2, GZ + 0.5);
 const carFront = (body) => face('x', [CL, CY + CW, GZ + 0.42], body), carSide = (x, z, body) => face('y', [x, CY + CW, GZ + z], body);
-perimeter += `<g class="drive jv" style="transform-origin:${pvx}px ${pvy}px;--x0:${DRIVE.from};--xs:${DRIVE.stop};--xr:${DRIVE.rest};--yp:${DRIVE.pull}">` +
+perimeter += `<g class="drive" ${jvar('cx cy cr ca hl dr ind psx pso tko tks', `transform-origin:${pvx}px ${pvy}px`)}>` +
   `<path class="beam" d="${poly([CL, CY + 0.15, GZ], [CL, CY + 1.05, GZ], [CL + 2.8, CY + 1.55, GZ], [CL + 2.8, CY - 0.35, GZ])}" fill="${url('beam')}"/>` +
   `<g style="--edge-s:var(--line)">${use('car', 0, CY, GZ)}</g>` +
   carSide(1.05, 0.95, rect(0, 0, 33, 30, 'dgap')) + face('x', [1.88, CY + CW, GZ + 0.95], '<g class="dopen"><path class="dp" d="M0 12H-34V30H0Z"/><path class="dw" d="M0 0L-26 2.5L-34 12H0Z"/></g>') +
@@ -390,40 +448,37 @@ perimeter += `<g class="drive jv" style="transform-origin:${pvx}px ${pvy}px;--x0
 perimeter += g('pdev', `<g style="--v-t:var(--f-t);--v-l:var(--f-l);--v-r:var(--f-r);--edge-s:var(--line)">${use('car', ...PARKED, GZ)}</g>`);
 // the visitor on the road and pavement (tracked by the outdoor cameras), then the barrier island in front of them
 const [tkx, tky] = P(3.4, 12.08, 1.78);
-perimeter += who('who-a', `<path class="ptrk" transform="translate(${OX} ${OY})" d="M-16 -66V-78H-4M4 -78H16V-66M16 -6V6H4M-4 6H-16V-6"/>`) +
-  g('prise jv', island + `<path class="tick tick-s" pathLength="1" transform="translate(${tkx} ${tky})" d="M-5 0l3.5 3.5 7-7.5"/>`);
-perimeter += lp(2, loupe('lp-pl jv', P(3.2, 12.08, 1.24), [-36, 336],
+perimeter += people('a').replace('</g></g>', `</g><path class="ptrk" ${jvar('ptrk')} transform="translate(${OX} ${OY})" d="M-16 -66V-78H-4M4 -78H16V-66M16 -6V6H4M-4 6H-16V-6"/></g>`) +
+  g('prise', island + `<path class="tick tick-s" pathLength="1" transform="translate(${tkx} ${tky})" d="M-5 0l3.5 3.5 7-7.5"/>`, ` ${jvar('bq bq2 tick tka')}`) +
+  // the drive out: scene-client.js draws the car per frame from carOut() (it turns, so no fixed symbol); after the
+  // island, because the exit lane is in front of it
+  '<g class="car-out"></g>';
+perimeter += lp(2, loupe('lp-pl', P(3.2, 12.08, 1.24), [-36, 336],
   `<rect class="lp-car" x="-70" y="-30" width="140" height="80" rx="16"/><rect class="lp-lamp" x="-62" y="-22" width="26" height="9" rx="3"/><rect class="lp-lamp" x="36" y="-22" width="26" height="9" rx="3"/>` +
   `<rect class="plate" x="-31" y="-6" width="62" height="18" rx="2.5"/>${[0, 1, 2, 3, 4].map((k) => rect(-25 + k * 10.6, -2, 6, 10, 'plate-bar', ' rx="1"')).join('')}` +
-  `<rect class="plate-scan" x="-32" y="-9" width="2.2" height="24"/><path class="tick" pathLength="1" d="M17 -21l5 5 10 -11"/>`));
+  `<rect class="plate-scan" x="-32" y="-9" width="2.2" height="24"/><path class="tick" pathLength="1" d="M17 -21l5 5 10 -11"/>`, jvar('lpl psx pso tick')));
 
 // ---------- AV: meeting display + video bar, reception LED wall ----------
-// meeting display: boots for the presentation (beat 8) and brings up the Asquare mark; the reception LED wall shows
-// the security feed as a 2x2 grid of camera views (abstract), so the logo has one home
+// meeting display: boots for the presentation (beat 8) and brings up the Asquare mark (the logo's one home)
 let av = face('y', [11.1, 0.06, 2.54],
   `<g class="boot"><g clip-path="${url('scrclip')}">${rect(1.6, 1.6, 84.8, 46.4, 'pic', ` fill="${url('scrgrad')}"`)}` +
   `<rect class="sheen" x="-40" y="0" width="30" height="50" fill="${url('sheen')}"/>` +
   `<g class="logo"><image href="${logoMark.src}" x="31" y="8" width="26" height="26" preserveAspectRatio="xMidYMid meet"/>${rect(29, 38, 30, 2.6, 'tile', ' rx="1.3"')}</g></g></g>` +
-  rect(1.6, 1.6, 84.8, 46.4, 'flash mflash'), 'jv');
-av += g('dev', g('e k', bx(11.75, 0.06, 1.1, 0.9, 0.09, 0.12)) + face('y', [11.75, 0.15, 1.22], path('M4 2H32', 'grille') + '<circle class="bar-led jv" cx="34" cy="2.4" r=".8"/>'));
-const feeds = ['M4 31H53M16 31L12 37M32 31V37M48 31L52 37M18 24H34V31H18Z', 'M4 33H53M22 33V9H36V33M29 9V33', 'M0 37L19 21H38L57 37M19 21V5M38 21V5', 'M4 33H53M11 33V15M11 18H46M28 33L22 38']; // car park, entrance, lobby, barrier
-av += face('y', [10.8, 6.0, 2.45],
-  `<g clip-path="${url('ledclip')}">${rect(0, 0, 116, 78, 'ledpic')}` +
-  feeds.map((d, i) => { const x = (i % 2) * 59, y = i > 1 ? 39.5 : 0; return `<g transform="translate(${x} ${y})">${rect(0, 0, 57, 38.5, 'feed')}${path(d, 'feed-l')}<circle class="rec-s" cx="5" cy="5" r="1.6"/></g>`; }).join('') +
-  `<rect class="sheen led-sheen" x="-50" y="0" width="40" height="78" fill="${url('sheen')}"/>` +
-  `${rect(0, 0, 116, 78, 'scan', ` fill="${url('scan')}"`)}${rect(0, 0, 116, 78, 'seams', ` fill="${url('seam')}"`)}</g>` + rect(0, 0, 116, 78, 'flash'));
+  rect(1.6, 1.6, 84.8, 46.4, 'flash mflash'), '', ` ${jvar('boot logo mf')}`);
+av += g('dev', g('e k', bx(11.75, 0.06, 1.1, 0.9, 0.09, 0.12)) + face('y', [11.75, 0.15, 1.22], path('M4 2H32', 'grille') + `<circle class="bar-led" ${jvar('bar')} cx="34" cy="2.4" r=".8"/>`));
 
 // ---------- floor glows under the live zone ----------
 // [x, y, r, data-g]: data-g is the stage index; the perimeter's glow (2) sits on the site
 const glows = [[5.5, 3.2, 5, 0], [3.0, 2.6, 4, 1], [2.2, 7.6, 4, 3], [12.0, 4.2, 4.6, 4]]
   .map(([x, y, r, i]) => face('z', [x, y, 0], `<circle class="glow" data-g="${i}" r="${r * U}" fill="${url('glow')}"/>`)).join('');
-const siteGlow = face('z', [4.0, 11.6, GZ], `<circle class="glow" data-g="2" r="${4 * U}" fill="${url('glow')}"/>`);
+const siteGlow = face('z', [4.0, 11.6, GZ], `<circle class="glow" data-g="2" r="${4 * U}" fill="${url('glow')}"/>`) +
+  face('z', [3.2, 12.4, GZ], `<circle class="glow" data-g="5" r="${3.4 * U}" fill="${url('glow')}"/>`);
 
 // ceiling plane: faint dot grid
 const ceiling = face('z', [0, 0, CEIL], `<rect width="560" height="400" fill="${url('dots')}"/>`);
 
-// K4 finale (scroll mode only): one pulse per run travels every run together as AV completes, then each run's
-// end device glows briefly. Both read --p-av, so the default complete scene (p = 1) shows neither.
+// finale (scroll mode only): one pulse per run travels every run together as the last step completes, then each
+// run's end device glows briefly. Both read --p-out, so the default complete scene (p = 1) shows neither.
 const finale = mode !== 'scroll' ? '' : g('finale',
   runs.map(([, , pts], i) => `<rect class="pulse final" x="-5" y="-1.6" width="10" height="3.2" rx="1.6" style="offset-path:path('${runPath(pts)}');--i:${i}"/>`).join('') +
   runs.map(([, , pts]) => { const [x, y] = P(...pts.at(-1)); return `<circle class="end-glow" cx="${x}" cy="${y}" r="22" fill="${url('glow')}"/>`; }).join(''));
@@ -451,7 +506,7 @@ const defs = `<defs>
 <pattern id="${id('fport')}" width="3.2" height="2" patternUnits="userSpaceOnUse"><rect class="fport-d" width="2" height="1.5"/></pattern>
 <pattern id="${id('seam')}" width="19.333" height="19.5" patternUnits="userSpaceOnUse"><path class="seam-l" d="M19.333 0V19.5H0"/></pattern>
 <pattern id="${id('scan')}" width="4" height="2" patternUnits="userSpaceOnUse"><rect class="scan-l" width="4" height=".7"/></pattern>
-<clipPath id="${id('ledclip')}"><rect class="ledfill" width="116" height="78"/></clipPath>
+<clipPath id="${id('logclip')}"><rect x="2" y="4" width="33" height="30"/></clipPath>
 <clipPath id="${id('floor')}"><path d="${poly([0, 0, 0], [14, 0, 0], [14, 10, 0], [0, 10, 0])}"/></clipPath>
 <clipPath id="${id('scrclip')}"><rect x="1.6" y="1.6" width="84.8" height="46.4"/></clipPath>
 <clipPath id="${id('site')}"><path d="${poly([XL, 10, GZ], [XR, 10, GZ], [XR, YF, GZ], [XL, YF, GZ])}"/></clipPath>
@@ -460,16 +515,15 @@ ${symbols}
 </defs>`;
 // live-zone glows sit on the floor and the site, under the walls and furniture (the opaque slab used to hide them)
 const body = defs + ground + `<g class="glows" clip-path="${url('floor')}">${glows}</g><g class="glows" clip-path="${url('site')}">${siteGlow}</g>` + shell + ceiling +
-  stage(0, cabling) + stage(1, network) + stage(3, security) + stage(2, perimeter) + stage(4, av) + finale; // security paints under the site
+  stage(0, cabling) + stage(1, network) + stage(3, security) + stage(2, perimeter) + stage(4, av) + stage(5, finale); // security paints under the site
 const v = still ? uptoVars(upto) : uptoVars(STAGES.length - 1);
-const jv = still ? +journeySegment(STARTS[upto + 1]).toFixed(4) : 1; // stills pin the journey to their step's end
-const style = `${STAGES.map((s) => `--p-${s}:${v[s]}`).join(';')};--j:${jv};--acc:${url('accU')};--acc-b:${url('accB')};--cone-a:${url('cone')};--cone-n:${url('coneN')}`;
+const style = `${STAGES.map((s) => `--p-${s}:${v[s]}`).join(';')};--acc:${url('accU')};--acc-b:${url('accB')};--cone-a:${url('cone')};--cone-n:${url('coneN')}`;
 ---
 <svg
   class={`os os--${tone} os--${mode}`}
   viewBox={VB.join(' ')}
   role={still ? undefined : 'img'}
-  aria-label={still ? undefined : 'An office floor and its car park, connected end to end. A visitor drives in: a number-plate camera reads the car and the barrier lifts on its own. They park, walk to the entrance while outdoor cameras follow, open the door with a fingerprint, are counted and recorded, and start a presentation in the meeting room, where the Asquare logo comes up on the screen.'}
+  aria-label={still ? undefined : 'An office floor and its car park, connected end to end: a visitor drives in through a number-plate barrier, is followed by cameras, counted and let in by fingerprint while a security operator watches the video wall, presents to four staff in the meeting room with the Asquare logo on the screen, then leaves by fingerprint, is recorded out and drives away through the barrier as the team returns to their desks.'}
   aria-hidden={still ? 'true' : undefined}
   data-active={still ? upto : undefined}
   style={style}
@@ -588,7 +642,6 @@ const style = `${STAGES.map((s) => `--p-${s}:${v[s]}`).join(';')};--j:${jv};--ac
   .os .seam-l { fill: none; stroke: color-mix(in oklab, var(--ink) 60%, transparent); stroke-width: 0.8; }
   .os .rod { fill: none; stroke: var(--line); stroke-width: 0.8; }
   .os .rung { fill: none; stroke: var(--d-r); stroke-width: 1.2; }
-  .os .fbox { fill: var(--e-t); }
   .os .lens { fill: var(--ink); stroke: color-mix(in oklab, var(--white) 30%, transparent); stroke-width: 0.6; }
   .os .bar { fill: var(--d-t); stroke: var(--e-l); stroke-width: 0.8; } .os .mag { fill: var(--e-t); }
   .os .pp, .os .sw { fill: color-mix(in oklab, var(--ink) 55%, var(--white)); }
@@ -603,7 +656,7 @@ const style = `${STAGES.map((s) => `--p-${s}:${v[s]}`).join(';')};--j:${jv};--ac
   .os .flash { fill: var(--white); opacity: 0; }
   .os .bar-led { fill: var(--white); }
   .os .glow { opacity: 0; transition: opacity 0.5s ease; }
-  .os[data-active="0"] [data-g="0"], .os[data-active="1"] [data-g="1"], .os[data-active="2"] [data-g="2"], .os[data-active="3"] [data-g="3"], .os[data-active="4"] [data-g="4"] { opacity: 1; }
+  .os[data-active="0"] [data-g="0"], .os[data-active="1"] [data-g="1"], .os[data-active="2"] [data-g="2"], .os[data-active="3"] [data-g="3"], .os[data-active="4"] [data-g="4"], .os[data-active="5"] [data-g="5"] { opacity: 1; }
   /* site: road, markings, pier devices, barrier, car, people, loupes */
   .os .s-rd { stop-color: var(--rd-t); } .os .s-mk { stop-color: var(--mark); }
   .os .mk { fill: none; stroke: var(--mark); stroke-width: 1.4; } .os .mk.dash { stroke-dasharray: 9 7; } .os .mk-f { fill: var(--mark); }
@@ -613,7 +666,7 @@ const style = `${STAGES.map((s) => `--p-${s}:${v[s]}`).join(';')};--j:${jv};--ac
   .os .fp-body { fill: var(--e-l); stroke: var(--edge); stroke-width: 0.6; } .os .fp-win { fill: var(--smoke); }
   .os .view, .os .fixed { fill: var(--cone); }
   .os .cline { fill: none; stroke: var(--hi); stroke-width: 1.6; }
-  .os .trk, .os .ptrk { fill: none; stroke: var(--acc); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .os .trk, .os .ptrk, .os .trk2 { fill: none; stroke: var(--acc); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .os .lp-bg { fill: var(--lp-bg); } .os .lp-ring, .os .lp-lead, .os .lp-dot { fill: none; stroke: var(--line); stroke-width: 1; }
   .os .lp-lead { stroke-width: 0.8; }
   .os .lp-jamb { fill: var(--w-r); } .os .lp-man { fill: var(--pj-l); } .os .lp-man circle { fill: var(--p-hair); }
@@ -625,6 +678,15 @@ const style = `${STAGES.map((s) => `--p-${s}:${v[s]}`).join(';')};--j:${jv};--ac
   .os .plate-scan { fill: var(--hi); }
   .os .tick { fill: none; stroke: var(--led-ok); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
   .os .ledpic { fill: var(--dusk-night); } .os .rec-s { fill: var(--rec); }
+  /* video wall: dots ride the plans; the live tile and the newest log bar carry the accent (R6) */
+  .os .vw-dot { transform: translate(calc(var(--x) * 1px), calc(var(--y) * 1px)); opacity: var(--o); fill: var(--acc-b); }
+  .os .vw-dot path { fill: none; stroke: var(--acc-b); stroke-width: 0.8; }
+  .os .vw-live { fill: none; stroke: var(--acc); stroke-width: 1.2; opacity: var(--o); }
+  .os .vw-car { fill: var(--aqua); opacity: calc(var(--o) * 0.85); transform: translate(calc(var(--x) * 1px), calc(var(--y) * 1px)); }
+  .os .vw-ic { fill: color-mix(in oklab, var(--aqua) 45%, transparent); } .os .vw-bar { fill: color-mix(in oklab, var(--aqua) 38%, transparent); }
+  .os .vw-ok { fill: none; stroke: var(--led-ok); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+  .os .vw-log { transform: translateY(calc(var(--lg) * 9px)); opacity: var(--la); }
+  .os .vw-new { fill: var(--acc-b); opacity: var(--lgn); }
   .os .feed { fill: color-mix(in oklab, var(--dusk-night) 70%, var(--dusk-teal)); } .os .feed-l { fill: none; stroke: var(--aqua); stroke-opacity: 0.6; stroke-width: 1; }
   .os .s-h { stop-color: var(--white); }
   .os .dp { fill: var(--v-r); stroke: var(--line); stroke-width: 0.6; } .os .dw, .os .dgap { fill: var(--vg); }
@@ -672,92 +734,33 @@ const style = `${STAGES.map((s) => `--p-${s}:${v[s]}`).join(';')};--j:${jv};--ac
   .os [data-stage="perimeter"] .dev-wall { --q: clamp(0, var(--p-perimeter) / 0.35, 1); }
   .os .pcones { opacity: clamp(0, (var(--p-perimeter) - 0.3) / 0.15, 1); }
   .os .prise { --q: clamp(0, (var(--p-perimeter) - 0.2) / 0.3, 1); opacity: var(--q); transform: translateY(calc((1 - var(--q)) * 10px)); }
-  .os [data-stage="av"] .flash:not(.mflash) { opacity: calc(0.6 * clamp(0, min((var(--p-av) - 0.14) * 12, (0.36 - var(--p-av)) * 12), 1)); }
   .os [data-stage="av"] .dev { opacity: clamp(0, var(--p-av) / 0.25, 1); }
-  .os .ledfill { transform: scaleY(clamp(0, (var(--p-av) - 0.3) / 0.6, 1)); }
-  @supports (width: round(down, 1px, 1px)) {
-    .os .ledfill { transform: scaleY(calc(round(down, clamp(0, (var(--p-av) - 0.3) / 0.6, 1) * 6, 1) / 6)); }
-  }
-  /* finale: the pulse rides every run from p-av 0.85 to 1, then each end device glows (peak at 0.98) */
-  .os .pulse.final { fill: var(--acc-b); animation: none; offset-distance: calc(clamp(0, (var(--p-av) - 0.85) / 0.15, 1) * 100%); opacity: clamp(0, min((var(--p-av) - 0.85) * 40, (1 - var(--p-av)) * 40), 1); }
-  .os .end-glow { opacity: clamp(0, min((var(--p-av) - 0.94) / 0.04, (1 - var(--p-av)) / 0.02), 1); }
+  .os .vwall { opacity: clamp(0, (var(--p-security) - 0.15) / 0.3, 1); }
+  /* finale: the pulse rides every run from p-out 0.85 to 1, then each end device glows (peak at 0.98) */
+  .os .pulse.final { fill: var(--acc-b); animation: none; offset-distance: calc(clamp(0, (var(--p-out) - 0.85) / 0.15, 1) * 100%); opacity: clamp(0, min((var(--p-out) - 0.85) * 40, (1 - var(--p-out)) * 40), 1); }
+  .os .end-glow { opacity: clamp(0, min((var(--p-out) - 0.94) / 0.04, (1 - var(--p-out)) / 0.02), 1); }
 
-  /* ---------- the visitor's journey (§8.2): everything below reads --j ----------
-     hero: scene-client.js writes --j inline per frame (0 -> 1 in 24 s, then on to 1.0625 while --rs fades the actors
-     out, and loops); a CSS animation of the registered property ran at ~26 fps on a throttled phone. No JS: final frame.
-     scroll: scene-client.js sets --j; stills pin it. Beats in --j (hero s = j * 24):
-     arrive 0-.11 | plate read .113-.157, boom up .152-.172, through, down .24-.265 | park -.33, lights off .316 |
-     door + step out .335-.39, lock blink .4 | walk .42-.539 (PTZ follows) | fingerprint .542-.584, green .567 |
-     round the pier, door .574-.626, in at .594, counted .604, REC + "Entry recorded" | open office -.7285 |
-     meeting room, head of the table -.8012 (door slides .765-.805) | presentation: gesture .83, display .855, logo .885-.92 |
-     hero reset 1-1.05 */
-  @property --j { syntax: '<number>'; inherits: true; initial-value: 1; }
-  /* .jv marks the ~45 elements that read the journey: scene-client.js writes --j on them (not the root, which would
-     restyle all ~2000 nodes each frame), and the derived vars below are computed there; they inherit --j: 1 otherwise */
-  .os .jv { --rs: clamp(0, (1.05 - var(--j)) / 0.045, 1); }
-  /* each group of derived vars sits only on the elements that read it (fewer calcs per frame) */
-  .os .drive {
-    /* car: rear x along the lane (u; ease out to the stop line, smoothstep into the near bay) and the pull-in to the kerb.
-       --x0/--xs/--xr/--yp (start, stop line, rest, pull-in) come inline from DRIVE in scene.js, as does carAt() */
-    --c1: clamp(0, var(--j) / 0.11, 1);
-    --c2: clamp(0, (var(--j) - 0.17) / 0.13, 1);
-    --cn: clamp(0, (var(--j) - 0.27) / 0.035, 1);
-    --cx: calc(var(--x0) + (var(--xs) - var(--x0)) * var(--c1) * (2 - var(--c1)) + (var(--xr) - var(--xs)) * var(--c2) * var(--c2) * (3 - 2 * var(--c2)));
-    --cy: calc(var(--yp) * var(--cn) * var(--cn) * (3 - 2 * var(--cn)));
-  }
-  .os .drive, .os .prise, .os .pcones {
-    --bq: clamp(0, min((var(--j) - 0.152) / 0.02, (0.265 - var(--j)) / 0.025), 1);
-    --scan: clamp(0, min((var(--j) - 0.108) / 0.006, (0.168 - var(--j)) / 0.01), 1);
-    --hl: clamp(0, (0.316 - var(--j)) / 0.01, 1);
-    --dr: clamp(0, min((var(--j) - 0.335) / 0.012, (0.39 - var(--j)) / 0.012), 1);
-  }
-  .os .who, .os .pcones {
-    /* the visitor: world position (u) along straight iso segments, then alpha, facing (mirror, back view) and pose */
-    --wx: calc(6.35 - 1.65 * clamp(0, (var(--j) - 0.42) / 0.0321, 1) - 4.65 * clamp(0, (var(--j) - 0.4744) / 0.0648, 1)
-      - 0.5 * clamp(0, (var(--j) - 0.584) / 0.0066, 1) + 0.4 * clamp(0, (var(--j) - 0.5906) / 0.003, 1) + 10.3 * clamp(0, (var(--j) - 0.5936) / 0.1349, 1));
-    --wy: calc(11.6 + 0.45 * clamp(0, (var(--j) - 0.345) / 0.025, 1) - 1.5 * clamp(0, (var(--j) - 0.4521) / 0.0197, 1)
-      - 0.2 * clamp(0, (var(--j) - 0.4718) / 0.0026, 1) - 2.55 * clamp(0, (var(--j) - 0.5906) / 0.003, 1) - 5.55 * clamp(0, (var(--j) - 0.7285) / 0.0727, 1));
-    --wz: calc(-0.3 + 0.12 * clamp(0, (var(--j) - 0.4718) / 0.0026, 1) + 0.18 * clamp(0, (var(--j) - 0.5906) / 0.003, 1));
-    --pa: calc(clamp(0, (var(--j) - 0.345) / 0.015, 1) * clamp(0, max((0.5906 - var(--j)) / 0.0045, (var(--j) - 0.5936) / 0.006), 1) * var(--rs));
-    --mir: calc(clamp(0, min(var(--j) - 0.345, 0.42 - var(--j)) * 1e5, 1) + clamp(0, min(var(--j) - 0.4521, 0.4744 - var(--j)) * 1e5, 1)
-      + clamp(0, min(var(--j) - 0.7285, 0.8012 - var(--j)) * 1e5, 1));
-    --back: calc(clamp(0, min(var(--j) - 0.42, 0.5906 - var(--j)) * 1e5, 1) + clamp(0, min(var(--j) - 0.7285, 0.8012 - var(--j)) * 1e5, 1));
-    --walk: calc(clamp(0, min(var(--j) - 0.345, 0.37 - var(--j)) * 1e5, 1) + clamp(0, min(var(--j) - 0.42, 0.5392 - var(--j)) * 1e5, 1)
-      + clamp(0, min(var(--j) - 0.584, 0.8012 - var(--j)) * 1e5, 1));
-    --reach: calc(clamp(0, min(var(--j) - 0.542, 0.584 - var(--j)) * 1e5, 1) + clamp(0, (var(--j) - 0.83) * 1e5, 1));
-  }
-  .os .swing, .os .swung, .os .fpr { --ed: clamp(0, min((var(--j) - 0.574) / 0.014, (0.626 - var(--j)) / 0.014), 1); }
-  .os .pcount, .os .loupe { --fl: clamp(0, min((var(--j) - 0.603) / 0.003, (0.62 - var(--j)) / 0.01), 1); }
-  /* car: fades in off the road edge, headlights and brackets while it drives, door + one indicator blink once parked */
-  .os .drive {
-    opacity: calc(clamp(0, (var(--cx) + 4.6) / 1.2, 1) * var(--rs));
-    transform: translate(calc((var(--cx) - var(--cy)) * 34.64px), calc((var(--cx) + var(--cy)) * 20px)) rotate(calc(-3deg * min(var(--cn), 1 - var(--cn)) * 2));
-  }
+  /* ---------- the round trip (§9.4): everything below reads beat values from scene.js beats(), written by
+     scene-client.js on the elements that read them (data-v) and carried in the markup for the default frame
+     (--j 1: the calm office, car gone, boom down, "In +1 · Out +1"; stills: their step's end) ---------- */
+  .os .drive { opacity: var(--ca); transform: translate(calc(var(--cx) * 1px), calc(var(--cy) * 1px)) rotate(calc(var(--cr) * 1deg)); }
   .os .beam, .os .lamp-on { opacity: var(--hl); }
-  .os .trk {
-    /* accent only while the car is the live subject: gone once the visitor walks off (0.44-0.46) */
-    --q: clamp(0, (var(--j) - 0.03) / 0.02, 1); opacity: calc(var(--q) * clamp(0, (0.46 - var(--j)) / 0.02, 1));
-    transform-box: fill-box; transform-origin: 50% 50%; transform: scale(calc(1.3 - 0.3 * var(--q) - 0.45 * clamp(0, (var(--j) - 0.31) / 0.025, 1)));
-  }
+  .os .trk { opacity: var(--tko); transform-box: fill-box; transform-origin: 50% 50%; transform: scale(var(--tks)); }
   .os .dgap { opacity: var(--dr); }
   .os .dopen { transform-box: fill-box; transform-origin: 100% 50%; transform: scaleX(calc(var(--dr) * 0.8)); }
-  .os .ind { opacity: clamp(0, min((var(--j) - 0.398) / 0.003, (0.41 - var(--j)) / 0.003), 1); }
-  /* ANPR: the camera's view lights up, a scan line crosses the plate, a tick; then the boom lifts on its own */
-  .os .anpr-hot { fill: var(--cone-a); opacity: var(--scan); }
-  .os .pscan { transform: translateX(calc(clamp(0, (var(--j) - 0.115) / 0.03, 1) * 16.4px)); opacity: clamp(0, min((var(--j) - 0.113) / 0.003, (0.148 - var(--j)) / 0.003), 1); }
-  .os .tick { stroke-dashoffset: calc(1 - clamp(0, (var(--j) - 0.145) / 0.012, 1)); }
-  .os .tick-s { stroke-width: 2.2; opacity: clamp(0, (0.21 - var(--j)) / 0.02, 1); }
-  .os .boom { transform-origin: 0 0; transform: rotate(calc(var(--bq) * var(--bq) * (3 - 2 * var(--bq)) * -90deg)); }
-  /* the visitor: one layer per paint depth (outdoors, doorway, open office, meeting room) */
-  .os .who {
-    --edge-s: var(--line); /* the same outline in every layer, live stage or not */
-    opacity: calc(var(--pa) * var(--lw));
-    transform: translate(calc((var(--wx) - var(--wy)) * 34.64px), calc((var(--wx) + var(--wy)) * 20px - var(--wz) * 40px));
-  }
-  .os .who-a { --lw: clamp(0, (0.592 - var(--j)) * 1e5, 1); }
-  .os .who-d { --lw: clamp(0, min(var(--j) - 0.592, 0.627 - var(--j)) * 1e5, 1); }
-  .os .who-o { --lw: clamp(0, min(var(--j) - 0.627, 0.7757 - var(--j)) * 1e5, 1); }
-  .os .who-m { --lw: clamp(0, (var(--j) - 0.7757) * 1e5, 1); }
+  .os .ind { opacity: var(--ind); }
+  /* ANPR: the camera's view lights up, a scan line crosses the plate, a tick; the boom lifts on its own (in and out) */
+  .os .anpr-hot { fill: var(--cone-a); opacity: var(--scan); } .os .anpr-out { fill: var(--cone-a); opacity: var(--scan2); }
+  .os .pscan { transform: translateX(calc(var(--psx) * 16.4px)); opacity: var(--pso); }
+  .os .tick { stroke-dashoffset: calc(1 - var(--tick)); }
+  .os .tick-s { stroke-width: 2.2; opacity: var(--tka); }
+  .os .boom { transform-origin: 0 0; transform: rotate(calc(var(--bq) * -90deg)); } .os .boom2 { transform: rotate(calc(var(--bq2) * -90deg)); }
+  /* the drive out: drawn per frame (scene-client.js), in the visitor car's palette */
+  .os .car-out { --edge-s: var(--line); }
+  .os .car-out .tl { fill: var(--err); } .os .car-out .hd { fill: var(--white); }
+  /* people (§9): scene-client.js writes each person's frame on the paint slot in use (translate, opacity, --d<pose>,
+     --mir, --back, head and hand nudges); the other slots are display:none */
+  .os .who { --edge-s: var(--line); } /* the same outline in every layer, live stage or not */
   .os .fig {
     transform-origin: 410px 0; transform: scaleX(calc(1 - 2 * var(--mir)));
     /* mirrored, the side faces swap tones; seen from behind, face, collar and badge give way to hair and jacket */
@@ -768,50 +771,45 @@ const style = `${STAGES.map((s) => `--p-${s}:${v[s]}`).join(';')};--j:${jv};--ac
     --shirt: color-mix(in oklab, var(--jr) calc(var(--back) * 100%), var(--p-shirt));
     --lan: color-mix(in oklab, var(--jr) calc(var(--back) * 100%), var(--p-lan));
   }
-  .os .pwa { opacity: var(--walk); } .os .pwb { opacity: 0; }
-  .os .pst { opacity: calc(1 - var(--walk) - var(--reach)); } .os .prc { opacity: var(--reach); }
-  /* gait: walk A/B swap every 1/110 of the journey (0.22 s in the hero), locked to --j so a paused scroll stands still */
-  @supports (opacity: mod(3, 2)) {
-    .os .who { --g: mod(round(down, calc(var(--j) * 110), 1), 2); }
-    .os .pwa { opacity: calc(var(--walk) * (1 - var(--g))); } .os .pwb { opacity: calc(var(--walk) * var(--g)); }
-  }
-  .os .ptrk { opacity: clamp(0, min((var(--j) - 0.425) / 0.01, (0.586 - var(--j)) / 0.004), 1); }
-  /* PTZ: pans on its own, but follows the visitor from the car to the entrance */
-  .os .follow { fill: var(--cone-a); opacity: 0; transform-origin: 0 0; }
-  @supports (rotate: atan2(1, 1)) and (scale: hypot(1)) {
-    .os .pcones {
-      --fol: clamp(0, min((var(--j) - 0.415) / 0.01, (0.595 - var(--j)) / 0.01), 1);
-      --fx: calc((var(--wx) - var(--wy) + 10.4) * 34.64);
-      --fy: calc((var(--wx) + var(--wy) - 10.6) * 20 - (var(--wz) - 2.66) * 40);
-    }
-    .os .follow { opacity: var(--fol); transform: rotate(atan2(var(--fy), var(--fx))) scaleX(calc(hypot(var(--fx), var(--fy)) / 200)); }
-    .os .pan { opacity: calc(1 - var(--fol)); }
-  }
-  /* entrance: the pier reader glows and reads, LED green, the door swings open, the visitor is counted and recorded */
-  .os .fp-halo { opacity: clamp(0, min((var(--j) - 0.546) / 0.004, (0.586 - var(--j)) / 0.006), 1); }
-  .os .fp-win.hot { fill: var(--acc-b); opacity: clamp(0, min((var(--j) - 0.548) / 0.018, (0.586 - var(--j)) / 0.004), 1); }
-  .os .rled.grn.fp { animation: none; opacity: var(--ed); }
-  .os .rled.grn.fpo-led { opacity: clamp(0, min((var(--j) - 0.567) * 1e3, (0.626 - var(--j)) * 1e3), 1); }
-  .os .rled.grn.lp-led { animation: none; opacity: clamp(0, (var(--j) - 0.567) * 1e3, 1); }
+  /* staff and operator: the same figure in their own jacket, trousers and hair tones (calm: never the accent) */
+  .os--light .pal1 { --pj-t: color-mix(in oklab, var(--dusk-teal) 30%, var(--white)); --pj-l: color-mix(in oklab, var(--dusk-teal) 58%, var(--white)); --pj-r: color-mix(in oklab, var(--dusk-teal) 85%, var(--ink)); --pt-l: color-mix(in oklab, var(--ink) 70%, var(--white)); --pt-r: var(--ink); }
+  .os--light .pal2 { --pj-t: color-mix(in oklab, var(--dusk-amber) 22%, var(--white)); --pj-l: color-mix(in oklab, var(--dusk-amber) 30%, color-mix(in oklab, var(--ink) 22%, var(--white))); --pj-r: color-mix(in oklab, var(--dusk-amber) 30%, color-mix(in oklab, var(--ink) 50%, var(--white))); --pt-l: color-mix(in oklab, var(--ink) 55%, var(--white)); --pt-r: color-mix(in oklab, var(--ink) 75%, var(--white)); --p-hair: color-mix(in oklab, var(--dusk-amber) 30%, var(--ink)); }
+  .os--light .pal3 { --pj-t: color-mix(in oklab, var(--ink) 50%, var(--white)); --pj-l: color-mix(in oklab, var(--ink) 78%, var(--white)); --pj-r: var(--ink); --pt-l: color-mix(in oklab, var(--dusk-slate) 60%, var(--white)); --pt-r: var(--dusk-slate); --p-hair: color-mix(in oklab, var(--ink) 35%, var(--white)); --p-shirt: var(--aqua); }
+  .os--light .pal4 { --pj-t: color-mix(in oklab, var(--dusk-slate) 70%, var(--white)); --pj-l: color-mix(in oklab, var(--dusk-slate) 92%, var(--white)); --pj-r: color-mix(in oklab, var(--dusk-slate) 70%, var(--ink)); --pt-l: color-mix(in oklab, var(--ink) 40%, var(--white)); --pt-r: color-mix(in oklab, var(--ink) 60%, var(--white)); --p-hair: var(--dusk-night); }
+  .os--light .pal5 { --pj-t: color-mix(in oklab, var(--dusk-deep) 55%, var(--white)); --pj-l: color-mix(in oklab, var(--dusk-deep) 85%, var(--white)); --pj-r: var(--dusk-deep); --pt-l: var(--dusk-deep); --pt-r: var(--dusk-night); }
+  .os--dark .pal1 { --pj-t: color-mix(in oklab, var(--aqua) 55%, var(--dusk-teal)); --pj-l: color-mix(in oklab, var(--aqua) 18%, var(--dusk-teal)); --pj-r: color-mix(in oklab, var(--dusk-teal) 55%, var(--dusk-deep)); }
+  .os--dark .pal2 { --pj-t: color-mix(in oklab, var(--dusk-amber) 30%, var(--on-dark)); --pj-l: color-mix(in oklab, var(--dusk-amber) 28%, var(--on-dark-muted)); --pj-r: color-mix(in oklab, var(--dusk-amber) 25%, color-mix(in oklab, var(--on-dark-muted) 55%, var(--dusk-slate))); --pt-l: color-mix(in oklab, var(--on-dark-muted) 45%, var(--dusk-slate)); --pt-r: var(--dusk-slate); --p-hair: color-mix(in oklab, var(--dusk-amber) 35%, var(--dusk-night)); }
+  .os--dark .pal3 { --pj-t: color-mix(in oklab, var(--dusk-slate) 45%, var(--on-dark-muted)); --pj-l: color-mix(in oklab, var(--dusk-slate) 80%, var(--on-dark-muted)); --pj-r: color-mix(in oklab, var(--dusk-slate) 60%, var(--dusk-night)); --p-hair: var(--on-dark-muted); --p-shirt: var(--aqua); }
+  .os--dark .pal4 { --pj-t: color-mix(in oklab, var(--aqua) 30%, var(--on-dark-muted)); --pj-l: color-mix(in oklab, var(--on-dark-muted) 62%, var(--dusk-slate)); --pj-r: color-mix(in oklab, var(--on-dark-muted) 30%, var(--dusk-slate)); --pt-l: color-mix(in oklab, var(--on-dark-muted) 30%, var(--dusk-slate)); --pt-r: color-mix(in oklab, var(--dusk-slate) 60%, var(--dusk-night)); }
+  .os--dark .pal5 { --pj-t: color-mix(in oklab, var(--dusk-slate) 70%, var(--on-dark-muted)); --pj-l: color-mix(in oklab, var(--dusk-deep) 55%, var(--dusk-slate)); --pj-r: color-mix(in oklab, var(--dusk-deep) 70%, var(--dusk-night)); }
+  .os .ptrk { opacity: var(--ptrk); }
+  /* PTZ: pans on its own, but follows the visitor between the car and the entrance (both ways) */
+  .os .follow { fill: var(--cone-a); opacity: var(--fol); transform-origin: 0 0; transform: rotate(calc(var(--fa) * 1deg)) scaleX(var(--fs)); }
+  .os .pan { opacity: calc(1 - var(--fol)); }
+  /* readers (in: the pier, out: inside by the near jamb) glow and read, LED green; the door swings; counting; REC */
+  .os .fp-halo { opacity: var(--h); }
+  .os .fp-win.hot { fill: var(--acc-b); opacity: var(--w); }
+  .os .rled.grn.fp { animation: none; opacity: var(--l); }
   .os .swing { transform-box: fill-box; transform-origin: 100% 50%; transform: scaleX(calc(1 - var(--ed))); }
   .os .swung { transform-box: fill-box; transform-origin: 0 50%; transform: scaleX(var(--ed)); }
   .os .cline.fl { stroke: var(--acc); opacity: var(--fl); }
-  .os .rec { opacity: calc(clamp(0, (var(--j) - 0.603) * 1e3, 1) * var(--rs)); }
-  .os .slide { transform: translateX(calc(clamp(0, min((var(--j) - 0.765) / 0.01, (0.805 - var(--j)) / 0.01), 1) * 34px)); }
-  /* presentation: the meeting display flashes on, its picture fades up, the Asquare mark scales in */
-  .os .mflash { opacity: calc(0.6 * clamp(0, min((var(--j) - 0.855) / 0.004, (0.868 - var(--j)) / 0.008), 1)); }
-  .os .boot { opacity: calc(clamp(0, (var(--j) - 0.862) / 0.015, 1) * var(--rs)); }
-  .os .logo { --lg: clamp(0, (var(--j) - 0.885) / 0.035, 1); opacity: var(--lg); transform-box: fill-box; transform-origin: 50% 50%; transform: scale(calc(0.7 + 0.3 * var(--lg) * (2 - var(--lg)))); }
-  .os .bar-led { opacity: clamp(0, (var(--j) - 0.855) * 1e3, 1); }
+  .os .rec { opacity: var(--rec); }
+  .os .slide { transform: translateX(calc(var(--o) * var(--w))); }
+  /* presentation: the meeting display flashes on, its picture fades up, the Asquare mark scales in; standby after */
+  .os .mflash { opacity: var(--mf); }
+  .os .boot { opacity: var(--boot); }
+  .os .logo { opacity: var(--logo); transform-box: fill-box; transform-origin: 50% 50%; transform: scale(calc(0.7 + 0.3 * var(--logo) * (2 - var(--logo)))); }
+  .os .bar-led { opacity: var(--bar); }
   /* loupes (scroll mode, while scrubbing): each at its beat; at rest (no JS, stills) they show the finished read */
-  .os--scroll[data-active] .lp-pl { opacity: clamp(0, min((var(--j) - 0.06) / 0.02, (0.25 - var(--j)) / 0.02), 1); }
-  .os--scroll[data-active] .lp-fp { opacity: clamp(0, min((var(--j) - 0.5) / 0.02, (0.64 - var(--j)) / 0.02), 1); }
-  .os--scroll[data-active] .lp-pc { opacity: clamp(0, min((var(--j) - 0.585) / 0.01, (0.7 - var(--j)) / 0.02), 1); }
-  .os .plate-scan { transform: translateX(calc(clamp(0, (var(--j) - 0.115) / 0.03, 1) * 62px)); opacity: clamp(0, min((var(--j) - 0.113) / 0.003, (0.148 - var(--j)) / 0.003), 1); }
-  .os .finger { --q: clamp(0, min((var(--j) - 0.541) / 0.006, (0.578 - var(--j)) / 0.006), 1); opacity: calc(0.9 * var(--q)); transform: translateY(calc(44px * (1 - var(--q)))); }
-  .os .ridges path { stroke-dashoffset: calc(1 - clamp(0, (var(--j) - 0.548 - var(--k) * 0.002) / 0.008, 1)); }
-  .os .fp-scan { opacity: clamp(0, min((var(--j) - 0.548) / 0.002, (0.566 - var(--j)) / 0.002), 1); transform: translateY(calc(-22px * clamp(0, (var(--j) - 0.548) / 0.018, 1))); }
-  .os .lp-man { transform: translateY(calc(-52px + 70px * clamp(0, (var(--j) - 0.5945) / 0.013, 1))); }
+  .os--scroll[data-active] .lp-pl { opacity: var(--lpl); }
+  .os--scroll[data-active] .lp-fp { opacity: var(--lfp); }
+  .os--scroll[data-active] .lp-pc { opacity: var(--lpc); }
+  .os .plate-scan { transform: translateX(calc(var(--psx) * 62px)); opacity: var(--pso); }
+  .os .finger { opacity: calc(0.9 * var(--fq)); transform: translateY(calc(44px * (1 - var(--fq)))); }
+  .os .ridges path { stroke-dashoffset: calc(1 - clamp(0, (var(--rg) - var(--k) * 0.002) / 0.008, 1)); }
+  .os .fp-scan { opacity: var(--fso); transform: translateY(calc(-22px * var(--fsy))); }
+  .os .lp-man { transform: translateY(calc(-52px + 70px * var(--lpm))); }
+  .os .rled.grn.lp-led { animation: none; opacity: var(--lpg); }
 
   /* ---------- live highlight on key objects ---------- */
   .os .is-live .k { stroke: var(--acc); stroke-width: 1.4; }

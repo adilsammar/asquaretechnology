@@ -1,18 +1,39 @@
 // Office scene (OfficeScene.astro): scroll-scrubs the "one system" scene, pauses ambient motion off screen and runs
 // the hero's visitor journey, restarting it at beat 1 whenever it comes back into view.
-import { STAGES, stageProgress, activeStage, journeySegment, journeyLabels, heroJourney, whoLayer, approach, scrollRate, SMOOTH } from '../lib/scene.js';
+import { STAGES, stageProgress, activeStage, journeySegment, journeyLabels, heroJourney, approach, scrollRate, SMOOTH, LOOP, personAt, personCss, beats, carOut, carSvg } from '../lib/scene.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-// --j goes on the scene's journey elements (.jv) only: on the svg root it would restyle every node each frame.
-// Removing it falls back to the root's inline --j (1, the final frame, or a still's pinned step).
-// Only the visitor layer on show gets the live value; the others are parked at 0 (hidden, so not restyled).
-const journeyOf = (svg) => {
-  const els = [...svg.querySelectorAll('.jv')];
-  return (j) => els.forEach((el) => {
-    if (j == null) return el.style.removeProperty('--j');
-    const parked = el.classList.contains('who') && !el.classList.contains(whoLayer(+j));
-    el.style.setProperty('--j', parked ? '0' : j);
+// One frame of the journey at --j (§9.6): each beat value (scene.js beats()) is written only on the elements that
+// read it (data-v="beat" or "beat:alias") and only when it changes; each person's frame goes on the paint slot in use
+// (personAt().slot) and the slot they leave is hidden; the leaving car is redrawn for its heading (carOut/carSvg).
+// null: back to the markup's default frame (--j 1).
+export const journeyOf = (svg) => {
+  const vars = {}; // beat -> [[element, css var]]
+  svg.querySelectorAll('[data-v]').forEach((el) => el.dataset.v.split(' ').forEach((n) => { const [k, a = k] = n.split(':'); (vars[k] ??= []).push([el, `--${a}`]); }));
+  const last = {}, slots = {}, on = {}, css = new Map();
+  svg.querySelectorAll('.who[data-who]').forEach((el) => {
+    (slots[el.dataset.who] ??= {})[el.dataset.slot] = el;
+    if (!el.getAttribute('style').startsWith('display:none')) on[el.dataset.who] = el;
   });
+  const put = (el, v) => { if (css.get(el) !== v) { css.set(el, v); el.setAttribute('style', v); } };
+  const car = svg.querySelector('.car-out');
+  let carKey = '';
+  return (j) => {
+    j = j == null ? 1 : +j;
+    const B = beats(j), t = j * LOOP;
+    for (const k in vars) { const v = String(+B[k].toFixed(4)); if (last[k] !== v) { last[k] = v; vars[k].forEach(([el, a]) => el.style.setProperty(a, v)); } }
+    for (const w in slots) {
+      const st = personAt(w, t), el = slots[w][st.slot];
+      if (on[w] && on[w] !== el) put(on[w], 'display:none');
+      if (el) { put(el, personCss(st)); on[w] = el; }
+    }
+    const out = car && carOut(t);
+    if (!out || out.a <= 0) { if (car) put(car, 'display:none'); return; }
+    const lights = Math.min(1, Math.max(0, (t - 40.75) / 0.2)), track = Math.min(1, Math.max(0, Math.min((t - 40.95) / 0.3, (46.5 - t) / 0.3)));
+    const key = `${out.h.toFixed(1)}|${lights.toFixed(1)}|${track.toFixed(2)}`;
+    if (key !== carKey) { carKey = key; car.innerHTML = carSvg(out.h, { lights, track }); }
+    put(car, `transform:translate(${(410 + (out.x - out.y) * 34.64).toFixed(1)}px,${(196 + (out.x + out.y) * 20 + 12).toFixed(1)}px);opacity:${out.a.toFixed(3)}`);
+  };
 };
 
 // hero journey: --j written inline once per frame (a CSS animation of the registered --j ran at ~26 fps on a
@@ -25,7 +46,7 @@ let t0 = 0, raf = 0, heroIn = false;
 const frame = (now) => {
   const j = heroJourney(now - t0), l = journeyLabels(j);
   heroJ(j.toFixed(4));
-  heroPills.forEach((el) => el.classList.toggle('is-on', l[el.dataset.label]));
+  heroPills.forEach((el) => { el.classList.toggle('is-on', !!l[el.dataset.label]); el.classList.toggle('is-out', l.out); });
   raf = requestAnimationFrame(frame);
 };
 const heroStart = () => {
@@ -53,7 +74,7 @@ if (svg) {
   const groups = [...svg.querySelectorAll('.stage')];
   const setJ = journeyOf(svg);
   const live = [...sec.querySelectorAll('.step, .sys__tag')];
-  const [count, rec] = [...sec.querySelectorAll('.sys__stage .sys__count')];
+  const [count, rec, exit] = [...sec.querySelectorAll('.sys__stage .sys__count')];
   const wide = matchMedia('(min-width: 769px)');
   // scroll sets the target; one displayed p chases it (eased, speed-capped, §8.8) and drives stages, --j and text alike
   let cur = null, loop = 0, tPrev = 0, last = null;
@@ -75,10 +96,12 @@ if (svg) {
     // stage groups paint security under the site, so they are matched by name, not DOM order
     groups.forEach((g) => { g.classList.toggle('is-live', STAGES.indexOf(g.dataset.stage) === a); g.classList.toggle('is-off', v[g.dataset.stage] === 0); });
     live.forEach((el) => el.classList.toggle('is-on', +el.dataset.i === a));
-    // the counter and the recording labels belong to cameras & access and appear as the visitor crosses the line
+    // the counter reads from cameras & access on ("In +1", then "· Out +1"); each recorded tag shows on its own step
     const l = journeyLabels(j);
-    count.classList.toggle('is-on', a === 3 && l.count);
+    count.classList.toggle('is-on', a >= 3 && l.count);
+    count.classList.toggle('is-out', l.out);
     rec.classList.toggle('is-on', a === 3 && l.rec);
+    exit.classList.toggle('is-on', a === 5 && l.exit);
   };
   // back to the static complete scene (reduced motion switched on mid-visit, or narrowed to mobile)
   const reset = () => {
@@ -87,7 +110,7 @@ if (svg) {
     delete svg.dataset.active;
     sec.classList.remove('is-scrubbing', 'is-ready');
     tone('light');
-    [...groups, ...live, count, rec].forEach((el) => el.classList.remove('is-live', 'is-on', 'is-off'));
+    [...groups, ...live, count, rec, exit].forEach((el) => el.classList.remove('is-live', 'is-on', 'is-off', 'is-out'));
     last = cur = null;
   };
   const tick = (now) => {

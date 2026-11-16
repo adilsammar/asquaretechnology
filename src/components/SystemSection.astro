@@ -1,6 +1,6 @@
 ---
-// "Your office is one system": a sticky office scene built stage by stage as you scroll, beside 5 steps
-// (desktop, 360vh, scripted by scene-client.js). Mobile (<= 768px): no pinning; each step shows a still of the
+// "Your office is one system": a sticky office scene built stage by stage as you scroll, beside 6 steps
+// (desktop, 420vh, scripted by scene-client.js). Mobile (<= 768px): no pinning; each step shows a still of the
 // scene built up to that stage, with that stage lit.
 import OfficeScene from './OfficeScene.astro';
 import CableTag from './CableTag.astro';
@@ -10,12 +10,13 @@ const tags = [
   { text: 'Cat6A and fibre runs', x: 59, y: 23 },
   { text: 'Rack switches and Wi-Fi', x: 57, y: 11 },
   { text: 'Outdoor cameras and number-plate barrier', x: 1, y: 90 },
-  { text: 'People counting and fingerprint access', x: 34, y: 58 },
-  { text: 'LED wall and meeting display', x: 69, y: 88 },
+  { text: 'Fingerprint access, counting and video wall', x: 34, y: 58 },
+  { text: 'Meeting display and video bar', x: 69, y: 88 },
+  { text: 'Exit reader and exit barrier', x: 1, y: 90 },
 ];
-// the people counter's reading beside its loupe, and the entrance camera's "Entry recorded" (real text, shown by
-// scene-client.js as the visitor crosses the counting line)
-const count = { x: 26.4, y: 7.6 }, rec = { x: 30, y: 24.5 };
+// the people counter's reading beside its loupe ("In +1", then "· Out +1"), the entrance camera's "Entry recorded" and
+// the exit reader's "Exit recorded" (real text, shown by scene-client.js as the visitor crosses the counting line)
+const count = { x: 26.4, y: 7.6 }, rec = { x: 30, y: 24.5 }, exit = { x: 1.5, y: 36 };
 const steps = [
   {
     title: 'Power & cabling',
@@ -51,6 +52,14 @@ const steps = [
       { href: '/led-screen-installation-company/', label: 'LED screens & signage' },
     ],
   },
+  {
+    title: 'Out, recorded',
+    text: 'When the meeting ends, the same systems record the exit, open the barrier and log the car out. One system, from arrival to departure.',
+    links: [
+      { href: '/it-maintenance-amc/', label: 'Maintenance & managed support' },
+      { href: '/it-infrastructure-services/', label: 'IT infrastructure' },
+    ],
+  },
 ];
 ---
 <section class="sys" aria-labelledby="sys-h">
@@ -63,8 +72,9 @@ const steps = [
             <CableTag text={text} />
           </span>
         ))}
-        <span class="sys__count" data-i="3" style={`left:${count.x}%;top:${count.y}%`} aria-hidden="true"><span>In +1</span></span>
-        <span class="sys__count sys__rec" data-i="3" style={`left:${rec.x}%;top:${rec.y}%`} aria-hidden="true"><span>Entry recorded</span></span>
+        <span class="sys__count" style={`left:${count.x}%;top:${count.y}%`} aria-hidden="true"><span>In +1<span class="sys__out"> · Out +1</span></span></span>
+        <span class="sys__count sys__rec" style={`left:${rec.x}%;top:${rec.y}%`} aria-hidden="true"><span>Entry recorded</span></span>
+        <span class="sys__count sys__rec" style={`left:${exit.x}%;top:${exit.y}%`} aria-hidden="true"><span>Exit recorded</span></span>
       </div>
     </div>
     <div class="sys__copy">
@@ -77,7 +87,7 @@ const steps = [
           <li class="step" data-i={i}>
             <div class="step__drawing">
               <OfficeScene tone="light" mode="still" upto={i} />
-              {i === 3 && <span class="sys__count" style={`left:${count.x}%;top:${count.y}%`} aria-hidden="true"><span>In +1</span></span>}
+              {i >= 3 && <span class="sys__count" style={`left:${count.x}%;top:${count.y}%`} aria-hidden="true"><span>{i === 5 ? 'In +1 · Out +1' : 'In +1'}</span></span>}
             </div>
             <h3>{title}</h3>
             <p>{text}</p>
@@ -93,13 +103,13 @@ const steps = [
 
 <style>
   .sys { background: var(--paper); color: var(--ink); }
-  /* 360vh: 260vh of scroll. 0-10% is the bare floor, then an 18% window per stage (src/lib/scene.js).
-     Each step's centre sits where the viewport centre is at its window's midpoint (0.19, 0.37, 0.55, 0.73, 0.91):
-     50vh + 260vh * mid = 99.4, 146.2, 193, 239.8, 286.6vh, so steps are 46.8vh tall after a 76vh intro. */
+  /* 420vh: 320vh of scroll. 0-10% is the bare floor, then a 15% window per stage (src/lib/scene.js).
+     Each step's centre sits where the viewport centre is at its window's midpoint (0.175, 0.325 ... 0.925):
+     50vh + 320vh * mid = 106, 154 ... 346vh, so steps are 48vh tall after an 82vh intro. */
   .sys__in {
     max-inline-size: var(--max); margin-inline: auto; padding-inline: var(--gutter);
     display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 4rem);
-    block-size: 360vh;
+    block-size: 420vh;
   }
   .sys__stage { position: sticky; inset-block-start: 0; block-size: 100svh; display: flex; align-items: center; }
   .sys__scene { position: relative; inline-size: 100%; max-inline-size: calc(88svh * 1016 / 712); margin-inline: auto; }
@@ -108,8 +118,9 @@ const steps = [
   .sys__tag :global(.cable-tag) { white-space: nowrap; box-shadow: 0 4px 14px color-mix(in srgb, var(--ink) 12%, transparent); }
   .sys.is-scrubbing .sys__tag { opacity: 0; transform: translateY(6px); }
   .sys.is-scrubbing .sys__tag.is-on { opacity: 1; transform: none; }
-  /* counter reading "In +1" and "Entry recorded": shown while scrubbing once the visitor crosses the counting line.
-     Without JS (the final frame) the count stays and "Entry recorded" (a moment, not a state) is hidden. */
+  /* counter reading "In +1" (then "· Out +1"), "Entry recorded" and "Exit recorded": shown while scrubbing as the
+     visitor crosses the counting line. Without JS (the final frame) the count reads "In +1 · Out +1" and the
+     recorded tags (moments, not states) are hidden. */
   .sys__count { position: absolute; pointer-events: none; }
   .sys__count > span {
     display: inline-block; padding: 0.2em 0.6em; border-radius: 999px; border: 1px solid var(--aqua);
@@ -118,11 +129,12 @@ const steps = [
   .sys__stage .sys__rec { opacity: 0; }
   .sys.is-scrubbing .sys__stage .sys__count { opacity: 0; transform: translateY(4px); transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
   .sys.is-scrubbing .sys__stage .sys__count.is-on { opacity: 1; transform: none; }
-  .sys__intro { min-block-size: 76vh; padding-block-start: 22vh; box-sizing: border-box; }
+  .sys.is-scrubbing .sys__stage .sys__count:not(.is-out) .sys__out { display: none; }
+  .sys__intro { min-block-size: 82vh; padding-block-start: 24vh; box-sizing: border-box; }
   h2 { margin: 0; max-inline-size: 14ch; }
   .sys__intro p { margin: 0; margin-block-start: 20px; max-inline-size: 40ch; font-size: 19px; color: var(--muted); }
   .sys__steps, .step__links { list-style: none; margin: 0; padding: 0; }
-  .step { min-block-size: 46.8vh; display: flex; flex-direction: column; justify-content: center; }
+  .step { min-block-size: 48vh; display: flex; flex-direction: column; justify-content: center; }
   .step__drawing { display: none; }
   h3 { margin: 0; font-size: 1.6rem; transition: color 0.4s ease; }
   .step p { margin: 0; margin-block-start: 10px; max-inline-size: 42ch; color: var(--muted); }

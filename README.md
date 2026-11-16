@@ -87,7 +87,7 @@ Markdown body. Use ## for sections.
 - Serve `dist/404.html` for paths that do not exist (with a 404 status).
 - URLs use trailing slashes (`/contact/`). Configure the host to serve `/contact/index.html` for `/contact/`, and to redirect the no-slash form if it can.
 - `sitemap.xml` and `robots.txt` are generated into `dist/`.
-- Serve with brotli (or precompressed .br): the home page embeds 7 copies of the office scene SVG; brotli brings it to ~24 KB vs ~90 KB gzip (measured on the build). If the host is gzip-only, render the mobile stills as external lazy SVG files.
+- Serve with brotli (or precompressed .br): the home page embeds 8 copies of the office scene SVG (hero, scroll scene, 6 mobile stills); brotli brings it to ~26 KB vs ~113 KB gzip (measured on the build). If the host is gzip-only, render the mobile stills as external lazy SVG files.
 
 ## Regenerating the social image
 

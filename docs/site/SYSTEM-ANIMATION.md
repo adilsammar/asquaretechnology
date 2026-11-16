@@ -380,3 +380,39 @@ New pose symbols: **seated-working** (facing the monitor, forearms on the desk),
 - Budget: scroll scene ≤ 90 KB raw. Symbols are reused for staff (variants by inline palette vars).
 - Accent rule (R6): the accent marks only the live moment (the protagonist's tracking box, the active device, the live wall tile, the recorded tag). Staff and operator are calm tones.
 - The aria-label describes the whole round trip in one sentence.
+
+### 9.7 As built / deviations (2026-11-16)
+**Timeline as built** (hero seconds; `--j` = s / 48). Beats 1–6 are Phase 3's, compressed by 0.30/0.627 (about the same real-time pace as before).
+
+| Beat | Hero s | What happens |
+|---|---|---|
+| 1–6 | 0–14.4 | Arrive, ANPR + boom, park, step out (7.9), walk, pier fingerprint (12.4–13.4), in, **In +1** and **Entry recorded** at 13.9 |
+| 7 | 13.6–22.1 | Staff stand at 13.6 / 13.95 / 14.4 / 14.8 (B, C, D, E: 0 / 0.35 / 0.8 / 1.2 s), walk at 2.6 / 2.4 / 2.55 / 2.35 u/s and are seated by 17.6–21.9. The visitor walks in, waits by the security desk (17.6–19.6) and reaches the head of the table at 22.1 |
+| 8 | 22.6–28.2 | Presentation: reach pose from 22.6, display flash 22.95, logo 23.6–24.4, staff in the listening pose turned to the presenter, one nod each (24.2–27.4) |
+| 9–10 | 28.0–36.2 | Display to standby at 28.0; staff stand at 28.3 / 28.65 / 29.1 / 29.5 (C, E, D, B: a different order) and are back at work by 33.1–36.2. The visitor leaves the room first (28.2) |
+| 11 | 34.6–36.3 | Exit reader inside by the near jamb: reach 34.6, glow, green 35.05, door 35.1–36.5, **Out +1** and **Exit recorded** at 36.05, a log bar slides into the wall |
+| 12 | 36.6–40.6 | Round the pier, along the pavement to the car (PTZ follows, brackets), unlock blink 39.1, door, in at 40.0–40.4 |
+| 13 | 40.6–46.8 | Headlights 40.75; pull-out and U-turn 40.9–43.85; stop at the exit barrier 44.6, ANPR read 44.45–45.05, exit boom up 44.75–45.2, away off the left edge by 46.8 (accelerating), boom down by 46.5, tracking box released 46.5 |
+| Hold + reset | 46.8–49.5 | Calm office; in the 1.5 s tail REC, the counter and the log fade (`rs`) and the loop restarts. Staff and operator are in the same pose at both ends, so the seam is invisible |
+
+**Cast and routes** (`CAST` in `scene.js`; seats `far` face +y, `near` face −y):
+- B: far 8.9 → front door → west side of the room → back aisle → far 13.0; back by the east side, the front aisle and the front door.
+- C: near 4.9 → round the west end → behind the bench → side door → near 12.2; back the same way.
+- D: near 6.9 → behind the near row, round the east end → front door → near 13.0; back the same way.
+- E: far 6.9 → behind the bench → side door → west side → far 11.4; back the same way.
+- Operator O: security desk (12.2, 8.85), facing the wall; head turns between wall and monitors, hand typing. Desks far 4.9 and near 8.9 stay empty.
+
+**Deviations**
+- **Engine:** every `--j`-derived value is computed in `scene.js` (`beats(j)`, `personAt(who, t)`, `carAt`, `carOut`) and written by `scene-client.js` only on the elements that read it (`data-v="beat"` or `"beat:alias"`), only when it changes. The CSS has no `var(--j)` calc chains left and `@property --j` is gone. The markup carries the values for the default frame, so no-JS / reduced motion / stills need no script.
+- **People are drawn in paint slots** (`slotOf()`): the scene paints back to front, so each person has a layer in each slot their path crosses (behind the bench, on a far chair, the near row, the open office, the meeting room's west side / far chairs / near chairs / front aisle, the doorway, outdoors) and only the slot in use is shown. Unused slots are `visibility:hidden` (not `display:none`) so their `<use>` trees are built at load. One `pp` symbol holds all 10 poses, chosen with `--d<n>`.
+- **Seated poses facing away** need their own geometry (knees toward the desk), so the seated, listening and half poses come in two variants (front and turned away: 10 poses in all).
+- **Palettes per person** are classes (`.pal1`–`.pal5`) setting the figure's vars, not inline vars (fewer bytes, light and dark variants).
+- **A side door** on the meeting room's west glass: two of the staff enter from the open floor behind the bench, so they reach the room from a different side and nobody queues at one door.
+- **Power pole** moved from the floor beside the bench onto the bench spine, so the aisle east of the bench (x 10.22, also the visitor's route) is clear.
+- **Visitor route indoors is y 8.5** (was 7.8), so they pass in front of the near-row staff without overlapping them on screen, and they **wait by the security desk** for 2 s while the staff sit down; the meeting starts at 22.6 s (0.47) instead of 0.40.
+- **The exit reader moved** from the far jamb to the near jamb (the open door leaf lies along the far jamb).
+- **The drive out turns:** the car can't leave by reversing and the bay faces the parked car, so it makes a tight U-turn across both lanes into the exit lane (corners within ~0.1u of the kerbs, clear of the parked car; tested). A turning car needs any heading, so it is redrawn per frame by `carSvg(h)` (the car symbol's profiles, windows, wheels and lamps rebuilt for the heading) from `carOut(t)`; the parked car hands over at 40.6 s in the same pose. A **second boom arm** (mirrored, over the exit lane) and a **second ANPR head** facing the car park were added to the island.
+- **Video wall** (security stage): car park, entrance, open office, meeting room cameras as small plans with the visitor's dot (and the car), the live tile in the accent; status tile with three steady ticks; event log with a bar sliding in at entry and exit. The Phase 3 2x2 LED grid is gone.
+- **Hero labels:** the count pill reads "In +1", then "In +1 · Out +1"; a third pill "Exit recorded". All 12 px, aria-hidden.
+- **Scroll:** six steps, 420vh, step windows of 0.15; `--j` per step 0 → 0.16 → 0.30 → 0.62 → 1; the finale pulse reads `--p-out`. A flick plays the round trip in ≥ 16 s (16.7 s in the model, longer in the browser) and the whole section in ~20.5 s. The counter shows from the cameras & access step on; "Entry recorded" on step 4, "Exit recorded" on step 6.
+- **Performance** (production build, 390 px, DPR 3, 6x CPU throttle, a full 50 s loop): 59.4 fps average, p95 18.5 ms, p99 18.6 ms; 12 frames over 25 ms (worst ~120 ms), at a few transitions (staff standing up, the visitor leaving through the door). Scroll scene 83.9 KB raw (budget 90), hero 76.8 KB; home page ~26 KB brotli; scene script 17.7 KB raw / 7.1 KB brotli.

@@ -114,22 +114,40 @@ test('whoLayer: the visitor layer for each stretch of the journey', async () => 
   assert.deepEqual([0, 0.42, 0.5915, 0.592, 0.62, 0.627, 0.7, 0.7757, 1].map(whoLayer),
     ['who-a', 'who-a', 'who-a', 'who-d', 'who-d', 'who-o', 'who-o', 'who-m', 'who-m']);
 });
-test('parking: the visitor\'s car never touches the parked car, both sit inside their bays', async () => {
+test('parking: the two cars\' drawn silhouettes never touch, both sit inside their bays', async () => {
   const { CAR, BAYS, PARKED, carAt } = await import('../src/lib/scene.js');
-  // footprint corners (u), turned by the yaw about the centre
-  const corners = ({ x, y, yaw }) => {
-    const a = (yaw * Math.PI) / 180, cx = x + CAR.L / 2, cy = y + CAR.W / 2;
-    return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [cx + u * CAR.L / 2 * Math.cos(a) - v * CAR.W / 2 * Math.sin(a), cy + u * CAR.L / 2 * Math.sin(a) + v * CAR.W / 2 * Math.cos(a)]);
+  // the scene's iso projection (OfficeScene.astro P(): 1u = 40 viewBox px) and 2D convex hulls
+  const P = (x, y, z) => [(x - y) * 40 * 0.866, ((x + y) * 40) / 2 - z * 40];
+  const hull = (pts) => {
+    pts = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), half = (ps) => ps.reduce((h, p) => {
+      while (h.length > 1 && cr(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop(); return [...h, p]; }, []).slice(0, -1);
+    return [...half(pts), ...half(pts.reverse())];
   };
-  const [px, py] = PARKED, end = carAt(1);
+  // gap (px) along the best separating axis: > 0 means the hulls are apart by that much
+  const gap = (A, B) => Math.max(...[A, B].flatMap((H) => H.map((a, i) => {
+    const b = H[(i + 1) % H.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / l, (a[0] - b[0]) / l];
+    const pa = A.map((p) => p[0] * n[0] + p[1] * n[1]), pb = B.map((p) => p[0] * n[0] + p[1] * n[1]);
+    return Math.max(Math.min(...pb) - Math.max(...pa), Math.min(...pa) - Math.max(...pb));
+  })));
+  // a car as drawn: its box up to the roof plus its contact shadow (5 px past each end, 4 px each side), turned by the yaw
+  const car = ({ x, y, yaw = 0 }) => {
+    const a = (yaw * Math.PI) / 180, cx = x + CAR.L / 2, cy = y + CAR.W / 2, pts = [];
+    const at = (u, v, z) => pts.push(P(cx + u * Math.cos(a) - v * Math.sin(a), cy + u * Math.sin(a) + v * Math.cos(a), z));
+    for (const u of [-1, 1]) for (const v of [-1, 1]) {
+      for (const z of [0, CAR.H]) at(u * CAR.L / 2, v * CAR.W / 2, z);
+      at(u * (CAR.L / 2 + 0.125), v * (CAR.W / 2 + 0.1), 0);
+    }
+    return hull(pts);
+  };
+  const parked = car({ x: PARKED[0], y: PARKED[1] }), end = carAt(1);
   assert.equal(Math.abs(end.yaw), 0);
-  assert.ok(end.y < py + CAR.W && py < end.y + CAR.W, 'same row: only the x gap separates them');
   for (let j = 0; j <= 1.0001; j += 0.0005) { // the whole drive, incl. every pull-in sample (0.27-0.305)
-    const front = Math.max(...corners(carAt(j)).map((c) => c[0]));
-    assert.ok(px - front >= 0.4 - 1e-9, `gap ${(px - front).toFixed(3)}u at j=${j.toFixed(4)}`);
+    const g = gap(car(carAt(j)), parked);
+    assert.ok(g >= 6, `silhouettes ${g.toFixed(1)} px apart at j=${j.toFixed(4)}`);
   }
   const inBay = (x0, k) => assert.ok(x0 >= BAYS[k] + 0.05 && x0 + CAR.L <= BAYS[k + 1] - 0.05, `car at ${x0} in bay ${k + 1}`);
-  inBay(end.x, 1); inBay(px, 2);
+  inBay(end.x, 0); inBay(PARKED[0], 1);
 });
 test('approach: eases to the target, capped, frame-rate independent, both ways', async () => {
   const { approach } = await import('../src/lib/scene.js');

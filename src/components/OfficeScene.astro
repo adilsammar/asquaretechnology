@@ -137,7 +137,7 @@ shell += g('fl', bx(-T, -T, -0.3, 14 + T, 10 + T, 0.3)) + face('z', [0, 0, 0], `
 shell += face('z', [0, 0, 0], [[0.55, 0.25, 1.3, 1.5], [3.9, 4.4, 6.1, 2], [10.9, 1.45, 2.6, 1.2], [10.85, 7.7, 2.7, 0.92], [0.05, 5.65, 0.84, 1.3], [10.5, 5.8, 3.5, 0.2], [2.75, 9.15, 0.5, 0.5], [13.25, 9.15, 0.5, 0.5]]
   .map(([x, y, w, d]) => rect((x + 0.04) * U, (y + 0.04) * U, (w + 0.14) * U, (d + 0.14) * U, 'ao', ' rx="6"')).join(''));
 // site (y > 10, below the floor line, so it never overlaps the room): plinth with a 2-lane road off the left edge,
-// a raised pavement, an entry lane that turns into 3 parallel bays past the barrier; local px from (XL, 10)
+// a raised pavement, an entry lane that turns into 2 parallel bays past the barrier; local px from (XL, 10)
 const GZ = -0.3, XL = -0.7, XR = 12.4, YF = 13.5, KB = GZ + 0.12, BAR = 2.6;
 const SW = (XR - XL) * U, ax = (x) => r1((x - XL) * U);
 shell += g('rd', bx(XL, 10, GZ - 0.25, XR - XL, YF - 10, 0.25)) + face('z', [XL, 10, GZ],
@@ -386,7 +386,7 @@ perimeter += `<g class="drive jv" style="transform-origin:${pvx}px ${pvy}px;--x0
   carFront(`<ellipse class="lamp-on" cx="6.5" cy="2.8" rx="9" ry="5" fill="${url('halo')}"/><ellipse class="lamp-on" cx="41.5" cy="2.8" rx="9" ry="5" fill="${url('halo')}"/>` +
     rect(0, 0, 2.4, 3.4, 'ind') + rect(45.6, 0, 2.4, 3.4, 'ind') + rect(15, 4, 1.6, 6.6, 'pscan')) +
   `<g transform="translate(${dx0} ${dy0})"><path class="trk" d="M-49 -28V-42H-35M94 -42H108V-28M108 75V89H94M-35 89H-49V75"/></g></g>`;
-// the car already parked in bay 3 sits nearer the viewer than the visitor's car (larger x), so it paints after it
+// the car already parked in the far bay sits nearer the viewer than the visitor's car (larger x), so it paints after it
 perimeter += g('pdev', `<g style="--v-t:var(--f-t);--v-l:var(--f-l);--v-r:var(--f-r);--edge-s:var(--line)">${use('car', ...PARKED, GZ)}</g>`);
 // the visitor on the road and pavement (tracked by the outdoor cameras), then the barrier island in front of them
 const [tkx, tky] = P(3.4, 12.08, 1.78);
@@ -697,7 +697,7 @@ const style = `${STAGES.map((s) => `--p-${s}:${v[s]}`).join(';')};--j:${jv};--ac
   .os .jv { --rs: clamp(0, (1.05 - var(--j)) / 0.045, 1); }
   /* each group of derived vars sits only on the elements that read it (fewer calcs per frame) */
   .os .drive {
-    /* car: rear x along the lane (u; ease out to the stop line, smoothstep into bay 2) and the pull-in to the kerb.
+    /* car: rear x along the lane (u; ease out to the stop line, smoothstep into the near bay) and the pull-in to the kerb.
        --x0/--xs/--xr/--yp (start, stop line, rest, pull-in) come inline from DRIVE in scene.js, as does carAt() */
     --c1: clamp(0, var(--j) / 0.11, 1);
     --c2: clamp(0, (var(--j) - 0.17) / 0.13, 1);
@@ -713,7 +713,7 @@ const style = `${STAGES.map((s) => `--p-${s}:${v[s]}`).join(';')};--j:${jv};--ac
   }
   .os .who, .os .pcones {
     /* the visitor: world position (u) along straight iso segments, then alpha, facing (mirror, back view) and pose */
-    --wx: calc(7.3 - 2.3 * clamp(0, (var(--j) - 0.42) / 0.0321, 1) - 4.95 * clamp(0, (var(--j) - 0.4744) / 0.0648, 1)
+    --wx: calc(6.35 - 1.65 * clamp(0, (var(--j) - 0.42) / 0.0321, 1) - 4.65 * clamp(0, (var(--j) - 0.4744) / 0.0648, 1)
       - 0.5 * clamp(0, (var(--j) - 0.584) / 0.0066, 1) + 0.4 * clamp(0, (var(--j) - 0.5906) / 0.003, 1) + 10.3 * clamp(0, (var(--j) - 0.5936) / 0.1349, 1));
     --wy: calc(11.6 + 0.45 * clamp(0, (var(--j) - 0.345) / 0.025, 1) - 1.5 * clamp(0, (var(--j) - 0.4521) / 0.0197, 1)
       - 0.2 * clamp(0, (var(--j) - 0.4718) / 0.0026, 1) - 2.55 * clamp(0, (var(--j) - 0.5906) / 0.003, 1) - 5.55 * clamp(0, (var(--j) - 0.7285) / 0.0727, 1));

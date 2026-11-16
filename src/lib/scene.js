@@ -37,16 +37,17 @@ export const journeyLabels = (j) => ({ count: j >= BEAT.count && j < BEAT.reset,
 // Hero loop: --j runs 0 -> 1 in 24 s, then on to 1.0625 (a 1.5 s fade-out tail) and starts over
 export const heroJourney = (ms) => (ms / 24000) % 1.0625;
 
-// The car park (OfficeScene.astro): bay lines across the entry lane, the visitor's car (L x W, rear-left corner on
-// the lane line y = LANE) and the car already parked in bay 3. Bays are 3.1-3.15u for a 2.8u car, so the two cars
-// stand 0.45u apart, each inside its own painted bay. The .drive CSS reads DRIVE through inline vars.
-export const CAR = { L: 2.8, W: 1.2 };
-export const BAYS = [3.1, 6.05, 9.15, 12.3];
+// The car park (OfficeScene.astro): two bays along the entry lane, the visitor's car (L x W x H to the roof, rear-left
+// corner on the lane line y = LANE) and the car already parked in the far bay. In the iso view cars in one row overlap
+// unless the ground gap beats their height, so they park 1.4u apart: their drawn silhouettes keep a strip of ground
+// between them (tested). The .drive CSS reads DRIVE through inline vars.
+export const CAR = { L: 2.8, W: 1.2, H: 1.05 };
+export const BAYS = [5.1, 8.7, 12.3];
 export const LANE = 10.6, STOP = 2.38; // the front stops on the stop line
-export const DRIVE = { from: -5.2, stop: STOP - CAR.L, rest: 6.15, pull: -0.1 };
+export const DRIVE = { from: -5.2, stop: STOP - CAR.L, rest: 5.2, pull: -0.1 };
 export const PARKED = [9.4, 10.575];
 const smooth = (t) => t * t * (3 - 2 * t);
-// the visitor's car at --j, as .drive in OfficeScene.astro: rear x eases out to the stop line, smoothsteps into bay 2,
+// the visitor's car at --j, as .drive in OfficeScene.astro: rear x eases out to the stop line, smoothsteps into the near bay,
 // pulls in to the kerb with a small yaw (deg) that is gone again once parked
 export function carAt(j) {
   const c1 = clamp01(j / 0.11), c2 = clamp01((j - 0.17) / 0.13), cn = clamp01((j - 0.27) / 0.035);

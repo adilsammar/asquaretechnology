@@ -1,6 +1,6 @@
 # Scroll story: one pinned frame, a camera that glides (design)
 
-Status: proposed 2026-11-16. Scope: the home page "Your office is one system" section (`SystemSection.astro`,
+Status: approved 2026-11-16. Scope: the home page "Your office is one system" section (`SystemSection.astro`,
 `scene-client.js`, camera data in `scene.js`). Size: a small change (one section), short design.
 
 ## Why

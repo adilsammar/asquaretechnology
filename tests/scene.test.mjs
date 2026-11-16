@@ -277,3 +277,14 @@ test('built home: six steps, the step-6 copy and links, six mobile stills, scrol
   const scroll = all.find((s) => s.includes('os--scroll'));
   assert.ok(scroll.length <= 90 * 1024, `scroll scene ${scroll.length} bytes`);
 });
+
+test('paint slots: every slot a person uses (sampled at 1 ms) is built (the build samples every 0.05 s)', async () => {
+  const { CAST, personAt, LOOP } = await import('../src/lib/scene.js');
+  for (const w of Object.keys(CAST)) {
+    const built = new Set(); for (let t = 0; t <= LOOP; t += 0.05) built.add(personAt(w, t).slot);
+    for (let t = 0; t <= LOOP; t += 0.001) {
+      const st = personAt(w, t);
+      if (st.a > 0) assert.ok(built.has(st.slot), `${w} at ${t.toFixed(3)} s uses slot ${st.slot}, which the build never creates`);
+    }
+  }
+});

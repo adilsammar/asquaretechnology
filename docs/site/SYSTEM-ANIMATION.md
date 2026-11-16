@@ -387,9 +387,9 @@ New pose symbols: **seated-working** (facing the monitor, forearms on the desk),
 | Beat | Hero s | What happens |
 |---|---|---|
 | 1–6 | 0–14.4 | Arrive, ANPR + boom, park, step out (7.9), walk, pier fingerprint (12.4–13.4), in, **In +1** and **Entry recorded** at 13.9 |
-| 7 | 13.6–22.1 | Staff stand at 13.6 / 13.95 / 14.4 / 14.8 (B, C, D, E: 0 / 0.35 / 0.8 / 1.2 s), walk at 2.6 / 2.4 / 2.55 / 2.35 u/s and are seated by 17.6–21.9. The visitor walks in, waits by the security desk (17.6–19.6) and reaches the head of the table at 22.1 |
+| 7 | 13.6–22.1 | Staff stand at 13.6 / 13.95 / 14.4 / 14.8 (B, C, D, E: 0 / 0.35 / 0.8 / 1.2 s), walk at 2.6 / 2.4 / 2.55 / 2.35 u/s and are seated by 17.6–20.5 (B, E, D, C). The visitor walks in, waits by the security desk (17.6–19.6) and reaches the head of the table at 22.1 |
 | 8 | 22.6–28.2 | Presentation: reach pose from 22.6, display flash 22.95, logo 23.6–24.4, staff in the listening pose turned to the presenter, one nod each (24.2–27.4) |
-| 9–10 | 28.0–36.2 | Display to standby at 28.0; staff stand at 28.3 / 28.65 / 29.1 / 29.5 (C, E, D, B: a different order) and are back at work by 33.1–36.2. The visitor leaves the room first (28.2) |
+| 9–10 | 28.0–36.2 | Display to standby at 28.0; staff stand at 28.3 / 28.65 / 29.1 / 29.5 (C, E, D, B: a different order) and are back at work by 33.2–35.1. The visitor leaves the room first (28.2) |
 | 11 | 34.6–36.3 | Exit reader inside by the near jamb: reach 34.6, glow, green 35.05, door 35.1–36.5, **Out +1** and **Exit recorded** at 36.05, a log bar slides into the wall |
 | 12 | 36.6–40.6 | Round the pier, along the pavement to the car (PTZ follows, brackets), unlock blink 39.1, door, in at 40.0–40.4 |
 | 13 | 40.6–46.8 | Headlights 40.75; pull-out and U-turn 40.9–43.85; stop at the exit barrier 44.6, ANPR read 44.45–45.05, exit boom up 44.75–45.2, away off the left edge by 46.8 (accelerating), boom down by 46.5, tracking box released 46.5 |

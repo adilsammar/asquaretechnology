@@ -1,6 +1,6 @@
 // Office scene (OfficeScene.astro): scroll-scrubs the "one system" scene, pauses ambient motion off screen and runs
 // the hero's visitor journey, restarting it at beat 1 whenever it comes back into view.
-import { STAGES, stageProgress, activeStage, journeySegment, journeyLabels, heroJourney, whoLayer } from '../lib/scene.js';
+import { STAGES, stageProgress, activeStage, journeySegment, journeyLabels, heroJourney, whoLayer, approach, scrollRate, SMOOTH } from '../lib/scene.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 // --j goes on the scene's journey elements (.jv) only: on the svg root it would restyle every node each frame.
@@ -55,15 +55,12 @@ if (svg) {
   const live = [...sec.querySelectorAll('.step, .sys__tag')];
   const [count, rec] = [...sec.querySelectorAll('.sys__stage .sys__count')];
   const wide = matchMedia('(min-width: 769px)');
-  let queued = false, last = null;
+  // scroll sets the target; one displayed p chases it (eased, speed-capped, §8.8) and drives stages, --j and text alike
+  let cur = null, loop = 0, tPrev = 0, last = null;
   const tags = [...sec.querySelectorAll('.sys__tag .cable-tag')];
   const tone = (t) => tags.forEach((el) => el.classList.replace(t === 'active' ? 'cable-tag--light' : 'cable-tag--active', `cable-tag--${t}`));
 
-  const update = () => {
-    queued = false;
-    if (still.matches || !wide.matches) return; // static complete scene (inline defaults); mobile uses the stills
-    const r = sec.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+  const render = (p) => {
     if (p === last) return;
     last = p;
     const v = stageProgress(p), a = activeStage(p), j = journeySegment(p);
@@ -91,13 +88,26 @@ if (svg) {
     sec.classList.remove('is-scrubbing', 'is-ready');
     tone('light');
     [...groups, ...live, count, rec].forEach((el) => el.classList.remove('is-live', 'is-on', 'is-off'));
-    last = null;
+    last = cur = null;
   };
-  const onChange = () => (still.matches || !wide.matches ? reset() : update());
+  const tick = (now) => {
+    loop = 0;
+    if (still.matches || !wide.matches) return; // static complete scene (inline defaults); mobile uses the stills
+    const r = sec.getBoundingClientRect();
+    const target = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+    // first frame, or off screen: jump straight to the target (and stop) instead of replaying the story unseen
+    if (cur == null || r.bottom <= 0 || r.top >= innerHeight) cur = target;
+    else cur = approach(cur, target, Math.min(Math.max(now - tPrev, 0), 64), { tau: SMOOTH.tau, maxRate: scrollRate(cur) });
+    if (Math.abs(target - cur) < 1e-4) cur = target;
+    tPrev = now;
+    render(cur);
+    if (cur !== target) loop = requestAnimationFrame(tick); // idles once it has caught up
+  };
+  const kick = () => { if (!loop) { tPrev = performance.now(); loop = requestAnimationFrame(tick); } };
+  const onChange = () => (still.matches || !wide.matches ? reset() : kick());
   still.addEventListener('change', onChange);
   wide.addEventListener('change', onChange);
-  const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll, { passive: true });
-  update();
+  addEventListener('scroll', kick, { passive: true });
+  addEventListener('resize', kick, { passive: true });
+  kick();
 }

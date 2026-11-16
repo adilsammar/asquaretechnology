@@ -114,3 +114,47 @@ test('whoLayer: the visitor layer for each stretch of the journey', async () => 
   assert.deepEqual([0, 0.42, 0.5915, 0.592, 0.62, 0.627, 0.7, 0.7757, 1].map(whoLayer),
     ['who-a', 'who-a', 'who-a', 'who-d', 'who-d', 'who-o', 'who-o', 'who-m', 'who-m']);
 });
+test('parking: the visitor\'s car never touches the parked car, both sit inside their bays', async () => {
+  const { CAR, BAYS, PARKED, carAt } = await import('../src/lib/scene.js');
+  // footprint corners (u), turned by the yaw about the centre
+  const corners = ({ x, y, yaw }) => {
+    const a = (yaw * Math.PI) / 180, cx = x + CAR.L / 2, cy = y + CAR.W / 2;
+    return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [cx + u * CAR.L / 2 * Math.cos(a) - v * CAR.W / 2 * Math.sin(a), cy + u * CAR.L / 2 * Math.sin(a) + v * CAR.W / 2 * Math.cos(a)]);
+  };
+  const [px, py] = PARKED, end = carAt(1);
+  assert.equal(Math.abs(end.yaw), 0);
+  assert.ok(end.y < py + CAR.W && py < end.y + CAR.W, 'same row: only the x gap separates them');
+  for (let j = 0; j <= 1.0001; j += 0.0005) { // the whole drive, incl. every pull-in sample (0.27-0.305)
+    const front = Math.max(...corners(carAt(j)).map((c) => c[0]));
+    assert.ok(px - front >= 0.4 - 1e-9, `gap ${(px - front).toFixed(3)}u at j=${j.toFixed(4)}`);
+  }
+  const inBay = (x0, k) => assert.ok(x0 >= BAYS[k] + 0.05 && x0 + CAR.L <= BAYS[k + 1] - 0.05, `car at ${x0} in bay ${k + 1}`);
+  inBay(end.x, 1); inBay(px, 2);
+});
+test('approach: eases to the target, capped, frame-rate independent, both ways', async () => {
+  const { approach } = await import('../src/lib/scene.js');
+  const run = (c, t, dt, n, o) => { for (let i = 0; i < n; i++) { const next = approach(c, t, dt, o); assert.ok(Math.abs(t - next) <= Math.abs(t - c) + 1e-12 && (t - next) * (t - c) >= 0, 'no overshoot'); c = next; } return c; };
+  assert.ok(Math.abs(run(0, 1, 16, 120, { tau: 120 }) - 1) < 1e-4); // converges
+  assert.ok(Math.abs(run(1, 0, 16, 120, { tau: 120 })) < 1e-4); // backwards
+  assert.equal(approach(0.3, 0.3, 16), 0.3);
+  // maxRate: per second; a far target moves exactly at the cap
+  assert.ok(Math.abs(approach(0, 1, 16, { tau: 120, maxRate: 0.5 }) - 0.008) < 1e-12);
+  assert.ok(Math.abs(approach(1, 0, 16, { tau: 120, maxRate: 0.5 }) - 0.992) < 1e-12);
+  // frame-rate independent: two 8 ms steps ~ one 16 ms step, capped or not
+  for (const o of [{ tau: 120 }, { tau: 120, maxRate: 0.5 }]) {
+    const two = approach(approach(0, 1, 8, o), 1, 8, o), one = approach(0, 1, 16, o);
+    assert.ok(Math.abs(two - one) < 1e-3, `${two} vs ${one}`);
+  }
+});
+test('scroll smoothing: a flick to the end plays each stage >= 1.2 s and the journey >= 9 s', async () => {
+  const { approach, scrollRate, SMOOTH } = await import('../src/lib/scene.js');
+  let p = 0, t = 0; const at = {};
+  const mark = (k, ok) => { if (ok && at[k] == null) at[k] = t; };
+  while (p < 1 && t < 60000) {
+    p = approach(p, 1, 16, { tau: SMOOTH.tau, maxRate: scrollRate(p) }); if (1 - p < 1e-4) p = 1; t += 16;
+    STARTS.forEach((s, i) => mark(`s${i}`, p >= s)); mark('j0', J(p) > 0); mark('j1', J(p) >= 1);
+  }
+  for (let i = 0; i < 5; i++) assert.ok(at[`s${i + 1}`] - at[`s${i}`] >= 1150, `stage ${i}: ${at[`s${i + 1}`] - at[`s${i}`]} ms`);
+  assert.ok(at.j1 - at.j0 >= 9000 - 32, `journey ${at.j1 - at.j0} ms`);
+  assert.ok(t < 20000, `whole section ${t} ms`);
+});

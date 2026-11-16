@@ -36,3 +36,36 @@ export const journeyLabels = (j) => ({ count: j >= BEAT.count && j < BEAT.reset,
 
 // Hero loop: --j runs 0 -> 1 in 24 s, then on to 1.0625 (a 1.5 s fade-out tail) and starts over
 export const heroJourney = (ms) => (ms / 24000) % 1.0625;
+
+// The car park (OfficeScene.astro): bay lines across the entry lane, the visitor's car (L x W, rear-left corner on
+// the lane line y = LANE) and the car already parked in bay 3. Bays are 3.1-3.15u for a 2.8u car, so the two cars
+// stand 0.45u apart, each inside its own painted bay. The .drive CSS reads DRIVE through inline vars.
+export const CAR = { L: 2.8, W: 1.2 };
+export const BAYS = [3.1, 6.05, 9.15, 12.3];
+export const LANE = 10.6, STOP = 2.38; // the front stops on the stop line
+export const DRIVE = { from: -5.2, stop: STOP - CAR.L, rest: 6.15, pull: -0.1 };
+export const PARKED = [9.4, 10.575];
+const smooth = (t) => t * t * (3 - 2 * t);
+// the visitor's car at --j, as .drive in OfficeScene.astro: rear x eases out to the stop line, smoothsteps into bay 2,
+// pulls in to the kerb with a small yaw (deg) that is gone again once parked
+export function carAt(j) {
+  const c1 = clamp01(j / 0.11), c2 = clamp01((j - 0.17) / 0.13), cn = clamp01((j - 0.27) / 0.035);
+  const { from, stop, rest, pull } = DRIVE;
+  return { x: from + (stop - from) * c1 * (2 - c1) + (rest - stop) * smooth(c2), y: LANE + pull * smooth(cn), yaw: -6 * Math.min(cn, 1 - cn) };
+}
+
+// Scroll smoothing (scroll mode): the displayed progress chases the scroll position, easing out (time constant tau, ms)
+// and never faster than maxRate (per s). Frame-rate independent; never overshoots; works both ways.
+export function approach(current, target, dt, { tau = 120, maxRate = Infinity } = {}) {
+  const step = (target - current) * (1 - Math.exp(-dt / tau)), cap = (maxRate * dt) / 1000;
+  return current + Math.sign(step) * Math.min(Math.abs(step), cap);
+}
+// one displayed p drives the stages, --j and the text, so they stay in sync. Its speed limit: a stage takes >= 1.2 s
+// and the whole journey >= 9 s (where --j moves, p slows to match); the bare floor before cabling passes in ~0.2 s
+// (capped too, so a fast frame can't jump far into cabling).
+export const SMOOTH = { tau: 120, stage: 1.2, journey: 9, floor: 0.5 };
+export function scrollRate(p) {
+  if (p < STARTS[0]) return SMOOTH.floor;
+  const h = 1e-4, dj = Math.max(journeySegment(p + h) - journeySegment(p), journeySegment(p) - journeySegment(p - h)) / h;
+  return Math.min((STARTS[1] - STARTS[0]) / SMOOTH.stage, dj > 0 ? 1 / SMOOTH.journey / dj : Infinity);
+}

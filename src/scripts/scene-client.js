@@ -7,7 +7,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 // read it (data-v="beat" or "beat:alias") and only when it changes; each person's frame goes on the paint slot in use
 // (personAt().slot) and the slot they leave is hidden; the leaving car is redrawn for its heading (carOut/carSvg).
 // null: back to the markup's default frame (--j 1).
-export const journeyOf = (svg) => {
+const journeyOf = (svg) => {
   const vars = {}; // beat -> [[element, css var]]
   svg.querySelectorAll('[data-v]').forEach((el) => el.dataset.v.split(' ').forEach((n) => { const [k, a = k] = n.split(':'); (vars[k] ??= []).push([el, `--${a}`]); }));
   const last = {}, slots = {}, on = {}, css = new Map();

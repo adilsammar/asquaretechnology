@@ -158,10 +158,11 @@ const jvar = (names, extra = '') => `data-v="${names}" style="${names.split(' ')
 const slots = Object.fromEntries(Object.keys(CAST).map((w) => {
   const set = new Set(); for (let t = 0; t <= LOOP; t += 0.05) set.add(personAt(w, t).slot); return [w, set];
 }));
-const people = (slot) => Object.keys(CAST).filter((w) => slots[w].has(slot)).map((w) => {
+// extra(w): optional markup added inside that person's group (the visitor's tracking brackets outdoors)
+const people = (slot, extra = () => '') => Object.keys(CAST).filter((w) => slots[w].has(slot)).map((w) => {
   const st = personAt(w, T0), on = st.slot === slot && st.a > 0;
   return `<g class="who pal${CAST[w].pal ?? 0}" data-who="${w}" data-slot="${slot}" style="${on ? personCss(st) : 'visibility:hidden'}">` +
-    `${face('z', [0, 0, 0], '<ellipse class="ao" rx="11" ry="9"/>')}<g class="fig"><use href="#${id('pp')}"/></g></g>`;
+    `${face('z', [0, 0, 0], '<ellipse class="ao" rx="11" ry="9"/>')}<g class="fig"><use href="#${id('pp')}"/></g>${extra(w)}</g>`;
 }).join('');
 
 // ---------- shell: floor, walls, rooms, furniture (painted back to front) ----------
@@ -449,7 +450,7 @@ perimeter += `<g class="drive" ${jvar('cx cy cr ca hl dr ind psx pso tko tks', `
 perimeter += g('pdev', `<g style="--v-t:var(--f-t);--v-l:var(--f-l);--v-r:var(--f-r);--edge-s:var(--line)">${use('car', ...PARKED, GZ)}</g>`);
 // the visitor on the road and pavement (tracked by the outdoor cameras), then the barrier island in front of them
 const [tkx, tky] = P(3.4, 12.08, 1.78);
-perimeter += people('a').replace('</g></g>', `</g><path class="ptrk" ${jvar('ptrk')} transform="translate(${OX} ${OY})" d="M-16 -66V-78H-4M4 -78H16V-66M16 -6V6H4M-4 6H-16V-6"/></g>`) +
+perimeter += people('a', (w) => w === 'V' ? `<path class="ptrk" ${jvar('ptrk')} transform="translate(${OX} ${OY})" d="M-16 -66V-78H-4M4 -78H16V-66M16 -6V6H4M-4 6H-16V-6"/>` : '') +
   g('prise', island + `<path class="tick tick-s" pathLength="1" transform="translate(${tkx} ${tky})" d="M-5 0l3.5 3.5 7-7.5"/>`, ` ${jvar('bq bq2 tick tka')}`) +
   // the drive out: scene-client.js draws the car per frame from carOut() (it turns, so no fixed symbol); after the
   // island, because the exit lane is in front of it

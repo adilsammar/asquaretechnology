@@ -256,7 +256,8 @@ export const WALL = [
   { k: 3, zone: [0, 3.8, 11, 9.8], box: [4, 7, 33, 33] },
   { k: 0, zone: [-1.5, 10, 13, 13.5], box: [3, 9, 34, 31] },
 ];
-const onTile = ({ zone: [x0, y0, x1, y1], box: [a0, b0, a1, b1] }, x, y) => [a0 + ((x - x0) / (x1 - x0)) * (a1 - a0), b0 + ((y - y0) / (y1 - y0)) * (b1 - b0)];
+// map a floor point onto a camera tile, clamped to the tile so a marker can never slide off the wall
+const onTile = ({ zone: [x0, y0, x1, y1], box: [a0, b0, a1, b1] }, x, y) => [a0 + c01((x - x0) / (x1 - x0)) * (a1 - a0), b0 + c01((y - y0) / (y1 - y0)) * (b1 - b0)];
 const inZone = ({ zone: [x0, y0, x1, y1] }, x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
 export const EVENTS = { entry: s(0.604), exit: 36.05 }; // recorded: the visitor crosses the counting line, in and out
 // HTML labels: "In +1" from the entry crossing, "Out +1" from the exit (both until the hero's reset), "Entry recorded"
@@ -306,7 +307,8 @@ export function beats(j) {
   B.fq = win(e, 0.541, 0.578, 0.006, 0.006); B.rg = e - 0.548; B.fso = win(e, 0.548, 0.566, 0.002, 0.002); B.fsy = c01((e - 0.548) / 0.018);
   B.lpm = c01((e - 0.5945) / 0.013); B.lpg = c01((e - 0.567) * 1e3);
   // the video wall: the visitor's dot on the camera whose zone they are in (the car park while they drive)
-  const driving = v.a < 0.5 && (car.a > 0.5 || out);
+  // driving = the car is in the car-park camera's view (once it leaves the zone the marker and live tile drop)
+  const driving = v.a < 0.5 && (out ? inZone(WALL[3], out.x, out.y) : car.a > 0.5);
   const tile = v.a > 0.5 ? WALL.find((w) => inZone(w, v.x, v.y)) : driving ? WALL[3] : null;
   const cxy = out ? [out.x, out.y] : [car.x + CAR.L / 2, car.y + CAR.W / 2];
   for (const w of WALL) {
@@ -314,7 +316,7 @@ export function beats(j) {
     B[`vk${w.k}`] = tile === w ? 1 : 0; B[`vx${w.k}`] = a; B[`vy${w.k}`] = b; B[`vo${w.k}`] = tile === w ? 1 : 0;
   }
   const [ca, cb] = onTile(WALL[3], ...cxy);
-  B.cx0 = ca; B.cy0 = cb; B.co0 = out ? out.a : car.a;
+  B.cx0 = ca; B.cy0 = cb; B.co0 = out ? (driving ? out.a : 0) : car.a;
   const ev = (at) => sm(c01((t - at) / 0.6));
   B.lg = ev(EVENTS.entry) + ev(EVENTS.exit);
   B.lgn = Math.max(win(t, EVENTS.entry, EVENTS.entry + 3, 0.3, 0.6), win(t, EVENTS.exit, EVENTS.exit + 3, 0.3, 0.6));

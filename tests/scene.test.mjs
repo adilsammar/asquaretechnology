@@ -269,10 +269,14 @@ test('the drive out stays on the road and clear of the parked car', async () => 
       assert.ok(beats(t / LOOP).bq2 > 0.99, `exit boom up over the car at ${t.toFixed(2)} s`);
   }
 });
-test('built home: six steps, the step-6 copy and links, six mobile stills, scroll scene within budget', () => {
+test('built home: intro + six caption cards in order, six step dots, step-6 copy and links, six stills, budget', () => {
   const html = readFileSync('dist/index.html', 'utf8');
   const sec = html.slice(html.indexOf('class="sys"'), html.indexOf('</section>', html.indexOf('class="sys"')));
-  assert.equal((sec.match(/<li class="step"/g) || []).length, 6);
+  const cards = [...sec.matchAll(/<article class="cap[^"]*" data-i="(-?\d)"/g)].map((m) => +m[1]);
+  assert.deepEqual(cards, [-1, 0, 1, 2, 3, 4, 5], 'the intro card, then the six steps, in reading order');
+  assert.match(sec, /<article class="cap cap--intro" data-i="-1"[^>]*>\s*<h2[^>]*>Your office is one system<\/h2>/);
+  assert.equal((sec.match(/<button[^>]*class="sys__dot"[^>]*aria-label="Step \d: [^"]+"/g) || []).length, 6);
+  assert.ok(!sec.includes('sys__tag'), 'the cable-tag callouts are gone (the cards replace them)');
   assert.match(sec, /<h3[^>]*>Out, recorded<\/h3>/);
   assert.match(sec, /When the meeting ends, the same systems record the exit, open the barrier and log the car out\. One system, from arrival to departure\./);
   assert.match(sec, /href="\/it-maintenance-amc\/"[^>]*>Maintenance &amp; managed support</);

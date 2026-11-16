@@ -1,20 +1,9 @@
 ---
-// "Your office is one system": a sticky office scene built stage by stage as you scroll, beside 6 steps
-// (desktop, 420vh, scripted by scene-client.js). Mobile (<= 768px): the scene pins under the header and the steps
-// scroll up beneath it, same story. Reduced motion or no JS on mobile: each step shows a still of the scene built up
-// to that stage, with that stage lit.
+// "Your office is one system" (docs/superpowers/specs/2026-11-16-scroll-story-camera-design.md): one frame pins
+// under the header on every screen size; the office scene fills it and a camera (scene-client.js, scene.js
+// cameraAt) glides to each step's area while the step's caption card fades in over the picture. Reduced motion or no
+// JS: no pinning; the whole office and the steps as a list (desktop), each step's still (phones).
 import OfficeScene from './OfficeScene.astro';
-import CableTag from './CableTag.astro';
-// callouts over the scene, in % of the scene viewBox (-100 40 1016 712), from OfficeScene's projection.
-// Physical left/top on purpose: they pin to points in the drawing, which does not mirror in RTL.
-const tags = [
-  { text: 'Cat6A and fibre runs', x: 59, y: 23 },
-  { text: 'Rack switches and Wi-Fi', x: 57, y: 11 },
-  { text: 'Outdoor cameras and number-plate barrier', x: 1, y: 90 },
-  { text: 'Fingerprint access, counting and video wall', x: 34, y: 58 },
-  { text: 'Meeting display and video bar', x: 69, y: 88 },
-  { text: 'Exit reader and exit barrier', x: 1, y: 90 },
-];
 // the people counter's reading beside its loupe ("In +1", then "· Out +1"), the entrance camera's "Entry recorded" and
 // the exit reader's "Exit recorded" (real text, shown by scene-client.js as the visitor crosses the counting line)
 const count = { x: 26.4, y: 7.6 }, rec = { x: 30, y: 24.5 }, exit = { x: 1.5, y: 36 };
@@ -64,126 +53,127 @@ const steps = [
 ];
 ---
 <section class="sys" aria-labelledby="sys-h">
-  <div class="sys__in">
-    <div class="sys__stage">
-      <div class="sys__scene">
+  <div class="sys__track">
+    <div class="sys__frame">
+      <div class="sys__cam">
         <OfficeScene tone="light" mode="scroll" />
-        {tags.map(({ text, x, y }, i) => (
-          <span class="sys__tag" data-i={i} style={`left:${x}%;top:${y}%`} aria-hidden="true">
-            <CableTag text={text} />
-          </span>
-        ))}
         <span class="sys__count" style={`left:${count.x}%;top:${count.y}%`} aria-hidden="true"><span>In +1<span class="sys__out"> · Out +1</span></span></span>
         <span class="sys__count sys__rec" style={`left:${rec.x}%;top:${rec.y}%`} aria-hidden="true"><span>Entry recorded</span></span>
         <span class="sys__count sys__rec" style={`left:${exit.x}%;top:${exit.y}%`} aria-hidden="true"><span>Exit recorded</span></span>
       </div>
-    </div>
-    <div class="sys__copy">
-      <div class="sys__intro">
-        <h2 id="sys-h">Your office is one system</h2>
-        <p>Power, network, security and AV all lean on each other. If one layer is weak, the whole office pays for it in slowdowns, extra cost, risk and downtime.</p>
+      <div class="sys__caps">
+        <div class="sys__deck">
+          <article class="cap cap--intro" data-i="-1">
+            <h2 id="sys-h">Your office is one system</h2>
+            <p>Power, network, security and AV all lean on each other. If one layer is weak, the whole office pays for it in slowdowns, extra cost, risk and downtime.</p>
+          </article>
+          {steps.map(({ title, text, links }, i) => (
+            <article class="cap" data-i={i}>
+              <div class="cap__still">
+                <OfficeScene tone="light" mode="still" upto={i} />
+                {i >= 3 && <span class="sys__count" style={`left:${count.x}%;top:${count.y}%`} aria-hidden="true"><span>{i === 5 ? 'In +1 · Out +1' : 'In +1'}</span></span>}
+              </div>
+              <h3>{title}</h3>
+              <p>{text}</p>
+              <ul class="cap__links">
+                {links.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}
+              </ul>
+            </article>
+          ))}
+        </div>
+        <div class="sys__dots">
+          {steps.map(({ title }, i) => <button type="button" class="sys__dot" data-i={i} aria-label={`Step ${i + 1}: ${title}`}><span></span></button>)}
+        </div>
       </div>
-      <ol class="sys__steps">
-        {steps.map(({ title, text, links }, i) => (
-          <li class="step" data-i={i}>
-            <div class="step__drawing">
-              <OfficeScene tone="light" mode="still" upto={i} />
-              {i >= 3 && <span class="sys__count" style={`left:${count.x}%;top:${count.y}%`} aria-hidden="true"><span>{i === 5 ? 'In +1 · Out +1' : 'In +1'}</span></span>}
-            </div>
-            <h3>{title}</h3>
-            <p>{text}</p>
-            <ul class="step__links">
-              {links.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}
-            </ul>
-          </li>
-        ))}
-      </ol>
     </div>
   </div>
 </section>
 
 <style>
   .sys { background: var(--paper); color: var(--ink); }
-  /* 420vh: 320vh of scroll. 0-10% is the bare floor, then a 15% window per stage (src/lib/scene.js).
-     Each step's centre sits where the viewport centre is at its window's midpoint (0.175, 0.325 ... 0.925):
-     50vh + 320vh * mid = 106, 154 ... 346vh, so steps are 48vh tall after an 82vh intro. */
-  .sys__in {
-    max-inline-size: var(--max); margin-inline: auto; padding-inline: var(--gutter);
-    display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 4rem);
-    block-size: 420vh;
-  }
-  .sys__stage { position: sticky; inset-block-start: var(--hdr-h); block-size: calc(100svh - var(--hdr-h)); display: flex; align-items: center; }
-  .sys__scene { position: relative; inline-size: 100%; max-inline-size: calc(88svh * 1016 / 712); margin-inline: auto; }
-  .sys__tag { position: absolute; pointer-events: none; }
-  .sys.is-ready .sys__tag { transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
-  .sys__tag :global(.cable-tag) { white-space: nowrap; box-shadow: 0 4px 14px color-mix(in srgb, var(--ink) 12%, transparent); }
-  .sys.is-scrubbing .sys__tag { opacity: 0; transform: translateY(6px); }
-  .sys.is-scrubbing .sys__tag.is-on { opacity: 1; transform: none; }
-  /* counter reading "In +1" (then "· Out +1"), "Entry recorded" and "Exit recorded": shown while scrubbing as the
-     visitor crosses the counting line. Without JS (the final frame) the count reads "In +1 · Out +1" and the
-     recorded tags (moments, not states) are hidden. */
-  .sys__count { position: absolute; pointer-events: none; }
-  .sys__count > span {
-    display: inline-block; padding: 0.2em 0.6em; border-radius: 999px; border: 1px solid var(--aqua);
-    background: var(--white); color: var(--ink); font: 600 0.75rem / 1.2 var(--font-body); white-space: nowrap;
-  }
-  .sys__stage .sys__rec { opacity: 0; }
-  .sys.is-scrubbing .sys__stage .sys__count { opacity: 0; transform: translateY(4px); transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
-  .sys.is-scrubbing .sys__stage .sys__count.is-on { opacity: 1; transform: none; }
-  .sys.is-scrubbing .sys__stage .sys__count:not(.is-out) .sys__out { display: none; }
-  .sys__intro { min-block-size: 82vh; padding-block-start: 24vh; box-sizing: border-box; }
   h2 { margin: 0; max-inline-size: 14ch; }
-  .sys__intro p { margin: 0; margin-block-start: 20px; max-inline-size: 40ch; font-size: 19px; color: var(--muted); }
-  .sys__steps, .step__links { list-style: none; margin: 0; padding: 0; }
-  .step { min-block-size: 48vh; display: flex; flex-direction: column; justify-content: center; }
-  .step__drawing { display: none; }
-  h3 { margin: 0; font-size: 1.6rem; transition: color 0.4s ease; }
-  .step p { margin: 0; margin-block-start: 10px; max-inline-size: 42ch; color: var(--muted); }
-  .step__links { display: flex; flex-wrap: wrap; gap: 0 22px; margin-block-start: 6px; }
-  .step__links a {
+  .cap--intro p { margin: 0; margin-block-start: 16px; max-inline-size: 40ch; font-size: 19px; color: var(--muted); }
+  h3 { margin: 0; font-size: 1.6rem; }
+  .cap p { margin: 0; margin-block-start: 10px; max-inline-size: 42ch; color: var(--muted); }
+  .cap__links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 22px; margin-block-start: 6px; }
+  .cap__links a {
     display: inline-flex; align-items: center; min-block-size: 44px;
     color: var(--ink); font-weight: 600; text-decoration: underline;
     text-decoration-color: var(--link-underline); text-decoration-thickness: 1.5px; text-underline-offset: 4px;
     transition: text-underline-offset 0.2s ease, text-decoration-color 0.2s ease;
   }
-  .step__links a:hover { text-decoration-color: var(--ink); text-underline-offset: 6px; }
-  @media (min-width: 769px) {
-    /* .is-on is set by scene-client.js. Only once a step is lit do the others' titles drop to --muted
-       (>= 6:1 on paper); with no lit step, no JS or reduced motion, every step reads the same. */
-    .step::before {
-      content: ''; inline-size: 44px; block-size: 3px; border-radius: 2px; margin-block-end: 14px;
-      background: var(--grad-line); opacity: 0; transition: opacity 0.4s ease;
-    }
-    .step.is-on::before { opacity: 1; }
-    .sys:has(.step.is-on) .step:not(.is-on) h3 { color: var(--muted); }
+  .cap__links a:hover { text-decoration-color: var(--ink); text-underline-offset: 6px; }
+  /* counter reading "In +1" (then "· Out +1"), "Entry recorded", "Exit recorded": pinned to points in the drawing.
+     Without the live story the count reads "In +1 · Out +1" and the recorded tags (moments) are hidden. */
+  .sys__count { position: absolute; pointer-events: none; }
+  .sys__count > span {
+    display: inline-block; padding: 0.2em 0.6em; border-radius: 999px; border: 1px solid var(--aqua);
+    background: var(--white); color: var(--ink); font: 600 0.75rem / 1.2 var(--font-body); white-space: nowrap;
   }
+  .sys__cam .sys__rec { opacity: 0; }
+  .sys__dots { display: none; }
+
+  /* ---------- static (reduced motion, no JS): the whole office, then the steps as a list ---------- */
+  .sys__track { max-inline-size: var(--max); margin-inline: auto; padding: clamp(3.5rem, 8vw, 7rem) var(--gutter); }
+  .sys__frame { display: flex; flex-direction: column; gap: 2rem; }
+  .sys__cam { position: relative; order: 1; }
+  .sys__cam :global(svg.os) { display: block; inline-size: 100%; block-size: auto; }
+  .sys__deck { display: grid; gap: 2.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
+  .cap--intro { grid-column: 1 / -1; }
+  .cap__still { display: none; position: relative; max-inline-size: 520px; margin-block-end: 8px; }
+  .cap__still .sys__count > span { font-size: 0.6875rem; }
   @media (max-width: 768px) {
-    .sys { padding-block: clamp(3.5rem, 8vw, 7rem); }
-    .sys__in { display: block; block-size: auto; }
-    .sys__stage { display: none; }
-    .sys__intro { min-block-size: 0; padding: 0; }
-    .sys__steps { display: grid; gap: 48px; margin-block-start: 36px; }
-    .step { min-block-size: 0; }
-    .step__drawing { display: block; position: relative; max-inline-size: 520px; margin-block-end: 8px; }
-    .step__drawing .sys__count > span { font-size: 0.6875rem; }
+    .sys__cam { display: none; }
+    .cap__still { display: block; }
   }
-  /* mobile with motion: the live scene pins under the header (above the steps, which scroll up beneath it) */
-  @media (max-width: 768px) and (prefers-reduced-motion: no-preference) {
-    :global(html.js) .sys__in { display: flex; flex-direction: column; }
-    :global(html.js) .sys__copy { display: contents; }
-    :global(html.js) .sys__intro { order: -1; }
-    :global(html.js) .sys__stage {
-      display: block; position: sticky; inset-block-start: var(--hdr-h); z-index: 2; block-size: auto;
-      margin-inline: calc(-1 * var(--gutter)); margin-block-start: 24px; padding: 8px var(--gutter) 12px;
-      background: var(--paper); box-shadow: 0 10px 14px -12px color-mix(in srgb, var(--ink) 30%, transparent);
+
+  /* ---------- the story: one frame pinned under the header, camera + caption cards (scene-client.js) ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    /* the track's height is the scroll length: the frame, ~70svh per step, a little for the intro and the outro */
+    :global(html.js) .sys__track { max-inline-size: none; padding: 0; block-size: calc(100svh + 6 * 70svh + 60svh); }
+    :global(html.js) .sys__frame {
+      position: sticky; inset-block-start: var(--hdr-h); block-size: calc(100svh - var(--hdr-h)); overflow: hidden; display: block;
+      background: var(--paper);
     }
-    :global(html.js) .sys__tag { display: none; }
-    :global(html.js) .sys__stage .sys__count > span { font-size: 0.6875rem; }
-    :global(html.js) .step__drawing { display: none; }
-    :global(html.js) .sys__steps { gap: 0; margin-block-start: 8px; padding-block-end: 30svh; }
-    :global(html.js) .step { min-block-size: 58svh; justify-content: flex-start; padding-block-start: 20px; }
-    :global(html.js) .step h3 { transition: color 0.3s ease; }
-    :global(html.js) .sys:has(.step.is-on) .step:not(.is-on) h3 { color: var(--muted); }
+    /* the scene at its viewBox size; scene-client.js scales and moves it (the camera) from its top-left corner */
+    :global(html.js) .sys__cam { position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 1016px; block-size: 712px; transform-origin: 0 0; }
+    :global(html.js) .sys__cam :global(svg.os) { block-size: 100%; }
+    /* the pills keep their size whatever the zoom: counter-scaled about their anchor */
+    :global(html.js) .sys__cam .sys__count { scale: calc(1 / var(--cam-s, 1)); transform-origin: 0 0; }
+    :global(html.js) .sys.is-scrubbing .sys__cam .sys__count { opacity: 0; transform: translateY(4px); transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+    :global(html.js) .sys.is-scrubbing .sys__cam .sys__count.is-on { opacity: 1; transform: none; }
+    :global(html.js) .sys.is-scrubbing .sys__cam .sys__count:not(.is-out) .sys__out { display: none; }
+    /* caption cards, stacked in one place: the left of the frame (wide or short frames, as scene.js clearArea) */
+    :global(html.js) .sys__caps {
+      position: absolute; inset: 0; inline-size: 38%; box-sizing: border-box; padding: var(--gutter);
+      display: flex; flex-direction: column; justify-content: center; pointer-events: none;
+    }
+    :global(html.js) .sys__deck { display: grid; grid-template-columns: minmax(0, 1fr); }
+    :global(html.js) .cap {
+      grid-area: 1 / 1; align-self: center; pointer-events: auto; max-inline-size: 26rem; box-sizing: border-box;
+      padding: 1.5rem 1.5rem 1rem; border-radius: var(--radius-panel); background: var(--white);
+      box-shadow: 0 12px 32px color-mix(in srgb, var(--ink) 14%, transparent), var(--shadow-soft);
+      opacity: 0; visibility: hidden; transform: translateY(10px);
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s;
+    }
+    :global(html.js) .cap.is-on { opacity: 1; visibility: visible; transform: none; }
+    :global(html.js) .cap:not(.cap--intro)::before {
+      content: ''; display: block; inline-size: 44px; block-size: 3px; border-radius: 2px; margin-block-end: 14px; background: var(--grad-line);
+    }
+    :global(html.js) .cap--intro h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); }
+    :global(html.js) .cap__still { display: none; }
+    :global(html.js) .sys__dots { display: flex; gap: 0; margin-block-start: 6px; pointer-events: auto; max-inline-size: 26rem; }
+    :global(html.js) .sys__dot { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+    :global(html.js) .sys__dot span { inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--link-underline); transition: transform 0.25s, background-color 0.25s; }
+    :global(html.js) .sys__dot[aria-current='step'] span { background: var(--ink); transform: scale(1.3); }
   }
-  @media (max-width: 480px) { .sys__in { padding-inline: 16px; } }
+  /* phones held upright: the card at the bottom of the frame, the picture above it (as scene.js clearArea) */
+  @media (prefers-reduced-motion: no-preference) and (max-width: 768px) and (min-height: 577px) {
+    :global(html.js) .sys__caps { inline-size: 100%; justify-content: flex-end; padding: 12px 16px 16px; }
+    :global(html.js) .cap { max-inline-size: none; max-block-size: 38svh; overflow: auto; padding: 1.1rem 1.1rem 0.6rem; align-self: end; }
+    :global(html.js) .cap--intro h2 { font-size: 1.6rem; }
+    :global(html.js) .cap--intro p, :global(html.js) .cap p { font-size: 1rem; }
+    :global(html.js) h3 { font-size: 1.3rem; }
+    :global(html.js) .sys__dots { align-self: center; margin-block-start: 2px; }
+  }
 </style>

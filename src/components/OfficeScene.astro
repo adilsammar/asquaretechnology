@@ -9,7 +9,7 @@
 // scroll; the markup carries the frame at --j 1 (the calm office after the visitor left), stills their step's end.
 // tone: light (paper) | dark (dusk). mode: hero (complete + journey loop) | scroll | still (stages <= upto, no ambient).
 import logoMark from '../assets/brand/logo-mark.png';
-import { WALL, STAGES, STARTS, upto as uptoVars, journeySegment, CAR, CAR_MODEL, CAR_S, ROAD_EDGE, BAYS, LANE, STOP, DRIVE, PARKED, CAST, LOOP, POSES as PS, personAt, OPERATOR, beats, personCss } from '../lib/scene.js';
+import { WALL, STAGES, STARTS, upto as uptoVars, journeySegment, CAR, CAR_MODEL, CAR_S, ROAD_EDGE, BAYS, LANE, STOP, DRIVE, PARKED, CAST, LOOP, POSES as PS, personAt, OPERATOR, beats, personCss, VB } from '../lib/scene.js';
 interface Props { tone?: 'light' | 'dark'; mode?: 'hero' | 'scroll' | 'still'; upto?: number }
 const { tone = 'light', mode = 'hero', upto = 4 } = Astro.props;
 const still = mode === 'still';
@@ -19,7 +19,7 @@ const url = (s) => `url(#${id(s)})`;
 
 // ---------- projection ----------
 const U = 40, C = 0.866, OX = 410, OY = 196, H = 3.3, T = 0.25, CEIL = 4.1, TRAY = 3.55;
-const VB = [-100, 40, 1016, 712]; // viewBox: the floor plus the site at the lower left
+// VB (scene.js): the viewBox, the floor plus the site at the lower left; the scroll story's camera frames inside it
 const r1 = (v) => Math.round(v * 10) / 10;
 const P = (x, y, z = 0) => [r1(OX + (x - y) * U * C), r1(OY + ((x + y) * U) / 2 - z * U)];
 const S = (p) => P(...p).join(' ');

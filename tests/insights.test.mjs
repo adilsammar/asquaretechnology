@@ -4,11 +4,18 @@ const posts = [
   ['your-office-is-an-engineering-system', '/it-infrastructure-services/'],
   ['security-is-infrastructure', '/cctv-camera-installation/'],
   ['what-is-delayed-egress', '/best-biometric-access-control-system/'],
+  ['what-happens-on-a-site-survey', '/turnkey-workplace-technology-integrator/'],
+  ['what-a-good-meeting-room-av-setup-needs', '/conference-room-audio-video-setup/'],
+  ['what-an-amc-should-include', '/it-maintenance-amc/'],
+  ['fingerprint-card-or-mobile-access-control', '/best-biometric-access-control-system/'],
+  ['planning-business-wifi', '/networking-solutions/'],
+  ['cat6-vs-cat6a-vs-fibre', '/structured-cabling-services/'],
+  ['choosing-cctv-for-an-office-or-warehouse', '/cctv-camera-installation/'],
 ];
-test('/insights/ lists 3 posts newest first, one h1', () => {
+test('/insights/ lists 10 posts newest first, one h1', () => {
   const html = read('/insights/');
   assert.equal((html.match(/<h1/g) || []).length, 1);
-  const hrefs = [...html.matchAll(/href="\/insights\/([a-z-]+)\/"/g)].map((m) => m[1]);
+  const hrefs = [...html.matchAll(/href="\/insights\/([a-z0-9-]+)\/"/g)].map((m) => m[1]);
   assert.deepEqual([...new Set(hrefs)], posts.map((p) => p[0]));
   assert.ok(!html.includes('TODO(') && !html.includes('→'));
 });

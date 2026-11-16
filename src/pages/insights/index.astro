@@ -2,6 +2,8 @@
 import Layout from '../../components/Layout.astro';
 import Section from '../../components/Section.astro';
 import CableTag from '../../components/CableTag.astro';
+import Illus from '../../components/Illus.astro';
+import { illusFor } from '../../lib/illus.js';
 import { getInsights, fmtDate } from '../../lib/insights.js';
 import { bySlug } from '../../data/services.js';
 const posts = await getInsights();
@@ -24,6 +26,7 @@ const posts = await getInsights();
             </div>
             <h2><a class="link-u" href={`/insights/${p.id}/`}>{p.data.title}</a></h2>
             <p>{p.data.excerpt}</p>
+            <Illus theme={illusFor({ service: p.data.service })} tag={false} label="" />
           </article>
         </li>
       ))}
@@ -35,7 +38,10 @@ const posts = await getInsights();
   h1 { margin: 0; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; overflow-wrap: anywhere; }
   .lede { margin: 1.25rem 0 0; font-size: 1.25rem; max-inline-size: 46ch; color: var(--muted); }
   .list { list-style: none; margin: 0; padding: 0; display: grid; }
-  .card { padding-block: 2rem; border-block-start: 1px solid var(--rule); max-inline-size: 46rem; }
+  .card { padding-block: 2rem; border-block-start: 1px solid var(--rule); max-inline-size: 64rem; display: grid; grid-template-columns: minmax(0, 1fr) 240px; column-gap: 2.5rem; align-items: start; }
+  .card > :not(:global(.il)) { grid-column: 1; }
+  .card > :global(.il) { grid-column: 2; grid-row: 1 / span 3; aspect-ratio: 3 / 2; }
+  @media (max-width: 700px) { .card { grid-template-columns: minmax(0, 1fr); } .card > :global(.il) { grid-column: 1; grid-row: 1; margin-block-end: 1rem; aspect-ratio: 16 / 9; } }
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; color: var(--muted); font-size: 0.95rem; }
   .card h2 { margin: 1rem 0 0.5rem; font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1.2; overflow-wrap: anywhere; }
   .card h2 a { display: inline-block; padding-block: 0.25rem; }

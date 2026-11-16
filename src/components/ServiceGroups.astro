@@ -22,7 +22,7 @@ const photo = { it: 'network rack photo', security: 'CCTV installation photo', a
           ))}
         </ul>
       </div>
-      <div class="sg__media"><Placeholder note={photo[g.id]} /></div>
+      <div class="sg__media"><Placeholder note={photo[g.id]} group={g.id} /></div>
     </li>
   ))}
 </ul>

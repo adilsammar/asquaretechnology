@@ -62,8 +62,13 @@ const phoneIcon = 'M6.6 10.800a15 15 0 0 0 6.600 6.600l2.200-2.200a1 1 0 0 1 1-.
   });
 </script>
 <style>
-  .hdr { position: relative; z-index: 50; background: var(--paper); color: var(--ink); border-block-end: 1px solid var(--rule); }
-  .hdr--dark { position: absolute; inset-inline: 0; background: transparent; color: var(--on-dark); border-color: transparent; }
+  /* pinned header (--hdr-h tall). Over the dark hero it starts transparent and turns solid dusk once the page scrolls */
+  .hdr { position: sticky; inset-block-start: 0; z-index: 50; background: var(--paper); color: var(--ink); border-block-end: 1px solid var(--rule); }
+  .hdr--dark { position: fixed; inset-inline: 0; background: transparent; color: var(--on-dark); border-color: transparent; transition: background-color 0.25s, border-color 0.25s; }
+  :global(html.scrolled) .hdr--dark { background: var(--dusk-base); border-color: var(--dusk-slate); }
+  /* pages whose hero has its own CTAs: the header CTA appears once those have scrolled away (cta-client.js) */
+  .cta { transition: opacity 0.25s, visibility 0.25s, transform 0.25s; }
+  :global(html.js:has([data-hero-cta]):not(.cta-away)) .cta { opacity: 0; visibility: hidden; transform: translateY(-6px); }
   .hdr__in { position: relative; max-inline-size: var(--max); margin-inline: auto; padding: 14px var(--gutter); display: flex; align-items: center; gap: 1.25rem; }
   .logo { display: flex; align-items: center; gap: 10px; margin-inline-end: auto; color: inherit; text-decoration: none; font: 700 18px var(--font-display); font-stretch: 112%; min-block-size: 44px; }
   .logo__mark { display: grid; flex: none; }

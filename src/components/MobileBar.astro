@@ -15,6 +15,9 @@ import { contact } from '../data/facts.js';
   @media (max-width: 768px) {
     .mbar { display: flex; gap: 8px; position: sticky; inset-block-end: 0; z-index: 40; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--dusk-base); border-block-start: 1px solid var(--dusk-slate); }
     .mbar[hidden] { display: none; }
+    .mbar { transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.3s; }
+    /* the hero's own buttons are on screen: no second copy at the bottom (cta-client.js) */
+    :global(html.js:has([data-hero-cta]):not(.cta-away)) .mbar { transform: translateY(100%); visibility: hidden; }
     .mbar__a { flex: 1; display: grid; place-items: center; min-block-size: 48px; border-radius: var(--radius-btn); font: 600 1rem var(--font-body); text-decoration: none; }
     .mbar__a--cta { background: var(--grad-cta) border-box; color: var(--on-cta); }
     .mbar__a--wa { border: 2px solid var(--on-dark-muted); color: var(--on-dark); }

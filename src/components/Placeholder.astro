@@ -1,7 +1,10 @@
 ---
 import CableTag from './CableTag.astro';
-interface Props { note: string | { todo: string }; kind?: 'photo' | 'text' | 'logo' }
-const { note, kind = 'photo' } = Astro.props;
+import Illus from './Illus.astro';
+import { illusFor } from '../lib/illus.js';
+// kind photo: an animated illustration of the subject (Illus.astro) until the client's photos arrive
+interface Props { note: string | { todo: string }; kind?: 'photo' | 'text' | 'logo'; service?: string; group?: string }
+const { note, kind = 'photo', service, group } = Astro.props;
 // never leak the raw TODO( marker into the HTML
 const raw = typeof note === 'string' ? note : note.todo;
 const hadMarker = /TODO\(/i.test(raw);
@@ -9,12 +12,13 @@ let clean = raw.replace(/TODO\(\s*(client:)?\s*/gi, '');
 if (hadMarker) clean = clean.replace(/\)$/, '');
 clean = clean.trim();
 ---
-<div class={`ph ph--${kind}`} data-note={clean}>
-  <CableTag text={`Coming soon: ${clean}`} />
-</div>
+{kind === 'photo'
+  ? <div class="ph ph--illus" data-note={clean}><Illus theme={illusFor({ service, group, note: clean })} /></div>
+  : <div class={`ph ph--${kind}`} data-note={clean}><CableTag text={`Coming soon: ${clean}`} /></div>}
 <style>
   .ph { display: grid; place-items: center; padding: 1.5rem; border-radius: var(--radius-media); border: 1px dashed var(--aqua); background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--aqua) 35%, transparent) 0 8px, transparent 8px 16px); }
-  .ph--photo { aspect-ratio: 4 / 3; }
+  .ph--illus { display: block; padding: 0; border: 0; background: none; aspect-ratio: 4 / 3; }
+  .ph--illus > :global(.il) { inline-size: 100%; block-size: 100%; }
   .ph--logo { aspect-ratio: 3 / 2; padding: 0.75rem; }
   .ph--text { min-block-size: 3rem; padding: 0.75rem 1rem; justify-items: start; }
 </style>

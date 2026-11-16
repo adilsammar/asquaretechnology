@@ -9,7 +9,7 @@
 // scroll; the markup carries the frame at --j 1 (the calm office after the visitor left), stills their step's end.
 // tone: light (paper) | dark (dusk). mode: hero (complete + journey loop) | scroll | still (stages <= upto, no ambient).
 import logoMark from '../assets/brand/logo-mark.png';
-import { WALL, STAGES, STARTS, upto as uptoVars, journeySegment, CAR, BAYS, LANE, STOP, DRIVE, PARKED, CAST, LOOP, POSES as PS, personAt, OPERATOR, beats, personCss } from '../lib/scene.js';
+import { WALL, STAGES, STARTS, upto as uptoVars, journeySegment, CAR, CAR_MODEL, CAR_S, ROAD_EDGE, BAYS, LANE, STOP, DRIVE, PARKED, CAST, LOOP, POSES as PS, personAt, OPERATOR, beats, personCss } from '../lib/scene.js';
 interface Props { tone?: 'light' | 'dark'; mode?: 'hero' | 'scroll' | 'still'; upto?: number }
 const { tone = 'light', mode = 'hero', upto = 4 } = Astro.props;
 const still = mode === 'still';
@@ -72,7 +72,8 @@ const prism = (pal, prof, y0, y1) => {
   }).join('') + `<path${st(`--${pal}-l`)} d="${poly(...prof.map(([x, z]) => [x, y1, z]))}"/>`;
 };
 // hatchback heading +x, rear-left-bottom corner at the origin (CL long, CW wide)
-const { L: CL, W: CW } = CAR;
+const { L: CL, W: CW } = CAR_MODEL; // drawn full size; scaled() shrinks each car to CAR on the ground
+const scaled = ([x, y], body) => `<g transform="translate(${x} ${y}) scale(${CAR_S}) translate(${-x} ${-y})">${body}</g>`;
 const fill = (v, extra = '') => ` style="fill:var(${v})${extra}"`;
 const car = face('z', [0, 0, 0], `<rect x="-5" y="-4" width="${CL * U + 10}" height="${CW * U + 8}" rx="10"${fill('--ao')}/>`) +
   prism('v', [[0, 0.16], [CL, 0.16], [CL, 0.42], [CL - 0.2, 0.58], [0.04, 0.62], [0, 0.56]], 0, CW) +
@@ -182,13 +183,13 @@ shell += face('z', [0, 0, 0], [[0.55, 0.25, 1.3, 1.5], [3.9, 4.4, 6.1, 2], [10.9
   .map(([x, y, w, d]) => rect((x + 0.04) * U, (y + 0.04) * U, (w + 0.14) * U, (d + 0.14) * U, 'ao', ' rx="6"')).join(''));
 // site (y > 10, below the floor line, so it never overlaps the room): plinth with a 2-lane road off the left edge,
 // a raised pavement, an entry lane that turns into 2 parallel bays past the barrier; local px from (XL, 10)
-const GZ = -0.3, XL = -0.7, XR = 12.4, YF = 13.5, KB = GZ + 0.12, BAR = 2.6;
+const GZ = -0.3, XL = -0.7, XR = 12.4, YF = 14.3, KB = GZ + 0.12, BAR = 2.6, EDGE = ROAD_EDGE; // EDGE: the road's front kerb line
 const SW = (XR - XL) * U, ax = (x) => r1((x - XL) * U);
 shell += g('rd', bx(XL, 10, GZ - 0.25, XR - XL, YF - 10, 0.25)) + face('z', [XL, 10, GZ],
-  path(`M0 76H${ax(BAR)}`, 'mk dash') + path(`M${ax(BAR)} 76H${SW}M0 134H${SW}`, 'mk') +
+  path(`M0 76H${ax(BAR)}`, 'mk dash') + path(`M${ax(BAR)} 76H${SW}M0 ${r1((EDGE - 10) * U)}H${SW}`, 'mk') +
   path(BAYS.map((x) => `M${ax(x)} 18V76`).join(''), 'mk') + rect(ax(STOP), 18, 3, 58, 'mk-f')) +
   g('pv', bx(XL, 10, GZ, XR - XL, 0.45, 0.12)) + face('z', [XL, 10, KB], `<rect width="${SW}" height="18" fill="${url('tiles')}"/>`) +
-  `<path d="${poly([XL - 2.5, 10.45, GZ], [XL, 10.45, GZ], [XL, 13.35, GZ], [XL - 2.5, 13.35, GZ])}" fill="${url('fadeR')}"/>` +
+  `<path d="${poly([XL - 2.5, 10.45, GZ], [XL, 10.45, GZ], [XL, EDGE, GZ], [XL - 2.5, EDGE, GZ])}" fill="${url('fadeR')}"/>` +
   `<path class="mk dash" d="${pl([XL - 2.5, 11.9, GZ], [XL, 11.9, GZ])}" stroke="${url('fadeM')}"/>`;
 const ground = shell; // floor + site; the live-zone glows go on top of this, under the room
 shell = '';
@@ -426,10 +427,10 @@ const ptz = g('e', bx(0.05, 10, 3.12, 0.1, 0.55, 0.07) + bx(0.05, 10.45, 3.04, 0
   `<ellipse cy="-8.8" rx="9.8" ry="5.7"${st('--d-t')}/><path${st('--smoke')} d="M-8 1a8 8 0 0 0 16 0Z"/><circle cx="2.4" cy="5.6" r="1.7"${fill('--ink')}/></g>`;
 // median island on the lane divider: barrier column (boom across the entry lane), lighting pole with the ANPR camera
 // aimed back at the stop line. It sits in front of the entry lane, so it paints after the car.
-const boomArm = (cls) => `<g class="${cls}"><rect class="bm" y="-1.7" width="56" height="3.4" rx="1.2"/>` + [10, 26, 42].map((x) => rect(x, -1.7, 8, 3.4, 'bm-s')).join('') + '<circle class="bm-hub" r="2.6"/></g>';
+const boomArm = (cls, len = 56) => `<g class="${cls}"><rect class="bm" y="-1.7" width="${len}" height="3.4" rx="1.2"/>` + Array.from({ length: Math.round(len / 16) - 1 }, (_, i) => rect(10 + i * 16, -1.7, 8, 3.4, 'bm-s')).join('') + '<circle class="bm-hub" r="2.6"/></g>';
 const island = g('pv', bx(1.9, 11.82, GZ, 2.0, 0.36, 0.12)) + g('e k', bx(2.45, 11.88, KB, 0.3, 0.3, 0.85)) +
   // two booms on the one column: the entry arm over the entry lane, the exit arm (mirrored) over the exit lane
-  face('x', [BAR, 11.88, KB + 0.72], boomArm('boom')) + face('x', [BAR, 12.18, KB + 0.72], `<g transform="scale(-1 1)">${boomArm('boom boom2')}</g>`) +
+  face('x', [BAR, 11.88, KB + 0.72], boomArm('boom')) + face('x', [BAR, 12.18, KB + 0.72], `<g transform="scale(-1 1)">${boomArm('boom boom2', r1((EDGE - 12.18 + 0.02) * U))}</g>`) +
   g('e', bx(3.6, 11.95, KB, 0.1, 0.1, 3.0) + bx(3.6, 12.05, 2.78, 0.1, 0.5, 0.05) + bx(3.53, 12.4, 2.7, 0.24, 0.32, 0.08)) +
   face('z', [3.53, 12.4, 2.7], '<rect class="lamp" x="2" y="2" width="5.6" height="8.8" rx="1"/>') +
   g('d k', bx(3.2, 11.98, 1.15, 0.4, 0.2, 0.18) + bx(3.16, 11.96, 1.33, 0.48, 0.24, 0.035)) +
@@ -438,24 +439,25 @@ let perimeter = g('cones pcones', cone([[0.17, 10.6, 2.0], [-0.6, 12.9, GZ], [1.
   cone([[0.1, 10.5, 2.66], [4.4, 10.5, GZ], [5.6, 12.6, GZ]], 1, 'pan') + cone([[3.2, 12.08, 1.24], [1.4, 10.6, GZ], [1.3, 11.8, GZ]], 2, 'fixed anpr') +
   cone([[3.2, 12.08, 1.24], [1.4, 10.6, GZ], [1.3, 11.8, GZ]], 2, 'anpr-hot') +
   // the exit lane's ANPR camera looks along the lane toward the car park
-  cone([[4.1, 12.1, 1.24], [6.4, 12.25, GZ], [6.2, 13.3, GZ]], 3, 'fixed') + cone([[4.1, 12.1, 1.24], [6.4, 12.25, GZ], [6.2, 13.3, GZ]], 3, 'anpr-out') +
+  cone([[4.1, 12.1, 1.24], [6.4, 12.25, GZ], [6.2, EDGE - 0.1, GZ]], 3, 'fixed') + cone([[4.1, 12.1, 1.24], [6.4, 12.25, GZ], [6.2, EDGE - 0.1, GZ]], 3, 'anpr-out') +
   // the PTZ follows the visitor along the pavement (beat 5): aimed in CSS at the figure's feet
   `<g transform="translate(${P(0.1, 10.5, 2.66).join(' ')})"><path class="follow" d="M0 0L200 -24Q213 0 200 24Z"/></g>`, ` ${jvar('fol fa fs scan scan2')}`);
 perimeter += g('pdev', g('dev-wall', outdoor) + g('dev-wall', ptz));
 // the visitor's car, drawn at rear x = 0 in the approach line; CSS drives it along the lane (--cx), pulls it in to the
 // kerb (--cy) and works the headlights, the driver's door, the indicators and the plate scan
-const CY = LANE, [dx0, dy0] = P(0, CY, GZ), [pvx, pvy] = P(CL / 2, CY + CW / 2, GZ + 0.5);
+const CY = LANE, [dx0, dy0] = P(0, CY, GZ), [pvx, pvy] = P(CAR.L / 2, CY + CAR.W / 2, GZ + 0.5 * CAR_S);
 const carFront = (body) => face('x', [CL, CY + CW, GZ + 0.42], body), carSide = (x, z, body) => face('y', [x, CY + CW, GZ + z], body);
 perimeter += `<g class="drive" ${jvar('cx cy cr ca hl dr ind psx pso tko tks', `transform-origin:${pvx}px ${pvy}px`)}>` +
+  scaled([dx0, dy0], '' +
   `<path class="beam" d="${poly([CL, CY + 0.15, GZ], [CL, CY + 1.05, GZ], [CL + 2.8, CY + 1.55, GZ], [CL + 2.8, CY - 0.35, GZ])}" fill="${url('beam')}"/>` +
   `<g style="--edge-s:var(--line)">${use('car', 0, CY, GZ)}</g>` +
   carSide(1.05, 0.95, rect(0, 0, 33, 30, 'dgap')) + face('x', [1.88, CY + CW, GZ + 0.95], '<g class="dopen"><path class="dp" d="M0 12H-34V30H0Z"/><path class="dw" d="M0 0L-26 2.5L-34 12H0Z"/></g>') +
   carSide(0, 0.42, rect(0, 0, 5, 3, 'ind') + rect(CL * U - 5, 0, 5, 3, 'ind')) +
   carFront(`<ellipse class="lamp-on" cx="6.5" cy="2.8" rx="9" ry="5" fill="${url('halo')}"/><ellipse class="lamp-on" cx="41.5" cy="2.8" rx="9" ry="5" fill="${url('halo')}"/>` +
     rect(0, 0, 2.4, 3.4, 'ind') + rect(45.6, 0, 2.4, 3.4, 'ind') + rect(15, 4, 1.6, 6.6, 'pscan')) +
-  `<g transform="translate(${dx0} ${dy0})"><path class="trk" d="M-49 -28V-42H-35M94 -42H108V-28M108 75V89H94M-35 89H-49V75"/></g></g>`;
+  `<g transform="translate(${dx0} ${dy0})"><path class="trk" d="M-49 -28V-42H-35M94 -42H108V-28M108 75V89H94M-35 89H-49V75"/></g>`) + '</g>';
 // the car already parked in the far bay sits nearer the viewer than the visitor's car (larger x), so it paints after it
-perimeter += g('pdev', `<g style="--v-t:var(--f-t);--v-l:var(--f-l);--v-r:var(--f-r);--edge-s:var(--line)">${use('car', ...PARKED, GZ)}</g>`);
+perimeter += g('pdev', `<g style="--v-t:var(--f-t);--v-l:var(--f-l);--v-r:var(--f-r);--edge-s:var(--line)">${scaled(P(...PARKED, GZ), use('car', ...PARKED, GZ))}</g>`);
 // the visitor on the road and pavement (tracked by the outdoor cameras), then the barrier island in front of them
 const [tkx, tky] = P(3.4, 12.08, 1.78);
 perimeter += people('a', (w) => w === 'V' ? `<path class="ptrk" ${jvar('ptrk')} transform="translate(${OX} ${OY})" d="M-16 -66V-78H-4M4 -78H16V-66M16 -6V6H4M-4 6H-16V-6"/>` : '') +

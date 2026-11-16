@@ -37,7 +37,11 @@ export const heroJourney = (ms) => ((ms / 1000) % (LOOP + TAIL)) / LOOP;
 // corner on the lane line y = LANE) and the car already parked in the far bay. In the iso view cars in one row overlap
 // unless the ground gap beats their height, so they park 1.4u apart: their drawn silhouettes keep a strip of ground
 // between them (tested). The .drive CSS reads DRIVE through inline vars.
-export const CAR = { L: 2.8, W: 1.2, H: 1.05 };
+// CAR_MODEL is the size the car is drawn at; every car on screen is scaled by CAR_S about its rear-left corner
+// (the drive out: about its centre), so CAR is the size it takes up on the ground. A smaller car turns more easily
+// across the two lanes.
+export const CAR_MODEL = { L: 2.8, W: 1.2, H: 1.05 }, CAR_S = 0.8;
+export const CAR = { L: CAR_MODEL.L * CAR_S, W: CAR_MODEL.W * CAR_S, H: CAR_MODEL.H * CAR_S };
 export const BAYS = [5.1, 8.7, 12.3];
 export const LANE = 10.6, STOP = 2.38; // the front stops on the stop line
 export const DRIVE = { from: -5.2, stop: STOP - CAR.L, rest: 5.2, pull: -0.1 };
@@ -54,26 +58,36 @@ export function carAt(j) {
   const x = from + (stop - from) * c1 * (2 - c1) + (rest - stop) * smooth(c2);
   return { x, y: LANE + pull * smooth(cn), yaw: -6 * Math.min(cn, 1 - cn), a: j * LOOP >= CAR_SWAP ? 0 : clamp01((x + 4.6) / 1.2) };
 }
-// The drive out (§9.4 beat 13): from the bay, a tight U-turn across both lanes into the exit lane, a stop at the exit
-// barrier (ANPR read, boom up), then off the drawing's left edge. Keys [hero s, centre x, centre y, heading deg],
-// chosen so the body stays on the road (corners within ~0.1u of the kerbs) and clear of the parked car; Catmull-Rom
-// in time between them, at rest on the stop keys (eased), heading eased key to key.
-export const OUT_KEYS = [[40.9, 6.6, 11.1, 0], [41.9, 5.3, 11.1, 0], // backs straight out first: the turn then swings clear of the parked car
-  [42.5, 5.95, 11.55, 22], [42.95, 6.45, 11.88, 55], [43.35, 6.65, 11.92, 90], [43.75, 6.5, 11.95, 125],
-  [44.15, 6.0, 12.2, 155], [44.5, 5.45, 12.5, 172], [44.85, 4.9, 12.77, 180], [45.3, 4.35, 12.77, 180], [45.95, 4.35, 12.77, 180], [47.6, -6.5, 12.77, 180]];
-const OUT_STOPS = new Set([0, 1, 9, 10]);
+// The drive out (§9.4 beat 13): it backs straight out of the bay, then drives one continuous move (easing in and
+// out) round a smooth U-turn across both lanes into the exit lane and on to the exit barrier (ANPR read, boom up),
+// then pulls away off the drawing's left edge. The heading always follows the direction of travel, so the car turns
+// smoothly instead of rotating key to key. Centre x, y (u); heading deg (0 = +x).
+export const ROAD_EDGE = 14.3; // the road's front kerb (exit lane 12.18 - 14.3, wide enough to turn in)
+const OUT_Y0 = LANE + DRIVE.pull + CAR.W / 2, OUT_X0 = DRIVE.rest + CAR.L / 2;
+export const EXIT = { t0: 40.9, back: 41.9, stop: 45.3, go: 45.95, t1: 47.9, xr: OUT_X0 - 0.3, xs: 2.95 + CAR.L / 2, xe: -6.5 };
+// The path is a steering point AXLE behind the centre (as on a real car the rear follows inside the front): a half
+// circle across both lanes, then straight on to the barrier. Constant turning rate, heading = direction of travel.
+const AXLE = 0.5, R = 1.08, OUT_Y1 = OUT_Y0 + 2 * R;
+const TURN = (() => { // polyline with cumulative length
+  const x0 = EXIT.xr - AXLE, cy = OUT_Y0 + R, pts = [];
+  for (let i = 0; i <= 90; i++) { const a = (Math.PI * i) / 90; pts.push([x0 + R * Math.sin(a), cy - R * Math.cos(a)]); }
+  pts.push([EXIT.xs + AXLE, OUT_Y1]);
+  const len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  return { pts, len };
+})();
+const along = (d) => { // the car's centre and heading at distance d along TURN (the point is AXLE behind the centre)
+  const { pts, len } = TURN; let i = 1; while (i < len.length - 1 && len[i] < d) i++;
+  const [A, B] = [pts[i - 1], pts[i]], k = clamp01((d - len[i - 1]) / (len[i] - len[i - 1] || 1));
+  const r = Math.atan2(B[1] - A[1], B[0] - A[0]);
+  return { x: A[0] + (B[0] - A[0]) * k + AXLE * Math.cos(r), y: A[1] + (B[1] - A[1]) * k + AXLE * Math.sin(r), h: (r * 180) / Math.PI };
+};
 export function carOut(t) {
-  const K = OUT_KEYS, n = K.length - 1;
-  if (t < K[0][0] - 0.4 || t > K[n][0]) return null;
-  const i = Math.min(n - 1, Math.max(0, K.findIndex((k, q) => q < n && t < K[q + 1][0])));
-  const [t0, x0, y0, h0] = K[i], [t1, x1, y1, h1] = K[i + 1], dt = t1 - t0;
-  const u = clamp01((t - t0) / dt);
-  const tan = (q) => (OUT_STOPS.has(q) || q === n ? [0, 0] : [0, 1].map((c) => ((K[q + 1][c + 1] - K[q - 1][c + 1]) / (K[q + 1][0] - K[q - 1][0])) * dt));
-  const [m0, m1] = [tan(i), tan(i + 1)];
-  const uu = i === n - 1 ? u * u : u; // pulling away from the barrier: accelerating
-  const u2 = uu * uu, u3 = u2 * uu, H = [2 * u3 - 3 * u2 + 1, u3 - 2 * u2 + uu, -2 * u3 + 3 * u2, u3 - u2];
-  const [x, y] = [[x0, x1], [y0, y1]].map(([p0, p1], c) => H[0] * p0 + H[1] * m0[c] + H[2] * p1 + H[3] * (i === n - 1 ? 0 : m1[c]));
-  return { x, y, h: h0 + (h1 - h0) * smooth(u), a: clamp01((x + 4.2) / 1.4) };
+  if (t < EXIT.t0 - 0.4 || t > EXIT.t1) return null;
+  let p;
+  if (t < EXIT.back) p = { x: OUT_X0 + (EXIT.xr - OUT_X0) * smooth(clamp01((t - EXIT.t0) / (EXIT.back - EXIT.t0))), y: OUT_Y0, h: 0 };
+  else if (t < EXIT.go) p = along(TURN.len.at(-1) * smooth(clamp01((t - EXIT.back) / (EXIT.stop - EXIT.back))));
+  else { const u = (t - EXIT.go) / (EXIT.t1 - EXIT.go); p = { x: EXIT.xs + (EXIT.xe - EXIT.xs) * u * u, y: OUT_Y1, h: 180 }; } // pulling away: accelerating
+  return { ...p, a: clamp01((p.x + 4.2) / 1.4) };
 }
 
 // Scroll smoothing (scroll mode): the displayed progress chases the scroll position, easing out (time constant tau, ms)
@@ -338,11 +352,11 @@ export const personCss = (st) => `transform:translate(${px((st.x - st.y) * 34.64
 // by where they face, as there; lamps: headlights on the front when it shows, tail lights on the back.
 const CU = 40, CC = 0.866;
 const iso = (x, y, z = 0) => [(x - y) * CU * CC, ((x + y) * CU) / 2 - z * CU];
-const BODY = [[0, 0.16], [CAR.L, 0.16], [CAR.L, 0.42], [CAR.L - 0.2, 0.58], [0.04, 0.62], [0, 0.56]];
+const BODY = [[0, 0.16], [CAR_MODEL.L, 0.16], [CAR_MODEL.L, 0.42], [CAR_MODEL.L - 0.2, 0.58], [0.04, 0.62], [0, 0.56]];
 const CABIN = [[0.1, 0.6], [2.04, 0.6], [1.52, 1.04], [0.28, 1.05]];
 const sty = (v) => ` style="fill:var(${v});stroke:var(--edge-s, var(--line));stroke-width:.7;stroke-linejoin:round"`;
 export function carSvg(h, { lights = 0, track = 0 } = {}) {
-  const a = (h * Math.PI) / 180, co = Math.cos(a), si = Math.sin(a), { L, W } = CAR;
+  const a = (h * Math.PI) / 180, co = Math.cos(a), si = Math.sin(a), { L, W } = CAR_MODEL; // drawn full size, scaled by CAR_S on screen
   const w = (x, y, z) => iso((x - L / 2) * co - (y - W / 2) * si, (x - L / 2) * si + (y - W / 2) * co, z); // car-local -> px
   const poly = (pts) => `M${pts.map((p) => w(...p).map((v) => v.toFixed(1)).join(' ')).join('L')}Z`;
   const vis = (nx, ny, nz) => nx + ny + nz > 1e-6;

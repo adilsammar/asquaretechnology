@@ -1,6 +1,5 @@
 ---
-// Office cards (About + Contact). Hours and map are client TODOs, shown as Placeholders.
-import Placeholder from './Placeholder.astro';
+// Office cards (About + Contact). Hours: appointment wording until the client sends hours; map: Maps search on the address.
 import { offices } from '../data/facts.js';
 ---
 <ul class="oc">
@@ -9,8 +8,8 @@ import { offices } from '../data/facts.js';
       <h3>{o.label}</h3>
       <p>{o.address}</p>
       <p><a href={`tel:${o.tel}`}>{o.phone}</a></p>
-      <div class="oc__ph"><Placeholder kind="text" note={o.hours} /></div>
-      <div class="oc__ph"><Placeholder kind="text" note={o.map} /></div>
+      <p>{o.hours}</p>
+      <p><a href={o.map} target="_blank" rel="noopener">Open in Google Maps</a></p>
     </li>
   ))}
 </ul>
@@ -20,5 +19,4 @@ import { offices } from '../data/facts.js';
   h3 { margin: 0 0 0.5rem; }
   p { margin: 0.35rem 0 0; color: var(--muted); }
   a { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--ink); font-weight: 600; text-underline-offset: 3px; text-decoration-color: var(--link-underline); }
-  .oc__ph { margin-block-start: 0.75rem; }
 </style>

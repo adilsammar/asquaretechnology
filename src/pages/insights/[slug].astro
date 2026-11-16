@@ -4,6 +4,8 @@ import Breadcrumb from '../../components/Breadcrumb.astro';
 import Section from '../../components/Section.astro';
 import Button from '../../components/Button.astro';
 import CableTag from '../../components/CableTag.astro';
+import Illus from '../../components/Illus.astro';
+import { illusFor } from '../../lib/illus.js';
 import { render } from 'astro:content';
 import { getInsights, fmtDate } from '../../lib/insights.js';
 import { bySlug } from '../../data/services.js';
@@ -35,6 +37,7 @@ const schema = {
         <time datetime={iso}>{fmtDate(d.date)}</time>
         <span>By {d.author}</span>
       </p>
+      <Illus theme={illusFor({ service: d.service })} tag={false} />
     </div>
   </Section>
   <Section tone="white">
@@ -50,6 +53,8 @@ const schema = {
 </Layout>
 <style>
   .hero { padding-block-start: 76px; }
+  .hero > :global(.il) { margin-block-start: 2rem; aspect-ratio: 21 / 9; max-inline-size: 60rem; }
+  @media (max-width: 700px) { .hero > :global(.il) { aspect-ratio: 16 / 10; } }
   h1 { margin: 0; font-stretch: 118%; line-height: 1.1; letter-spacing: -0.02em; max-inline-size: 22ch; overflow-wrap: anywhere; font-size: clamp(2rem, 4.5vw, 3.25rem); }
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; margin: 1.5rem 0 0; color: var(--muted); }
   .tag { display: inline-flex; align-items: center; min-block-size: 44px; text-decoration: none; }

@@ -1,17 +1,65 @@
 ---
 import Layout from '../components/Layout.astro';
 import Section from '../components/Section.astro';
-import Placeholder from '../components/Placeholder.astro';
+import { company, contact } from '../data/facts.js';
 ---
 <Layout title="Terms of Service | Asquare Technologies" description="The terms that apply to using the Asquare Technologies website and requesting a site survey for networks, CCTV, door access, meeting rooms and screens." path="/terms/" noindex>
   <Section reveal={false}>
     <div class="legal">
       <h1>Terms of Service</h1>
-      <Placeholder kind="text" note="terms of service text" />
+      <p class="updated">Last updated: 16 November 2026</p>
+
+      <p>These terms apply to your use of this website, run by {company.name} ("we", "us"). By using the website, you agree to them. If you do not agree, please do not use the website.</p>
+
+      <h2>About this website</h2>
+      <p>This website gives general information about our services in IT infrastructure, networking, structured cabling, CCTV, access control, audio-visual systems, LED screens and workplace technology, and lets you contact us or request a site survey.</p>
+
+      <h2>Information on this website</h2>
+      <p>We try to keep the information on this website accurate and up to date, but it is provided for general information only. Our articles and guides explain technology in general terms and are not professional advice for your specific site. Rules for buildings, fire and life safety, data protection and security systems vary by location, so always check what applies to your premises.</p>
+      <p>Service descriptions, equipment and brands mentioned on this website are examples. What we supply for a project depends on the site survey and the agreed proposal.</p>
+
+      <h2>Enquiries, surveys and quotes</h2>
+      <p>Sending an enquiry or requesting a site survey does not create a contract. Any work we carry out is covered by a separate written proposal, quote or agreement, which sets out the scope, price, timeline, warranty and payment terms. If anything in that document differs from this website, the written proposal or agreement applies.</p>
+
+      <h2>Using the website</h2>
+      <p>You agree not to:</p>
+      <ul>
+        <li>Use the website in a way that breaks the law or harms us or anyone else.</li>
+        <li>Try to gain unauthorised access to the website, its servers or any connected systems.</li>
+        <li>Send false, misleading or harmful information through the enquiry form or other contact channels.</li>
+        <li>Copy large parts of the website for commercial use without our written permission.</li>
+      </ul>
+
+      <h2>Intellectual property</h2>
+      <p>The text, design, illustrations and logo on this website belong to {company.name} or are used with permission. Client logos and brand names shown on this website belong to their owners. Showing a brand name or logo means we install or work with that brand's products, and does not mean a formal partnership unless we say so.</p>
+
+      <h2>Links to other websites</h2>
+      <p>This website links to other services, such as WhatsApp, Google Maps, LinkedIn and Instagram. We are not responsible for the content or privacy practices of those websites. Their own terms apply when you use them.</p>
+
+      <h2>Limitation of liability</h2>
+      <p>The website is provided "as is". To the extent the law allows, we are not liable for any loss that comes from using, or not being able to use, this website or from relying on its general information. Nothing in these terms limits any liability that cannot be limited by law.</p>
+
+      <h2>Privacy</h2>
+      <p>How we handle the personal information you share with us is explained in our <a href="/privacy-policy/">Privacy Policy</a>.</p>
+
+      <h2>Governing law</h2>
+      <p>These terms are governed by the laws of the United Arab Emirates as applied in the Emirate of Sharjah. If you are a consumer in Canada, you also keep any rights you have under the laws of your province.</p>
+
+      <h2>Changes to these terms</h2>
+      <p>We may update these terms from time to time. The date at the top of this page shows when they were last changed.</p>
+
+      <h2>Contact us</h2>
+      <p>For any question about these terms, email <a href={`mailto:${contact.email}`}>{contact.email}</a> or call <a href={`tel:${contact.telUae}`}>{contact.phoneUae}</a> (UAE) or <a href={`tel:${contact.telCa}`}>{contact.phoneCa}</a> (Canada).</p>
     </div>
   </Section>
 </Layout>
 <style>
-  .legal { padding-block-start: 76px; }
-  h1 { margin: 0 0 1.5rem; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; }
+  .legal { padding-block-start: 76px; max-inline-size: 68ch; font: 400 18px / 1.6 var(--font-body); }
+  h1 { margin: 0 0 0.75rem; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; }
+  .updated { color: var(--muted); margin: 0 0 2rem; }
+  h2 { margin: 2.5rem 0 0.75rem; font-size: clamp(1.4rem, 2.4vw, 1.75rem); line-height: 1.2; }
+  p, ul { margin: 0 0 1.1rem; }
+  ul { padding-inline-start: 1.4rem; }
+  li { margin-block-end: 0.4rem; }
+  a { color: var(--ink); font-weight: 600; text-decoration-color: var(--link-underline); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 </style>

@@ -1,7 +1,8 @@
 ---
 // "Your office is one system": a sticky office scene built stage by stage as you scroll, beside 6 steps
-// (desktop, 420vh, scripted by scene-client.js). Mobile (<= 768px): no pinning; each step shows a still of the
-// scene built up to that stage, with that stage lit.
+// (desktop, 420vh, scripted by scene-client.js). Mobile (<= 768px): the scene pins under the header and the steps
+// scroll up beneath it, same story. Reduced motion or no JS on mobile: each step shows a still of the scene built up
+// to that stage, with that stage lit.
 import OfficeScene from './OfficeScene.astro';
 import CableTag from './CableTag.astro';
 // callouts over the scene, in % of the scene viewBox (-100 40 1016 712), from OfficeScene's projection.
@@ -111,7 +112,7 @@ const steps = [
     display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 4rem);
     block-size: 420vh;
   }
-  .sys__stage { position: sticky; inset-block-start: 0; block-size: 100svh; display: flex; align-items: center; }
+  .sys__stage { position: sticky; inset-block-start: var(--hdr-h); block-size: calc(100svh - var(--hdr-h)); display: flex; align-items: center; }
   .sys__scene { position: relative; inline-size: 100%; max-inline-size: calc(88svh * 1016 / 712); margin-inline: auto; }
   .sys__tag { position: absolute; pointer-events: none; }
   .sys.is-ready .sys__tag { transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
@@ -165,6 +166,24 @@ const steps = [
     .step { min-block-size: 0; }
     .step__drawing { display: block; position: relative; max-inline-size: 520px; margin-block-end: 8px; }
     .step__drawing .sys__count > span { font-size: 0.6875rem; }
+  }
+  /* mobile with motion: the live scene pins under the header (above the steps, which scroll up beneath it) */
+  @media (max-width: 768px) and (prefers-reduced-motion: no-preference) {
+    :global(html.js) .sys__in { display: flex; flex-direction: column; }
+    :global(html.js) .sys__copy { display: contents; }
+    :global(html.js) .sys__intro { order: -1; }
+    :global(html.js) .sys__stage {
+      display: block; position: sticky; inset-block-start: var(--hdr-h); z-index: 2; block-size: auto;
+      margin-inline: calc(-1 * var(--gutter)); margin-block-start: 24px; padding: 8px var(--gutter) 12px;
+      background: var(--paper); box-shadow: 0 10px 14px -12px color-mix(in srgb, var(--ink) 30%, transparent);
+    }
+    :global(html.js) .sys__tag { display: none; }
+    :global(html.js) .sys__stage .sys__count > span { font-size: 0.6875rem; }
+    :global(html.js) .step__drawing { display: none; }
+    :global(html.js) .sys__steps { gap: 0; margin-block-start: 8px; padding-block-end: 30svh; }
+    :global(html.js) .step { min-block-size: 58svh; justify-content: flex-start; padding-block-start: 20px; }
+    :global(html.js) .step h3 { transition: color 0.3s ease; }
+    :global(html.js) .sys:has(.step.is-on) .step:not(.is-on) h3 { color: var(--muted); }
   }
   @media (max-width: 480px) { .sys__in { padding-inline: 16px; } }
 </style>

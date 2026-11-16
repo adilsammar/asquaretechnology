@@ -1,6 +1,6 @@
 // Office scene (OfficeScene.astro): scroll-scrubs the "one system" scene, pauses ambient motion off screen and runs
 // the hero's visitor journey, restarting it at beat 1 whenever it comes back into view.
-import { STAGES, stageProgress, activeStage, journeySegment, journeyLabels, heroJourney, approach, scrollRate, SMOOTH, LOOP, personAt, personCss, beats, carOut, carSvg } from '../lib/scene.js';
+import { STARTS, STAGES, stageProgress, activeStage, journeySegment, journeyLabels, heroJourney, approach, scrollRate, SMOOTH, LOOP, personAt, personCss, beats, carOut, carSvg, CAR_S } from '../lib/scene.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 // One frame of the journey at --j (§9.6): each beat value (scene.js beats()) is written only on the elements that
@@ -32,7 +32,7 @@ const journeyOf = (svg) => {
     const lights = Math.min(1, Math.max(0, (t - 40.75) / 0.2)), track = Math.min(1, Math.max(0, Math.min((t - 40.95) / 0.3, (47.4 - t) / 0.3)));
     const key = `${out.h.toFixed(1)}|${lights.toFixed(1)}|${track.toFixed(2)}`;
     if (key !== carKey) { carKey = key; car.innerHTML = carSvg(out.h, { lights, track }); }
-    put(car, `transform:translate(${(410 + (out.x - out.y) * 34.64).toFixed(1)}px,${(196 + (out.x + out.y) * 20 + 12).toFixed(1)}px);opacity:${out.a.toFixed(3)}`);
+    put(car, `transform:translate(${(410 + (out.x - out.y) * 34.64).toFixed(1)}px,${(196 + (out.x + out.y) * 20 + 12).toFixed(1)}px) scale(${CAR_S});opacity:${out.a.toFixed(3)}`);
   };
 };
 
@@ -113,11 +113,24 @@ if (svg) {
     [...groups, ...live, count, rec, exit].forEach((el) => el.classList.remove('is-live', 'is-on', 'is-off', 'is-out'));
     last = cur = null;
   };
+  // mobile: the scene pins under the header and the steps scroll up beneath it. p follows the step at the reading
+  // line (40% down the space under the scene): its top starts its stage window, the next step's top ends it.
+  const stage = sec.querySelector('.sys__stage'), stepEls = [...sec.querySelectorAll('.step')];
+  const narrowTarget = () => {
+    const s = stage.getBoundingClientRect(), y = s.bottom + (innerHeight - s.bottom) * 0.4;
+    const tops = stepEls.map((el) => el.getBoundingClientRect().top), end = stepEls.at(-1).getBoundingClientRect().bottom;
+    if (y < tops[0]) return STARTS[0] * Math.max(0, 1 - (tops[0] - y) / (innerHeight * 0.3));
+    for (let i = 0; i < tops.length; i++) {
+      const b = tops[i + 1] ?? end;
+      if (y < b) return STARTS[i] + (STARTS[i + 1] - STARTS[i]) * (y - tops[i]) / (b - tops[i]);
+    }
+    return 1;
+  };
   const tick = (now) => {
     loop = 0;
-    if (still.matches || !wide.matches) return; // static complete scene (inline defaults); mobile uses the stills
+    if (still.matches) return; // static complete scene (inline defaults); reduced motion on mobile shows the stills
     const r = sec.getBoundingClientRect();
-    const target = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+    const target = wide.matches ? Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))) : narrowTarget();
     // first frame, or off screen: jump straight to the target (and stop) instead of replaying the story unseen
     if (cur == null || r.bottom <= 0 || r.top >= innerHeight) cur = target;
     else cur = approach(cur, target, Math.min(Math.max(now - tPrev, 0), 64), { tau: SMOOTH.tau, maxRate: scrollRate(cur, target - cur) });
@@ -127,7 +140,7 @@ if (svg) {
     if (cur !== target) loop = requestAnimationFrame(tick); // idles once it has caught up
   };
   const kick = () => { if (!loop) { tPrev = performance.now(); loop = requestAnimationFrame(tick); } };
-  const onChange = () => (still.matches || !wide.matches ? reset() : kick());
+  const onChange = () => (still.matches ? reset() : (last = cur = null, kick()));
   still.addEventListener('change', onChange);
   wide.addEventListener('change', onChange);
   addEventListener('scroll', kick, { passive: true });

@@ -26,17 +26,22 @@ const schema = service.faqs?.length ? {
   mainEntity: service.faqs.map((f: { q: string; a: string }) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 } : undefined;
 const insights = (await getInsights()).filter((p) => p.data.service === service.slug);
+import Illus from '../components/Illus.astro';
+import { illusFor } from '../lib/illus.js';
 ---
 <Layout title={service.title} description={service.description} path={`/${service.slug}/`} schema={schema}>
   <Section reveal={false}>
     <div class="hero">
+      <div class="hero__copy">
       <Breadcrumb parents={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }]} current={service.name} />
       <h1>{service.name}</h1>
       <p class="lede">{service.promise}</p>
-      <div class="actions">
+      <div class="actions" data-hero-cta>
         <Button href="#enquiry-section">Request a site survey for {service.name}</Button>
         <Button href={`https://wa.me/${contact.whatsapp}`} variant="ghost" rel="noopener">WhatsApp us</Button>
       </div>
+      </div>
+      <Illus theme={illusFor({ service: service.slug })} tag={false} />
     </div>
   </Section>
   <Section tone="white">
@@ -75,7 +80,9 @@ const insights = (await getInsights()).filter((p) => p.data.service === service.
   </Section>
 </Layout>
 <style>
-  .hero { padding-block-start: 76px; }
+  .hero { padding-block-start: 76px; display: grid; gap: 2.5rem; align-items: center; }
+  .hero > :global(.il) { aspect-ratio: 3 / 2; }
+  @media (min-width: 900px) { .hero { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
   h1 { margin: 0; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; max-inline-size: 18ch; overflow-wrap: anywhere; }
   .lede { margin: 1.25rem 0 0; font-size: 1.25rem; max-inline-size: 46ch; color: var(--muted); }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 2rem; }

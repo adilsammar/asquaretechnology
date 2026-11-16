@@ -1,0 +1,186 @@
+---
+// A small animated technical drawing for a subject (stands in wherever a client photo is still to come, and gives
+// service pages and articles a visual). Ink and aqua line work on drawing paper; amber marks only the live element.
+// Animations use transform, opacity and stroke-dashoffset only; reduced motion shows the still drawing.
+export type Theme = 'network' | 'cabling' | 'cctv' | 'access' | 'av' | 'screen' | 'satellite' | 'workplace' | 'support';
+interface Props { theme?: Theme; label?: string; tag?: string | false } // label '': decorative, hidden from screen readers
+const { theme = 'network', label, tag = 'Illustration' } = Astro.props;
+const uid = `il${Math.random().toString(36).slice(2, 8)}`;
+const names: Record<Theme, string> = {
+  network: 'Network rack feeding a ceiling Wi-Fi access point', cabling: 'Patch panel with labelled cable runs',
+  cctv: 'Security camera tracking a person across a lobby', access: 'Fingerprint reader opening an office door',
+  av: 'Meeting room display and video bar', screen: 'LED video wall', satellite: 'Satellite dish on a roof',
+  workplace: 'Office desks connected to the network', support: 'Maintenance checklist being completed',
+};
+---
+<figure class={`il il--${theme}`} {...(label === '' ? { 'aria-hidden': 'true' } : { role: 'img', 'aria-label': label ?? names[theme] })}>
+  <svg viewBox="0 0 480 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <pattern id={`${uid}g`} width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" class="grid" /></pattern>
+      <clipPath id={`${uid}c`}><rect x="150" y="92" width="180" height="104" rx="2" /></clipPath>
+    </defs>
+    <rect width="480" height="320" class="paper" /><rect width="480" height="320" fill={`url(#${uid}g)`} />
+
+    {theme === 'network' && <g>
+      <path class="ln" d="M40 270H440" />
+      <rect class="wh ln" x="70" y="70" width="110" height="200" rx="4" />
+      {[0, 1, 2, 3, 4].map((i) => <g transform={`translate(80 ${84 + i * 36})`}>
+        <rect class="fl ln-t" width="90" height="26" rx="2" />
+        {[0, 1, 2, 3, 4, 5].map((k) => <circle class={`led ${k === 2 && i === 1 ? 'acc' : 'ok'}`} style={`animation-delay:${(i * 0.37 + k * 0.21) % 1.6}s`} cx={10 + k * 9} cy="13" r="2.6" />)}
+      </g>)}
+      <path class="ln" d="M125 70V40H380V58" /><path class="flow" d="M125 70V40H380V58" />
+      <ellipse class="wh ln" cx="380" cy="64" rx="30" ry="8" /><circle class="acc" cx="380" cy="66" r="2.5" />
+      {[0, 1, 2].map((i) => <path class="wave" style={`animation-delay:${i * 0.8}s`} d="M340 110Q380 140 420 110" />)}
+      <rect class="wh ln" x="300" y="210" width="70" height="44" rx="3" /><path class="ln" d="M335 254V270M318 270H352" />
+      <path class="ln-t" d="M310 222H360M310 232H348M310 242H354" />
+    </g>}
+
+    {theme === 'cabling' && <g>
+      <rect class="wh ln" x="60" y="60" width="360" height="56" rx="4" />
+      {Array.from({ length: 12 }, (_, i) => <rect class="fl ln-t" x={78 + i * 27} y="74" width="18" height="14" rx="2" />)}
+      {Array.from({ length: 12 }, (_, i) => <text class="lbl" x={87 + i * 27} y="106">{`A${String(i + 1).padStart(2, '0')}`}</text>)}
+      {Array.from({ length: 12 }, (_, i) => {
+        const x = 87 + i * 27, d = `M${x} 88C${x} 170 ${150 + i * 6} 190 ${150 + i * 14} 290`;
+        return <g><path class={i % 4 === 3 ? 'run run--f' : 'run'} d={d} /><path class="flow flow--s" style={`animation-delay:${i * 0.18}s`} d={d} /></g>;
+      })}
+      <rect class="acc-tag" x="300" y="200" width="96" height="26" rx="13" /><text class="tag-t" x="348" y="217">A-07 tested</text>
+    </g>}
+
+    {theme === 'cctv' && <g>
+      <path class="ln" d="M40 268H440" /><path class="ln-t" d="M60 60V268" />
+      <g transform="translate(60 70)">
+        <path class="cone" d="M30 10L330 190L250 205Z" />
+        <rect class="wh ln" x="0" y="-6" width="10" height="24" /><rect class="wh ln" x="8" y="-2" width="44" height="22" rx="6" />
+        <circle class="rec" cx="16" cy="9" r="3" />
+      </g>
+      <g class="walker"><g class="bob">
+        <circle class="ink" cx="0" cy="-58" r="9" /><path class="ink-s" d="M0 -48V-14M0 -14L-10 8M0 -14L10 8M0 -40L-12 -24M0 -40L12 -24" />
+        <path class="trk" d="M-22 -60V-74H-8M8 -74H22V-60M22 0V14H8M-8 14H-22V0" />
+      </g></g>
+      <rect class="wh ln" x="360" y="40" width="88" height="56" rx="4" /><rect class="fl" x="366" y="46" width="76" height="44" />
+      <circle class="rec" cx="436" cy="52" r="3" /><path class="ln-t" d="M372 82H410" />
+    </g>}
+
+    {theme === 'access' && <g>
+      <path class="ln" d="M40 280H440" />
+      <rect class="fl ln" x="170" y="50" width="150" height="230" />
+      <g class="door"><rect class="wh ln" x="176" y="56" width="138" height="224" /><path class="ln" d="M292 170H302" /></g>
+      <g transform="translate(350 150)">
+        <rect class="wh ln" width="40" height="64" rx="6" /><rect class="fl ln-t" x="8" y="10" width="24" height="30" rx="12" />
+        <path class="ln-t" d="M14 22Q20 14 26 22M12 28Q20 18 28 28M14 34Q20 26 26 34" />
+        <rect class="scan" x="8" y="10" width="24" height="2" />
+        <circle class="ok-led" cx="20" cy="52" r="3.5" />
+      </g>
+      <path class="tick" pathLength="1" d="M392 120l8 8 16-18" />
+      <path class="ln-t" d="M90 210H140M90 222H128" /><circle class="acc" cx="80" cy="216" r="4" />
+    </g>}
+
+    {theme === 'av' && <g>
+      <path class="ln" d="M40 214L120 186H360L440 214" /><path class="ln-t" d="M40 214V290M440 214V290" />
+      <rect class="wh ln" x="140" y="84" width="200" height="120" rx="4" />
+      <g clip-path={`url(#${uid}c)`}><g class="slides">
+        <rect class="fl" x="150" y="92" width="180" height="104" />
+        <path class="ln" d="M170 176V150M190 176V132M210 176V142M230 176V118" /><path class="ln-t" d="M250 120H310M250 132H296M250 144H304" />
+        <rect class="fl" x="330" y="92" width="180" height="104" /><circle class="wh ln" cx="420" cy="134" r="20" /><path class="ln-t" d="M380 172H460" />
+      </g></g>
+      <rect class="wh ln" x="200" y="210" width="80" height="10" rx="5" /><circle class="rec" cx="240" cy="215" r="2.5" />
+      <path class="wh ln" d="M150 270L190 236H290L330 270Z" />
+      {[[170, 286], [240, 290], [310, 286]].map(([x, y]) => <rect class="fl ln-t" x={x - 14} y={y - 10} width="28" height="18" rx="4" />)}
+    </g>}
+
+    {theme === 'screen' && <g>
+      <path class="ln" d="M40 280H440" />
+      <rect class="ln" x="76" y="58" width="328" height="190" rx="4" />
+      <g class="sweep">
+        {Array.from({ length: 12 }, (_, i) => <rect class={`tile tile--${i % 3}`} style={`animation-delay:${(i % 4) * 0.25 + Math.floor(i / 4) * 0.4}s`} x={82 + (i % 4) * 80} y={64 + Math.floor(i / 4) * 60} width="76" height="56" rx="2" />)}
+      </g>
+      <path class="ln-t" d="M160 248V280M320 248V280" />
+    </g>}
+
+    {theme === 'satellite' && <g>
+      <circle class="sat" cx="0" cy="0" r="5" />
+      <path class="ln" d="M40 250L240 200L440 250" /><path class="ln-t" d="M40 250V290M440 250V290" />
+      <g transform="translate(250 196)">
+        <path class="ln" d="M0 0V-34" /><g transform="rotate(-28 0 -40)"><rect class="wh ln" x="-34" y="-48" width="68" height="14" rx="7" /></g>
+      </g>
+      {[0, 1, 2].map((i) => <path class="wave wave--sky" style={`animation-delay:${i * 0.7}s`} d="M220 120Q260 100 300 120" />)}
+      <path class="ln-t" d="M250 196V230H330" /><rect class="wh ln" x="330" y="222" width="46" height="18" rx="3" /><circle class="ok-led" cx="364" cy="231" r="3" />
+    </g>}
+
+    {theme === 'workplace' && <g>
+      <path class="ln" d="M40 270H440" /><ellipse class="wh ln" cx="240" cy="54" rx="26" ry="7" /><circle class="acc" cx="240" cy="56" r="2.5" />
+      {[100, 240, 380].map((x, i) => <g>
+        <path class="ln" d={`M${x - 56} 214H${x + 56}M${x - 46} 214V270M${x + 46} 214V270`} />
+        <rect class="wh ln" x={x - 30} y="160" width="60" height="40" rx="3" /><path class="ln" d={`M${x} 200V214`} />
+        <rect class="fl" x={x - 25} y="165" width="50" height="30" />
+        <path class="link" style={`animation-delay:${i * 0.5}s`} d={`M240 62Q${(240 + x) / 2} 110 ${x} 156`} />
+      </g>)}
+    </g>}
+
+    {theme === 'support' && <g>
+      <rect class="wh ln" x="140" y="44" width="200" height="240" rx="8" /><rect class="fl ln" x="200" y="34" width="80" height="22" rx="6" />
+      {[0, 1, 2, 3, 4].map((i) => <g>
+        <rect class="wh ln-t" x="164" y={84 + i * 38} width="18" height="18" rx="3" />
+        <path class="tick tick--list" pathLength="1" style={`animation-delay:${i * 0.6}s`} d={`M167 ${93 + i * 38}l5 5 8-10`} />
+        <path class="ln-t" d={`M196 ${93 + i * 38}H${300 - (i % 2) * 30}`} />
+      </g>)}
+      <circle class="acc" cx="318" cy="70" r="5" />
+    </g>}
+  </svg>
+  {tag && <figcaption class="il__tag">{tag}</figcaption>}
+</figure>
+
+<style>
+  .il { position: relative; margin: 0; overflow: hidden; border-radius: var(--radius-media); background: var(--white); box-shadow: var(--shadow-soft); }
+  .il svg { display: block; inline-size: 100%; block-size: 100%; }
+  .il__tag { position: absolute; inset-block-end: 10px; inset-inline-start: 10px; padding: 0.15em 0.6em; border-radius: 999px; background: color-mix(in srgb, var(--white) 88%, transparent); border: 1px solid var(--rule); color: var(--muted); font: 500 0.75rem / 1.4 var(--font-body); }
+  .paper { fill: var(--white); }
+  .grid { fill: none; stroke: var(--aqua); stroke-width: 0.6; opacity: 0.55; }
+  .ln, .ln-t, .run, .wave, .link, .trk, .tick, .ink-s { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .ln { stroke: var(--ink); stroke-width: 1.8; }
+  .ln-t { stroke: var(--muted); stroke-width: 1.2; }
+  .wh { fill: var(--white); }
+  .fl { fill: color-mix(in srgb, var(--aqua) 55%, var(--white)); }
+  .fl.ln, .wh.ln { stroke: var(--ink); }
+  .ink { fill: var(--ink); } .ink-s { stroke: var(--ink); stroke-width: 5; }
+  .acc { fill: var(--dusk-amber); }
+  .ok, .ok-led { fill: var(--led-ok); }
+  .lbl { fill: var(--muted); font: 500 7px var(--font-body); text-anchor: middle; }
+  .run { stroke: var(--cable-cat6); stroke-width: 3; opacity: 0.85; } .run--f { stroke: var(--dusk-teal); }
+  .flow { fill: none; stroke: var(--dusk-amber); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 10 600; animation: flow 3.2s linear infinite; }
+  .flow--s { stroke: var(--white); stroke-width: 2; opacity: 0.9; stroke-dasharray: 8 400; animation-duration: 2.6s; }
+  .acc-tag { fill: var(--dusk-amber); } .tag-t { fill: var(--on-cta); font: 600 11px var(--font-body); text-anchor: middle; }
+  .wave { stroke: var(--dusk-teal); stroke-width: 2; transform-box: fill-box; transform-origin: 50% 0; animation: wave 2.4s ease-out infinite; opacity: 0; }
+  .wave--sky { transform-origin: 50% 100%; animation-direction: reverse; }
+  .led { animation: blink 1.6s steps(1, end) infinite; }
+  .cone { fill: color-mix(in srgb, var(--aqua) 45%, transparent); transform-origin: 30px 10px; animation: sweep 7s ease-in-out infinite alternate; }
+  .rec { fill: var(--dusk-amber); animation: blink 1.2s steps(1, end) infinite; }
+  .walker { animation: walk 9s linear infinite; }
+  .bob { animation: bob 0.5s ease-in-out infinite alternate; }
+  .trk { stroke: var(--dusk-amber); stroke-width: 2; }
+  .door { transform-origin: 176px 168px; animation: door 5s ease-in-out infinite; }
+  .scan { fill: var(--dusk-amber); animation: scan 5s ease-in-out infinite; }
+  .ok-led { animation: okled 5s steps(1, end) infinite; }
+  .tick { stroke: var(--led-ok); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; animation: tick 5s ease-out infinite; }
+  .tick--list { animation-duration: 4s; }
+  .slides { animation: slides 8s ease-in-out infinite; }
+  .tile { animation: tile 3.2s ease-in-out infinite; }
+  .tile--0 { fill: var(--dusk-teal); } .tile--1 { fill: color-mix(in srgb, var(--aqua) 70%, var(--white)); } .tile--2 { fill: var(--dusk-slate); }
+  .sat { fill: var(--ink); animation: orbit 12s linear infinite; }
+  .link { stroke: var(--dusk-teal); stroke-width: 1.6; stroke-dasharray: 4 6; animation: dash 1.4s linear infinite; }
+  @keyframes flow { from { stroke-dashoffset: 610; } to { stroke-dashoffset: 0; } }
+  @keyframes wave { 0% { opacity: 0; transform: translateY(0) scale(0.5); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(46px) scale(1.4); } }
+  @keyframes blink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: 0.25; } }
+  @keyframes sweep { from { transform: rotate(-7deg); } to { transform: rotate(5deg); } }
+  @keyframes walk { from { transform: translate(120px, 268px); } to { transform: translate(470px, 268px); } }
+  @keyframes bob { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+  @keyframes scan { 0%, 10% { transform: translateY(0); opacity: 0; } 12% { opacity: 1; } 30% { transform: translateY(28px); opacity: 1; } 32%, 100% { transform: translateY(28px); opacity: 0; } }
+  @keyframes okled { 0%, 32% { opacity: 0.25; } 33%, 80% { opacity: 1; } 81%, 100% { opacity: 0.25; } }
+  @keyframes door { 0%, 34% { transform: scaleX(1); } 46%, 72% { transform: scaleX(0.72); } 86%, 100% { transform: scaleX(1); } }
+  @keyframes tick { 0%, 30% { stroke-dashoffset: 1; opacity: 1; } 42%, 78% { stroke-dashoffset: 0; opacity: 1; } 90%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+  @keyframes slides { 0%, 42% { transform: translateX(0); } 50%, 92% { transform: translateX(-180px); } 100% { transform: translateX(0); } }
+  @keyframes tile { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+  @keyframes orbit { from { transform: translate(-20px, 60px); } to { transform: translate(500px, 30px); } }
+  @keyframes dash { to { stroke-dashoffset: -20; } }
+  @media (prefers-reduced-motion: reduce) { .il * { animation: none !important; } .tick { stroke-dashoffset: 0; } .scan { opacity: 0; } .wave { opacity: 1; } }
+</style>

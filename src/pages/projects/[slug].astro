@@ -39,33 +39,31 @@ const description = d.description ?? tails.map((t) => head + t).find((x) => x.le
       <Breadcrumb parents={[{ label: 'Home', href: '/' }, { label: 'Projects', href: '/projects/' }]} current={d.title} />
       <h1>{d.title}</h1>
       <dl class="meta">
-        <div><dt>Client</dt><dd>{d.client ?? <Placeholder kind="text" note="client name" />}</dd></div>
-        <div><dt>Location</dt><dd>{d.location ?? <Placeholder kind="text" note="project location" />}</dd></div>
-        <div><dt>Year</dt><dd>{d.year ?? <Placeholder kind="text" note="year" />}</dd></div>
+        {d.client && <div><dt>Client</dt><dd>{d.client}</dd></div>}
+        {d.location && <div><dt>Location</dt><dd>{d.location}</dd></div>}
+        {d.year && <div><dt>Year</dt><dd>{d.year}</dd></div>}
         <div><dt>Services</dt><dd class="tags">{svcs.map((s: any) => <a href={`/${s.slug}/`}><CableTag text={s.name} /></a>)}</dd></div>
       </dl>
     </div>
   </Section>
   <Section tone="white">
     <div class="story">
-      <div><h2>The challenge</h2>{d.challenge ? <p class="prose">{d.challenge}</p> : <Placeholder kind="text" note="why the client needed it" />}</div>
-      <div><h2>What we did</h2>{hasBody ? <div class="prose"><Content /></div> : <Placeholder kind="text" note="scope of work" />}</div>
-      <div><h2>Result</h2>{d.result ? <p class="prose">{d.result}</p> : <Placeholder kind="text" note="project result" />}</div>
+      {d.challenge && <div><h2>The challenge</h2><p class="prose">{d.challenge}</p></div>}
+      {hasBody && <div><h2>What we did</h2><div class="prose"><Content /></div></div>}
+      {d.result && <div><h2>Result</h2><p class="prose">{d.result}</p></div>}
     </div>
   </Section>
   <Section>
     <div class="story">
-      <div>
+      {projBrands.length > 0 && <div>
         <h2>Brands used</h2>
-        {projBrands.length
-          ? <ul class="logos">{projBrands.map((b: any) => <li><Image src={logoSrc(b.logo)} alt={b.name} {...logoDims(logoSrc(b.logo))} loading="lazy" /></li>)}</ul>
-          : <Placeholder kind="text" note="brands used" />}
-      </div>
+        <ul class="logos">{projBrands.map((b: any) => <li><Image src={logoSrc(b.logo)} alt={b.name} {...logoDims(logoSrc(b.logo))} loading="lazy" /></li>)}</ul>
+      </div>}
       <div class="wide">
         <h2>Photos</h2>
         {d.photos.length
           ? <ul class="shots">{d.photos.map((p: ImageMetadata) => <li><Image src={p} alt={d.title} widths={[480, 800]} sizes="(min-width: 861px) 30vw, 100vw" /></li>)}</ul>
-          : <Placeholder note="project photos" />}
+          : <Placeholder note="project photos" service={d.services[0]} />}
       </div>
     </div>
     {d.quote && <blockquote class="quote"><p>{d.quote}</p></blockquote>}
@@ -94,5 +92,5 @@ const description = d.description ?? tails.map((t) => head + t).find((x) => x.le
   .shots img { display: block; inline-size: 100%; border-radius: var(--radius-media); }
   .quote { margin: 3rem 0 0; }
   .quote p { margin: 0; max-inline-size: 46ch; font: 500 clamp(1.25rem, 2.1vw, 1.7rem) / 1.45 var(--font-body); }
-  @media (min-width: 861px) { .story { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem; } .story .wide { grid-column: span 2; } }
+  @media (min-width: 861px) { .story { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem; } .story .wide { grid-column: span 2; } .story > :only-child { grid-column: 1 / -1; } }
 </style>

@@ -18,9 +18,13 @@ export const contact = {
   instagram: 'https://www.instagram.com/asquare.technologies/',
 };
 
+// ponytail: hours and map pin are still TODO(client); until then, honest wording and a Maps search on the address.
+const hours = 'Visits by appointment. Call or WhatsApp to arrange a time.';
+const mapUrl = (address) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+
 export const offices = [
-  { id: 'sharjah', label: 'Sharjah, UAE (HQ)', address: '7MHM+852, E88, Al Mtsannid Suburb, Sharjah, UAE', phone: contact.phoneUae, tel: contact.telUae, hours: todo('business hours'), map: todo('Google Maps pin') },
-  { id: 'regina', label: 'Regina, Canada', address: '4040 Gordon Rd, Regina, Saskatchewan S4S 6W2, Canada', phone: contact.phoneCa, tel: contact.telCa, hours: todo('business hours'), map: todo('Google Maps pin') },
+  { id: 'sharjah', label: 'Sharjah, UAE (HQ)', address: '7MHM+852, E88, Al Mtsannid Suburb, Sharjah, UAE', phone: contact.phoneUae, tel: contact.telUae, hours, map: mapUrl('7MHM+852, E88, Al Mtsannid Suburb, Sharjah, UAE') },
+  { id: 'regina', label: 'Regina, Canada', address: '4040 Gordon Rd, Regina, Saskatchewan S4S 6W2, Canada', phone: contact.phoneCa, tel: contact.telCa, hours, map: mapUrl('4040 Gordon Rd, Regina, Saskatchewan S4S 6W2, Canada') },
 ];
 
 // confirmed:false -> the client must still confirm these (FACTS §5)

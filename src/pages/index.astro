@@ -40,7 +40,7 @@ const featured = (await getProjects()).filter((p) => p.data.featured).map((p, i)
       <div class="hero__copy">
         <h1>Your office runs on systems. We make them work as one.</h1>
         <p class="lede">Networks, cameras, door access, meeting rooms and screens for businesses in the UAE and Canada: <strong>designed, installed and supported by one team.</strong></p>
-        <div class="actions">
+        <div class="actions" data-hero-cta>
           <Button href="/contact/">Request a site survey</Button>
           <Button href={`https://wa.me/${contact.whatsapp}`} variant="ghost-dark" rel="noopener">WhatsApp us</Button>
         </div>

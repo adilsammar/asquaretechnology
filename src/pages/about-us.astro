@@ -2,7 +2,6 @@
 import Layout from '../components/Layout.astro';
 import Section from '../components/Section.astro';
 import Button from '../components/Button.astro';
-import Placeholder from '../components/Placeholder.astro';
 import ProcessSteps from '../components/ProcessSteps.astro';
 import OfficeCards from '../components/OfficeCards.astro';
 import { company } from '../data/facts.js';
@@ -26,7 +25,11 @@ const quotes = testimonials.slice(0, 2);
   </Section>
   <Section tone="white">
     <div class="sec-head"><div><h2>Our story</h2></div></div>
-    <Placeholder kind="text" note="company story" />
+    <div class="story">
+      <p>Asquare Technologies builds the technology that businesses run on: networks and Wi-Fi, structured cabling, CCTV, access control, meeting room AV and LED screens. Our head office is in Sharjah, UAE, and we also have an office in Regina, Canada.</p>
+      <p>Our view is simple. In many offices, these systems are bought one at a time from different suppliers, and nobody is responsible for how they fit together. We plan them as one system instead, so the cameras, doors, screens and Wi-Fi share a network that was designed for them.</p>
+      <p>Every project follows the same path. We visit the site and listen first, agree a plan before work starts, install and test every part, hand over with training, and stay on for support and maintenance afterwards. We work with offices, shops, restaurants, clinics, schools and homes.</p>
+    </div>
   </Section>
   <Section>
     <div class="sec-head"><div><h2>What we believe</h2></div></div>
@@ -64,6 +67,7 @@ const quotes = testimonials.slice(0, 2);
   .head { padding-block-start: 76px; }
   h1 { margin: 0; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; max-inline-size: 18ch; }
   .head p { margin: 1rem 0 0; font-size: 1.25rem; color: var(--muted); max-inline-size: 46ch; }
+  .story p { margin: 0 0 1rem; max-inline-size: 60ch; font-size: 1.15rem; }
   .belief p { margin: 0 0 1rem; max-inline-size: 56ch; font-size: 1.25rem; }
   .belief .tag { font: 800 clamp(1.5rem, 3vw, 2.2rem) / 1.2 var(--font-display); font-stretch: 110%; letter-spacing: -0.02em; }
   .claims { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }

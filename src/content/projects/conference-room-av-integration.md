@@ -15,3 +15,4 @@ featured: true
 order: 2
 ---
 
+Integrated the display and camera in a conference room, so the room is ready for video meetings.

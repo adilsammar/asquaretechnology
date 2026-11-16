@@ -160,8 +160,8 @@ test('parking: the two cars\' drawn silhouettes never touch, both sit inside the
     const g = gap(car(carAt(j)), parked);
     assert.ok(g >= 6, `silhouettes ${g.toFixed(1)} px apart at j=${j.toFixed(4)}`);
   }
-  const { carOut, OUT_KEYS } = await import('../src/lib/scene.js'); // the drive out too: the U-turn never seems to clip it
-  for (let t = OUT_KEYS[0][0]; t <= OUT_KEYS.at(-1)[0]; t += 0.01) {
+  const { carOut, EXIT } = await import('../src/lib/scene.js'); // the drive out too: the U-turn never seems to clip it
+  for (let t = EXIT.t0; t <= EXIT.t1; t += 0.01) {
     const c = carOut(t), g = gap(car({ x: c.x - CAR.L / 2, y: c.y - CAR.W / 2, yaw: c.h }), parked);
     assert.ok(g >= 6, `drive out: silhouettes ${g.toFixed(1)} px apart at ${t.toFixed(2)} s`);
   }
@@ -258,11 +258,11 @@ test('staff seats are unique: one desk each (two of six empty), one meeting chai
   assert.notEqual(order(inUp), order(outUp), 'the return is not a rewind');
 });
 test('the drive out stays on the road and clear of the parked car', async () => {
-  const { carOut, OUT_KEYS, CAR, PARKED, beats, LOOP } = await people();
-  for (let t = OUT_KEYS[0][0]; t <= OUT_KEYS.at(-1)[0]; t += 0.02) {
+  const { carOut, EXIT, CAR, PARKED, beats, LOOP, ROAD_EDGE } = await people();
+  for (let t = EXIT.t0; t <= EXIT.t1; t += 0.02) {
     const c = carOut(t), a = (c.h * Math.PI) / 180, xs = [], ys = [];
     for (const u of [-CAR.L / 2, CAR.L / 2]) for (const v of [-CAR.W / 2, CAR.W / 2]) { xs.push(c.x + u * Math.cos(a) - v * Math.sin(a)); ys.push(c.y + u * Math.sin(a) + v * Math.cos(a)); }
-    assert.ok(Math.min(...ys) > 10.45 - 0.12 && Math.max(...ys) < 13.35 + 0.12, `on the road at ${t.toFixed(2)} s`);
+    assert.ok(Math.min(...ys) > 10.45 - 0.12 && Math.max(...ys) < ROAD_EDGE + 0.12, `on the road at ${t.toFixed(2)} s`);
     const clear = Math.max(...xs) < PARKED[0] - 0.1 || Math.min(...ys) > PARKED[1] + CAR.W + 0.05;
     assert.ok(clear, `clear of the parked car at ${t.toFixed(2)} s`);
     if (Math.min(...xs) < 2.6 + 0.1 && Math.max(...xs) > 2.6 - 0.15) // under the exit boom (x = 2.6): it is fully up

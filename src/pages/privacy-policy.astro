@@ -1,17 +1,90 @@
 ---
 import Layout from '../components/Layout.astro';
 import Section from '../components/Section.astro';
-import Placeholder from '../components/Placeholder.astro';
+import { company, contact, offices } from '../data/facts.js';
 ---
 <Layout title="Privacy Policy | Asquare Technologies" description="How Asquare Technologies handles the details you share when you contact us about networks, CCTV, door access, meeting rooms, screens and site surveys." path="/privacy-policy/" noindex>
   <Section reveal={false}>
     <div class="legal">
       <h1>Privacy Policy</h1>
-      <Placeholder kind="text" note="privacy policy text" />
+      <p class="updated">Last updated: 16 November 2026</p>
+
+      <p>This policy explains how {company.name} ("we", "us") collects, uses and protects personal information when you visit this website, fill in our enquiry form, or contact us by phone, email or WhatsApp. We have offices in Sharjah, UAE and Regina, Canada, and we aim to handle personal information in line with the UAE Federal Decree-Law No. 45 of 2021 on the Protection of Personal Data and, for people in Canada, the Personal Information Protection and Electronic Documents Act (PIPEDA).</p>
+
+      <h2>What we collect</h2>
+      <p>We only collect what you choose to give us, plus basic technical data needed to run the website.</p>
+      <ul>
+        <li><strong>Enquiry form:</strong> your name, company (optional), email address, phone or WhatsApp number, country, the service you are interested in, the site location (optional) and any project details you write.</li>
+        <li><strong>Phone, email and WhatsApp:</strong> your name, contact details and anything you tell us or send us in the conversation, such as photos or plans of your site.</li>
+        <li><strong>Site surveys and projects:</strong> details about your premises and systems that we need to plan, quote and carry out the work, including notes, measurements and photos taken with your permission.</li>
+        <li><strong>Website data:</strong> like most websites, our hosting provider may record basic technical information such as your IP address, browser type and the pages requested, for security and to keep the site running. This website does not use advertising or tracking cookies.</li>
+      </ul>
+
+      <h2>How we use it</h2>
+      <ul>
+        <li>To reply to your enquiry and arrange a site survey.</li>
+        <li>To prepare proposals and quotes, and to carry out and support the work you ask us to do.</li>
+        <li>To keep records we need for accounting, tax and legal reasons.</li>
+        <li>To keep the website secure and working.</li>
+      </ul>
+      <p>We do not sell your personal information, and we do not use it for marketing unless you have agreed to that. You can ask us to stop at any time.</p>
+
+      <h2>Legal basis and consent</h2>
+      <p>We process your information because you have asked us to contact you or to provide a service, because we need it to perform a contract with you, or because we have a legal obligation to keep certain records. Where we rely on your consent, you can withdraw it at any time by contacting us.</p>
+
+      <h2>WhatsApp</h2>
+      <p>If you choose to contact us on WhatsApp, including through the WhatsApp buttons on this website, your messages are handled by WhatsApp under its own terms and privacy policy. On this website, the enquiry form may open WhatsApp with your message already filled in; nothing is sent until you press send in WhatsApp. We use WhatsApp only to talk to you about your enquiry or project.</p>
+
+      <h2>Who we share it with</h2>
+      <p>We share personal information only where it is needed to help you, for example with:</p>
+      <ul>
+        <li>Service providers that host this website, deliver form submissions and email, or provide the messaging tools we use.</li>
+        <li>Suppliers or manufacturers, when we need to register equipment, process a warranty or order parts for your project.</li>
+        <li>Authorities, where the law requires it.</li>
+      </ul>
+      <p>Some of these providers may store data outside the country you are in. Where that happens, we take reasonable steps so your information stays protected as required by the applicable law.</p>
+
+      <h2>How long we keep it</h2>
+      <p>We keep enquiry details for as long as needed to respond and follow up. If you become a client, we keep project records for as long as we support your systems and for the period required by accounting, tax and other legal rules. When information is no longer needed, we delete it or make it anonymous.</p>
+
+      <h2>How we protect it</h2>
+      <p>We use reasonable technical and organisational measures to protect personal information, including limiting access to the people who need it. No system is completely secure, so please do not send passwords or other highly sensitive information through the website form or WhatsApp.</p>
+
+      <h2>Your rights</h2>
+      <p>Depending on where you are, you have the right to:</p>
+      <ul>
+        <li>Ask what personal information we hold about you and get a copy.</li>
+        <li>Ask us to correct information that is wrong or incomplete.</li>
+        <li>Ask us to delete your information, or to limit or stop how we use it, where the law allows.</li>
+        <li>Withdraw consent you have given.</li>
+        <li>Complain to the data protection authority, such as the UAE Data Office or the Office of the Privacy Commissioner of Canada.</li>
+      </ul>
+      <p>To use any of these rights, contact us using the details below. We may need to confirm your identity before we act on a request.</p>
+
+      <h2>Children</h2>
+      <p>This website is meant for businesses and adults. We do not knowingly collect personal information from children.</p>
+
+      <h2>Changes to this policy</h2>
+      <p>We may update this policy from time to time. The date at the top of this page shows when it was last changed.</p>
+
+      <h2>Contact us</h2>
+      <p>For any question about this policy or your personal information, contact {company.name}:</p>
+      <ul>
+        <li>Email: <a href={`mailto:${contact.email}`}>{contact.email}</a></li>
+        <li>UAE phone and WhatsApp: <a href={`tel:${contact.telUae}`}>{contact.phoneUae}</a></li>
+        <li>Canada phone: <a href={`tel:${contact.telCa}`}>{contact.phoneCa}</a></li>
+        {offices.map((o) => <li>{o.label}: {o.address}</li>)}
+      </ul>
     </div>
   </Section>
 </Layout>
 <style>
-  .legal { padding-block-start: 76px; }
-  h1 { margin: 0 0 1.5rem; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; }
+  .legal { padding-block-start: 76px; max-inline-size: 68ch; font: 400 18px / 1.6 var(--font-body); }
+  h1 { margin: 0 0 0.75rem; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; }
+  .updated { color: var(--muted); margin: 0 0 2rem; }
+  h2 { margin: 2.5rem 0 0.75rem; font-size: clamp(1.4rem, 2.4vw, 1.75rem); line-height: 1.2; }
+  p, ul { margin: 0 0 1.1rem; }
+  ul { padding-inline-start: 1.4rem; }
+  li { margin-block-end: 0.4rem; }
+  a { color: var(--ink); font-weight: 600; text-decoration-color: var(--link-underline); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 </style>

@@ -34,8 +34,15 @@ test('home enquiry area has no client logos', async () => {
   assert.equal(alts.length, 0);
   assert.ok(!band.includes('enq__logos'));
 });
-const webpSize = (f) => { // tiny WebP header parse: VP8, VP8L, VP8X
-  const b = readFileSync(f); const k = b.toString('ascii', 12, 16);
+const imgSize = (f) => { // source dimensions: SVG (viewBox, else width/height), PNG IHDR, WebP header
+  if (f.endsWith('.svg')) {
+    const t = readFileSync(f, 'utf8').match(/<svg[^>]*>/)[0];
+    const vb = t.match(/viewBox="\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/);
+    return vb ? [+vb[1], +vb[2]] : [+t.match(/\swidth="([\d.]+)/)[1], +t.match(/\sheight="([\d.]+)/)[1]];
+  }
+  const b = readFileSync(f);
+  if (f.endsWith('.png')) return [b.readUInt32BE(16), b.readUInt32BE(20)];
+  const k = b.toString('ascii', 12, 16);
   if (k === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
   if (k === 'VP8L') { const v = b.readUInt32LE(21); return [1 + (v & 0x3fff), 1 + ((v >> 14) & 0x3fff)]; }
   return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
@@ -44,13 +51,16 @@ test('brand logo imgs keep the source file aspect ratio', async () => {
   const { brands } = await import('../src/data/brands.js');
   const html = readFileSync('dist/index.html', 'utf8');
   const sec = html.slice(html.indexOf('Brands we install and support'));
+  let nonSquare = 0;
   for (const b of brands) {
     const tag = sec.match(new RegExp(`<img[^>]*alt="${b.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>`));
     assert.ok(tag, b.name);
     const w = +tag[0].match(/\swidth="(\d+)"/)[1], h = +tag[0].match(/\sheight="(\d+)"/)[1];
-    const [sw, sh] = webpSize(`src/assets/${b.logo}`);
+    const [sw, sh] = imgSize(`src/assets/${b.logo}`);
+    if (Math.abs(sw / sh - 1) > 0.05) nonSquare++;
     assert.ok(Math.abs(w / h / (sw / sh) - 1) < 0.02, `${b.name}: ${w}x${h} vs ${sw}x${sh}`);
   }
+  assert.ok(nonSquare >= 10, `only ${nonSquare} non-square brand logos`);
 });
 test('real logo in header and footer, new favicon', () => {
   const html = readFileSync('dist/index.html', 'utf8');

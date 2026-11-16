@@ -1,5 +1,8 @@
-// logo: path under src/assets, resolved in components with import.meta.glob('/src/assets/**/*.webp')
-const b = (id, name, category) => ({ id, name, category, logo: `brands/${id}.webp` });
+// logo: path under src/assets, resolved in components with import.meta.glob('/src/assets/**/*.{svg,png,webp}')
+// ponytail: only these brands have no official file yet and still use the client's square webp
+const webp = new Set(['wisenet', 'zkteco', 'techlogiks-canada', 'avalon', 'norden']);
+const png = new Set(['suprema', 'yealink', 'grandstream', 'commscope']);
+const b = (id, name, category) => ({ id, name, category, logo: `brands/${id}.${webp.has(id) ? 'webp' : png.has(id) ? 'png' : 'svg'}` });
 export const brands = [
   b('hikvision', 'Hikvision', 'security'),
   b('dahua', 'Dahua', 'security'),

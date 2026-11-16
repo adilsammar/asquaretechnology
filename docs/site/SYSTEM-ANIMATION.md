@@ -278,3 +278,31 @@ The scroll section keeps 5 steps, but **perimeter now comes before cameras & acc
 3. Scroll section: reorder stages 3 and 4, `journeySegment`, copy swap, loupes on beats.
 4. Meeting-display logo presentation, with the LED wall showing the camera grid.
 5. Reduced motion, pause/restart, budgets, screenshots and a short screen recording (GIF) of the hero loop if the tools allow. Independent review, then the user's review.
+
+### 8.8 As built / deviations (2026-11-16)
+**Beats as built** (`--j`; hero seconds = `--j` × 24). Beats 1–4 and 8 keep the §8.2 boundaries; 5–7 were re-timed inside 0.42–0.84 so the visitor walks at one steady pace.
+
+| Beat | `--j` | What happens |
+|---|---|---|
+| 1. Arrive | 0–0.11 | Car fades in off the road edge, headlights and beam on, brackets lock on (0.03–0.05) |
+| 2. ANPR + boom | 0.11–0.265 | ANPR view lights up, scan line crosses the plate (0.113–0.148), tick (0.145–0.157), boom lifts (0.152–0.172), car drives through from 0.17, boom lowers behind it (0.24–0.265) |
+| 3. Park | –0.33 | Into bay 2 (0.17–0.30), kerbside pull-in (0.27–0.305), headlights off (0.316), brackets shrink to "tracked" (0.31–0.335) |
+| 4. Step out | 0.335–0.42 | Driver's door opens, the visitor steps out (0.345–0.37), door closes, one indicator blink (0.4) |
+| 5. Walk | 0.42–0.539 | Round the back of the car, up onto the pavement, to the corner pier; PTZ follows, accent brackets track |
+| 6. Fingerprint + in | 0.542–0.626 | Reach to the pier reader, window glows and reads, LED green (0.567); round the pier (hidden behind the wall), entrance door swings open (0.574–0.626), visitor in at 0.594, crosses the counting line at 0.604 (flash, "In +1"), REC dot on the entrance dome, "Entry recorded" (0.606–0.72) |
+| 7. Walk to meeting room | –0.8045 | Across the open office, behind the LED wall (camera grid), through the sliding glass door (0.765–0.805) to the head of the table |
+| 8. Presentation | 0.83–1 | Gesture to the screen (0.83), display flash (0.855), picture (0.862–0.877), Asquare mark fades and scales in (0.885–0.92) |
+| Hero reset | 1–1.0625 | `--rs` fades car, visitor, logo, REC and "In +1" out (1.005–1.05), then the loop restarts |
+
+**Scroll mapping** (`journeySegment`, `src/lib/scene.js`): the journey starts once each stage's devices are in. Perimeter: stage progress 0.40–0.95 → `--j` 0–0.42; cameras & access: 0.30–0.95 → 0.42–0.84; AV: 0.30–0.80 → 0.84–1 (the finale pulse runs at 0.85–1 of AV, after it). Stills pin `--j` to the step's end (0, 0, 0.42, 0.84, 1).
+
+**Deviations**
+- **Counting comes after the fingerprint.** The counting line is just inside the doors (Phase 2), so the visitor is counted as they walk in, not on the pavement. Same stage, same scroll step.
+- **Entrance reader on the corner pier.** The visible face of the entrance wall is the inside, so a new fingerprint reader sits on the pier facing the car park, where the visitor can be seen using it. The Phase 2 reader by the jamb stays as the exit reader (green while the door is open). The visitor walks round the pier behind the wall (faded out for ~0.07 s) and appears in the doorway.
+- **"Turn into bay 2" is a kerbside pull-in.** The bays are parallel bays in the entry lane (§7.8), with no room for a 90° turn, so the car parks with a 0.1u sideways pull-in and a 3° yaw.
+- **Gait locked to `--j`, not `steps(2)`.** Walk A/B swap every 1/110 of the journey (`mod(round(down, j × 110), 2)`): 0.22 s per step in the hero, and in scroll mode the legs stop when the scroll stops. Browsers without `mod()` show pose A only.
+- **The person is drawn in 4 paint layers** (outdoors; doorway, over the counting line; open office, behind the LED wall and reception desk; meeting room, behind the front glass), and CSS shows the layer that matches where the visitor stands. Facing and back view come from a mirror on `.fig` and palette swaps, so 4 pose symbols (walk A, walk B, stand, reach) cover every direction.
+- **Presenter at the head of the table** (10.25, 2.0), not beside the screen: at the screen, the ceiling tray crossed their head.
+- **Hero journey needs JS + `@property`.** `html.js-prop` (set in Layout's inline script when `CSS.registerProperty` exists) turns the loop on, so no-JS and older browsers keep the final frame. The PTZ follow uses `atan2()`/`hypot()` and falls back to its ambient pan.
+- **The dotted car trail (Phase 2) is gone**; the brackets carry the tracking.
+- **Hero in-scene labels** ("In +1", "Entry recorded") are 15-unit SVG text: about 10 px at 1440 and 7 px at 1024, and too small to read on phones (decorative there; the steps carry the meaning).

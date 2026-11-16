@@ -136,3 +136,64 @@ Each stage is `<g class="stage" data-stage="cabling|network|security|av">`. The 
 - The hero matches the dusk palette, and the section matches paper. Both read as one illustrator's hand.
 - `npm run build && npm test` pass. Tests cover scene.js and a dist check that the default `--p-*` = 1 is present in the markup.
 - Before/after screenshots are reviewed by the user.
+
+## 7. Phase 2 plan: security in depth (draft, needs approval)
+
+**Request (2026-11-16):** the scene is missing outdoor cameras, **people counting** by cameras, **fingerprint** biometric access, and **car ANPR** access and tracking.
+
+### 7.1 Evidence check (FACTS.md)
+| Capability | Evidence | Copy rule |
+|---|---|---|
+| Outdoor cameras (fixed + PTZ) | CCTV service: "indoor/outdoor fixed and PTZ IP cameras" | Show freely |
+| Fingerprint biometric access | Access Control service: "fingerprint biometrics" | Show freely |
+| Vehicle detection / ANPR | Testimonial (Service 4U): AMC for "IT network, CCTV and **vehicle detection**" | Show. Service-page copy says "vehicle detection and number-plate recognition" ⚠ client to confirm the ANPR wording |
+| People counting (video analytics) | Not in FACTS | Show in the animation as a camera capability. Add it to service copy **only after the client confirms** (added to CLIENT-REQUESTS §B) |
+
+### 7.2 Story: 5 stages instead of 4
+Security splits in two, so each idea gets its own moment on screen:
+
+| # | Stage (step title) | Scroll window | What's new |
+|---|---|---|---|
+| 1 | Power & cabling | 0.10–0.28 | (unchanged) |
+| 2 | Network & Wi-Fi | 0.28–0.46 | (unchanged) |
+| 3 | **Cameras & access** (inside) | 0.46–0.64 | Existing domes and bullets, plus a **people-counting camera** over the entrance and a **fingerprint reader** at the office door |
+| 4 | **Perimeter & parking** (new) | 0.64–0.82 | **Outdoor cameras** on the façade and a pole, **ANPR camera + barrier gate**, a **car** that is read, let in and tracked to its bay |
+| 5 | AV & displays | 0.82–1.00 | (unchanged) The LED wall can show a small "live view" tile (abstract camera grid) to tie security to screens |
+
+The section grows from 300vh to about 360vh. Mobile gets 5 stills. `scene.js` STAGES/STARTS gain the new stage, and the tests are updated to the new boundaries.
+
+### 7.3 Composition change: the floor gets an outside
+- **Extend the ground plane** past the cut-away front edge, in front of the entrance (back-left wall), with an **outdoor strip**: a pavement edge, a 2-lane access road coming in from the left edge of the drawing, a **boom barrier** at the property line, and **3 parking bays** with painted lines along the building. Outdoor ground is darker paving with soft lane markings (tokens only).
+- **Façade:** a short exterior wall return at the entrance corner, carrying a wall-mounted **outdoor bullet camera** (IR ring) and a **PTZ dome** on a bracket at the building corner.
+- **Pole:** one 3u lighting/camera pole by the barrier, carrying the **ANPR camera** aimed at the barrier stop line.
+- The camera (viewBox) widens slightly to fit the strip. The hero keeps the same framing, with the outdoor strip visible at the lower left.
+
+### 7.4 Motion design per new element (scroll-driven + ambient, same rules as §6.3)
+| Element | Appears when | Scroll-linked motion | Ambient (only while its stage is live/complete) |
+|---|---|---|---|
+| **People-counting camera** (flat square sensor over the entrance) | Stage 3, p 0→0.3 | A dashed **counting line** draws across the doorway | Two small iso **person figures** (simple capsule + head, ink at 70%) walk in through the door on a loop. Each time one crosses the line it flashes accent, and a **counter loupe** (circular inset beside the camera) ticks **In +1** (counter resets each loop; no fixed totals shown) |
+| **Fingerprint reader** (slim wall unit at the office door) | Stage 3, p 0.3→0.6 | — | A **loupe inset** zooms in: a fingertip touches the glass and **ridge arcs scan bottom-to-top** (stroke-dashoffset), then the reader LED turns green and the door swing (already built) plays. A 3.5 s loop |
+| **Outdoor bullet + PTZ** | Stage 4, p 0→0.35 | Devices fade/scale in from their mounts | FOV cones over the parking and road. The PTZ cone **pans** slowly across the bays (8 s alternate). The IR ring glows faintly |
+| **ANPR camera + barrier** | Stage 4, p 0.2→0.5 | Pole and barrier rise in | — |
+| **Car (iso hatchback, 3-tone shading)** | Stage 4, p 0.4→1 | **Scroll-scrubbed**: the car drives along the road to the barrier (p 0.4→0.6) → a **plate-read loupe** shows a scan line sweeping an abstract plate (bars, not real characters) and a tick (p 0.6→0.7) → **the boom lifts** (rotate) → the car drives into bay 2 (p 0.7→0.95). Throughout, a **tracking box** (accent corner brackets) follows the car and a **dotted trail** grows behind it, handing over from the ANPR camera to the PTZ cone | After the stage completes, the car stays parked. The tracking box fades to a small "tracked" bracket |
+| **LED wall live tile** (stage 5) | Stage 5 | — | One corner tile of the LED wall shows a 2×2 abstract camera grid, so security feeds the screens |
+
+**Loupes** (circular magnified insets connected by a hairline leader) are the technique that makes tiny devices legible at iso scale: fingerprint, plate read, people counter. There are 3 at most, and only the live stage's loupes are visible. They are SVG `<g>` with a clip circle, drawn at about 3× detail. They have no text except the counter "In +1" (real DOM text overlaid as an HTML CableTag-style label, `aria-hidden`).
+
+### 7.5 Text steps (right column)
+- **Cameras & access:** "Cameras cover the inside of your office, count people coming and going, and fingerprint readers open the doors only for the right people." Links: CCTV cameras, Door access control.
+- **Perimeter & parking (new):** "Outside, cameras watch the car park and road. Number-plate cameras open the barrier for known cars and follow each one to its bay." Links: CCTV cameras, Door access control. ⚠ The wording about plates is to be confirmed by the client.
+- The other steps are unchanged.
+
+### 7.6 Accessibility, performance and budgets
+- The aria-label is updated to mention outdoor cameras, people counting, fingerprint access and number-plate recognition.
+- Budget: the scene grows to ≤ 70 KB raw (gzip ≤ 14 KB). Person figures and the car are `<symbol>`s reused via `<use>`.
+- Reduced motion and no-JS show the final state: the car parked with its tracked bracket, the boom down, the counter loupe and fingerprint loupe at rest, and every device visible.
+- The hero (dusk) shows the complete scene with gentle ambient motion only: the PTZ pan, the people walking, and the existing data pulses. The car is parked; there is no drive loop in the hero.
+
+### 7.7 Build order (one task, reviewed like §6)
+1. Composition: outdoor strip, façade return, pole, barrier, bays, viewBox. Check the static K-final scene in light and dark at 1440 and 390.
+2. New devices and symbols (people-counting cam, fingerprint reader, outdoor bullet, PTZ, ANPR, car, person).
+3. `scene.js` → 5 stages, tests updated. `SystemSection` → 5 steps, 5 mobile stills, section height. Callout tags for the new stages.
+4. Motion: car scrub path + tracking + barrier, loupes, people walking + counter, PTZ pan.
+5. Polish, budgets, reduced motion, screenshots. Independent review, then the user's review.

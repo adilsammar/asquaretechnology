@@ -137,7 +137,7 @@ Each stage is `<g class="stage" data-stage="cabling|network|security|av">`. The 
 - `npm run build && npm test` pass. Tests cover scene.js and a dist check that the default `--p-*` = 1 is present in the markup.
 - Before/after screenshots are reviewed by the user.
 
-## 7. Phase 2 plan: security in depth (draft, needs approval)
+## 7. Phase 2 plan: security in depth (APPROVED 2026-11-16)
 
 **Request (2026-11-16):** the scene is missing outdoor cameras, **people counting** by cameras, **fingerprint** biometric access, and **car ANPR** access and tracking.
 

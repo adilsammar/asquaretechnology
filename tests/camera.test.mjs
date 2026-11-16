@@ -1,0 +1,48 @@
+import { test } from 'node:test'; import assert from 'node:assert/strict';
+import { STAGES, STARTS, VB, FRAMES, CAM, cameraAt, fitCamera, clearArea } from '../src/lib/scene.js';
+
+const same = (a, b, msg = '') => ['x', 'y', 'w', 'h'].forEach((k) => assert.ok(Math.abs(a[k] - b[k]) < 1e-9, `${msg} ${k}: ${a[k]} vs ${b[k]}`));
+const FRAMES_PX = [{ w: 1440, h: 828 }, { w: 768, h: 947 }, { w: 375, h: 735 }, { w: 812, h: 298 }];
+
+test('cameraAt holds the whole office before the story and at the end', () => {
+  same(cameraAt(0), FRAMES.whole, 'p=0'); same(cameraAt(1), FRAMES.whole, 'p=1');
+});
+test("cameraAt holds each stage's framing mid-window", () => {
+  STAGES.forEach((s, i) => same(cameraAt(STARTS[i] + 0.075), FRAMES[s], s));
+});
+test('cameraAt glides only near the stage boundaries', () => {
+  STAGES.forEach((s, i) => {
+    same(cameraAt(STARTS[i] + CAM.glide + 0.001), FRAMES[s], `${s} after its glide`);
+    same(cameraAt(STARTS[i] - CAM.glide - 0.001), i ? FRAMES[STAGES[i - 1]] : FRAMES.whole, `before ${s}`);
+  });
+});
+test('cameraAt is continuous: no jump between neighbouring scroll positions', () => {
+  let prev = cameraAt(0);
+  for (let p = 0.0005; p <= 1.00001; p += 0.0005) {
+    const c = cameraAt(p), lim = 0.02 * VB[2];
+    assert.ok(Math.abs(c.x + c.w / 2 - prev.x - prev.w / 2) < lim && Math.abs(c.y + c.h / 2 - prev.y - prev.h / 2) < lim, `centre jumps at ${p}`);
+    assert.ok(Math.abs(c.w - prev.w) < lim && Math.abs(c.h - prev.h) < lim, `size jumps at ${p}`);
+    prev = c;
+  }
+});
+test('clearArea: the card on the left on wide or short frames, at the bottom on narrow ones', () => {
+  same(clearArea({ w: 1440, h: 828 }), { x: 1440 * 0.38, y: 0, w: 1440 * 0.62, h: 828 });
+  same(clearArea({ w: 375, h: 735 }), { x: 0, y: 0, w: 375, h: 735 * 0.58 });
+  same(clearArea({ w: 812, h: 298 }), { x: 812 * 0.38, y: 0, w: 812 * 0.62, h: 298 });
+});
+test('fitCamera places every framing inside the clear area, centred, within the zoom cap', () => {
+  for (const frame of FRAMES_PX) {
+    const clear = clearArea(frame), cap = CAM.maxZoom * fitCamera(FRAMES.whole, frame, clear).s;
+    for (const [name, r] of Object.entries(FRAMES)) {
+      const { s, tx, ty } = fitCamera(r, frame, clear), X = (v) => tx + (v - VB[0]) * s, Y = (v) => ty + (v - VB[1]) * s;
+      const [x0, x1, y0, y1] = [X(r.x), X(r.x + r.w), Y(r.y), Y(r.y + r.h)], at = `${name} @ ${frame.w}x${frame.h}`;
+      assert.ok(x0 >= clear.x - 0.5 && x1 <= clear.x + clear.w + 0.5 && y0 >= clear.y - 0.5 && y1 <= clear.y + clear.h + 0.5, `${at} outside the clear area`);
+      assert.ok(Math.abs((x0 + x1) / 2 - (clear.x + clear.w / 2)) < 0.5 && Math.abs((y0 + y1) / 2 - (clear.y + clear.h / 2)) < 0.5, `${at} not centred`);
+      assert.ok(s <= cap + 1e-9, `${at} zoom ${s} over the cap ${cap}`);
+    }
+  }
+});
+test('every framing lies within the scene viewBox', () => {
+  for (const [name, r] of Object.entries(FRAMES))
+    assert.ok(r.x >= VB[0] && r.y >= VB[1] && r.x + r.w <= VB[0] + VB[2] + 1e-9 && r.y + r.h <= VB[1] + VB[3] + 1e-9 && r.w > 0 && r.h > 0, name);
+});

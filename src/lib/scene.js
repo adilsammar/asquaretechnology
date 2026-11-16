@@ -30,6 +30,46 @@ export function journeySegment(p) {
   const v = stageProgress(p);
   return JOURNEY.reduce((j, [s, a, b, j0, j1]) => { const t = clamp01((v[s] - a) / (b - a)); return t > 0 ? j0 + (j1 - j0) * t : j; }, 0);
 }
+// ---------- the scroll story's camera (docs/superpowers/specs/2026-11-16-scroll-story-camera-design.md) ----------
+// The scene viewBox; framings are rectangles in it. The camera holds each stage's framing for most of its window and
+// glides (smoothstep; centre linear, size geometric) across CAM.glide either side of each boundary, from and back to
+// the whole office at the ends. fitCamera maps a framing into the part of the frame the caption card leaves clear.
+export const VB = [-100, 40, 1016, 712];
+export const CAM = { glide: 0.025, maxZoom: 3 };
+const vp = (x, y, z = 0) => [410 + (x - y) * 34.64, 196 + (x + y) * 20 - z * 40]; // OfficeScene's projection
+const frameOf = (x0, y0, x1, y1, top, pad = 16) => { // a floor area up to height top, projected, padded, in the viewBox
+  const pts = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].flatMap(([x, y]) => [vp(x, y, 0), vp(x, y, top)]);
+  const l = Math.max(VB[0], Math.min(...pts.map((q) => q[0])) - pad), t = Math.max(VB[1], Math.min(...pts.map((q) => q[1])) - pad);
+  const r = Math.min(VB[0] + VB[2], Math.max(...pts.map((q) => q[0])) + pad), b = Math.min(VB[1] + VB[3], Math.max(...pts.map((q) => q[1])) + pad);
+  return { x: l, y: t, w: r - l, h: b - t };
+};
+export const FRAMES = {
+  whole: { x: VB[0], y: VB[1], w: VB[2], h: VB[3] },
+  cabling: frameOf(0, 0, 14, 10, 3.6), // the ceiling trays across the office
+  network: frameOf(0, 0, 10, 6.5, 3.6), // the comms room rack and the bench
+  perimeter: frameOf(-0.7, 10, 12.4, 14.3, 2.7), // road, barrier, car park
+  security: frameOf(-0.6, 7, 13, 10.6, 3.3), // entrance, reader, counting line, reception video wall
+  av: frameOf(10, 0, 14, 3.8, 3.3), // the meeting room
+  out: frameOf(-0.7, 8, 12.4, 14.3, 3.3), // exit reader and the car park
+};
+const KEYS = [[STARTS[0] - CAM.glide, 'whole'], ...STAGES.flatMap((st, i) => [[STARTS[i] + CAM.glide, st], [STARTS[i + 1] - CAM.glide * (i === STAGES.length - 1 ? 2 : 1), st]]), [1, 'whole']];
+export function cameraAt(p) {
+  const n = KEYS.findIndex(([k]) => k > p);
+  if (n === 0) return FRAMES.whole; if (n < 0) return FRAMES.whole;
+  const [[p0, a], [p1, b]] = [KEYS[n - 1], KEYS[n]], A = FRAMES[a], B = FRAMES[b];
+  if (a === b) return A;
+  const u = smooth(clamp01((p - p0) / (p1 - p0))), w = A.w * (B.w / A.w) ** u, h = A.h * (B.h / A.h) ** u;
+  const cx = A.x + A.w / 2 + (B.x + B.w / 2 - A.x - A.w / 2) * u, cy = A.y + A.h / 2 + (B.y + B.h / 2 - A.y - A.h / 2) * u;
+  return { x: cx - w / 2, y: cy - h / 2, w, h };
+}
+// the part of the frame the caption card leaves clear: card on the left (wide or short frames), else at the bottom
+export const clearArea = ({ w, h }) => (w > 768 || h < 500 ? { x: w * 0.38, y: 0, w: w * 0.62, h } : { x: 0, y: 0, w, h: h * 0.58 });
+const fitScale = (r, c) => Math.min(c.w / r.w, c.h / r.h);
+export function fitCamera(rect, frame, clear) {
+  const s = Math.min(fitScale(rect, clear), CAM.maxZoom * fitScale(FRAMES.whole, clear));
+  return { s, tx: clear.x + (clear.w - rect.w * s) / 2 - (rect.x - VB[0]) * s, ty: clear.y + (clear.h - rect.h * s) / 2 - (rect.y - VB[1]) * s };
+}
+
 // Hero loop (§9.4): --j runs 0 -> 1 in 48 s, then on through a 1.5 s tail (1 -> 1.03125) and starts over
 export const heroJourney = (ms) => ((ms / 1000) % (LOOP + TAIL)) / LOOP;
 

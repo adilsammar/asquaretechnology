@@ -11,7 +11,7 @@ const usedIndustries = industries.filter((i) => projects.some((p) => p.data.indu
 const svcChips = [...new Set(projects.flatMap((p) => p.data.services))].map((slug) => ({ id: slug, name: bySlug(slug)?.name ?? slug }));
 ---
 <Layout title="Projects: IT, Security & AV Installations | Asquare Technologies" description="Projects delivered by Asquare Technologies across the UAE: door security, meeting-room AV and CCTV. Filter by service or industry, and ask us for references." path="/projects/">
-  <Section reveal={false}>
+  <Section reveal={false} first>
     <div class="head">
       <h1>Projects</h1>
       <p>Sites we have designed, installed and handed over.{usedIndustries.length > 0 ? ' Filter by service or industry.' : ' Filter by service.'}</p>
@@ -86,7 +86,6 @@ const svcChips = [...new Set(projects.flatMap((p) => p.data.services))].map((slu
   }
 </script>
 <style>
-  .head { padding-block-start: 76px; }
   h1 { margin: 0; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; }
   .head p { margin: 1rem 0 0; font-size: 1.25rem; color: var(--muted); max-inline-size: 46ch; }
   .filters { display: grid; gap: 1.25rem 3rem; margin-block: 2.5rem; }

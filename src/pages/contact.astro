@@ -7,7 +7,7 @@ import OfficeCards from '../components/OfficeCards.astro';
 import { contact } from '../data/facts.js';
 ---
 <Layout title="Contact | Asquare Technologies" description="Contact Asquare Technologies in Sharjah, UAE or Regina, Canada. Request a site survey for networks, CCTV, door access, meeting rooms and screens today." path="/contact/">
-  <Section reveal={false}>
+  <Section reveal={false} first>
     <h1>Tell us about your site</h1>
     <EnquiryForm />
   </Section>
@@ -26,7 +26,7 @@ import { contact } from '../data/facts.js';
   </Section>
 </Layout>
 <style>
-  h1 { margin: 76px 0 2rem; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; }
+  h1 { margin: 0 0 2rem; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; }
   .direct { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 2rem; }
   .direct a:not(.btn) { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--ink); font-weight: 600; text-underline-offset: 3px; text-decoration-color: var(--link-underline); }
 </style>

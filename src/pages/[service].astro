@@ -30,7 +30,7 @@ import Illus from '../components/Illus.astro';
 import { illusFor } from '../lib/illus.js';
 ---
 <Layout title={service.title} description={service.description} path={`/${service.slug}/`} schema={schema}>
-  <Section reveal={false}>
+  <Section reveal={false} first>
     <div class="hero">
       <div class="hero__copy">
       <Breadcrumb parents={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }]} current={service.name} />
@@ -80,7 +80,7 @@ import { illusFor } from '../lib/illus.js';
   </Section>
 </Layout>
 <style>
-  .hero { padding-block-start: 76px; display: grid; gap: 2.5rem; align-items: center; }
+  .hero { display: grid; gap: 2.5rem; align-items: center; }
   .hero > :global(.il) { aspect-ratio: 3 / 2; }
   @media (min-width: 900px) { .hero { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
   h1 { margin: 0; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; max-inline-size: 18ch; overflow-wrap: anywhere; }

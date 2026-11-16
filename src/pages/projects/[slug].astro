@@ -34,7 +34,7 @@ const tails = [
 const description = d.description ?? tails.map((t) => head + t).find((x) => x.length >= 150 && x.length <= 160) ?? head + tails[2];
 ---
 <Layout title={`${d.title} | Asquare Technologies`} description={description} path={`/projects/${project.id}/`}>
-  <Section reveal={false}>
+  <Section reveal={false} first>
     <div class="hero">
       <Breadcrumb parents={[{ label: 'Home', href: '/' }, { label: 'Projects', href: '/projects/' }]} current={d.title} />
       <h1>{d.title}</h1>
@@ -74,7 +74,6 @@ const description = d.description ?? tails.map((t) => head + t).find((x) => x.le
   </Section>
 </Layout>
 <style>
-  .hero { padding-block-start: 76px; }
   h1 { margin: 0; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; max-inline-size: 20ch; overflow-wrap: anywhere; }
   .meta { display: grid; gap: 1rem 2.5rem; margin: 2rem 0 0; grid-template-columns: repeat(auto-fit, minmax(10rem, max-content)); }
   .meta dt { color: var(--muted); font-size: 0.95rem; }

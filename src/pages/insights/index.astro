@@ -9,7 +9,7 @@ import { bySlug } from '../../data/services.js';
 const posts = await getInsights();
 ---
 <Layout title="Insights | Asquare Technologies" description="Practical guides on IT infrastructure, CCTV, access control and AV for UAE offices, written in plain language by the Asquare Technologies team in the UAE." path="/insights/">
-  <Section reveal={false}>
+  <Section reveal={false} first>
     <div class="hero">
       <h1>Insights</h1>
       <p class="lede">Practical guides on IT, security and AV for UAE offices, in plain language.</p>
@@ -34,7 +34,6 @@ const posts = await getInsights();
   </Section>
 </Layout>
 <style>
-  .hero { padding-block-start: 76px; }
   h1 { margin: 0; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; overflow-wrap: anywhere; }
   .lede { margin: 1.25rem 0 0; font-size: 1.25rem; max-inline-size: 46ch; color: var(--muted); }
   .list { list-style: none; margin: 0; padding: 0; display: grid; }

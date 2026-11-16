@@ -1,11 +1,13 @@
 ---
-// reveal={false} opts out of the section reveal (src/scripts/reveal-client.js).
-interface Props { tone?: 'paper' | 'white' | 'dusk'; id?: string; reveal?: boolean }
-const { tone = 'paper', id, reveal = true } = Astro.props;
+// reveal={false} opts out of the section reveal (src/scripts/reveal-client.js). first: a page's opening section,
+// which sits right under the header and needs less top space.
+interface Props { tone?: 'paper' | 'white' | 'dusk'; id?: string; reveal?: boolean; first?: boolean }
+const { tone = 'paper', id, reveal = true, first = false } = Astro.props;
 ---
-<section id={id} class={`sec sec--${tone}`}><div class="sec__in" data-reveal={reveal ? '' : undefined}><slot /></div></section>
+<section id={id} class={`sec sec--${tone}${first ? ' sec--first' : ''}`}><div class="sec__in" data-reveal={reveal ? '' : undefined}><slot /></div></section>
 <style>
   .sec { padding-block: clamp(3.5rem, 8vw, 7rem); }
+  .sec--first { padding-block-start: clamp(1.75rem, 3.5vw, 3rem); }
   .sec--paper { background: var(--paper); color: var(--ink); }
   .sec--white { background: var(--white); color: var(--ink); }
   .sec--dusk { background: var(--dusk-base); color: var(--on-dark); }

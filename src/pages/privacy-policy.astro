@@ -4,7 +4,7 @@ import Section from '../components/Section.astro';
 import { company, contact, offices } from '../data/facts.js';
 ---
 <Layout title="Privacy Policy | Asquare Technologies" description="How Asquare Technologies handles the details you share when you contact us about networks, CCTV, door access, meeting rooms, screens and site surveys." path="/privacy-policy/" noindex>
-  <Section reveal={false}>
+  <Section reveal={false} first>
     <div class="legal">
       <h1>Privacy Policy</h1>
       <p class="updated">Last updated: 16 November 2026</p>
@@ -79,7 +79,7 @@ import { company, contact, offices } from '../data/facts.js';
   </Section>
 </Layout>
 <style>
-  .legal { padding-block-start: 76px; max-inline-size: 68ch; font: 400 18px / 1.6 var(--font-body); }
+  .legal { max-inline-size: 68ch; font: 400 18px / 1.6 var(--font-body); }
   h1 { margin: 0 0 0.75rem; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; }
   .updated { color: var(--muted); margin: 0 0 2rem; }
   h2 { margin: 2.5rem 0 0.75rem; font-size: clamp(1.4rem, 2.4vw, 1.75rem); line-height: 1.2; }

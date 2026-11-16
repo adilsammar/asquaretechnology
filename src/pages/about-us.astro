@@ -17,7 +17,7 @@ const claims = [
 const quotes = testimonials.slice(0, 2);
 ---
 <Layout title="About us | Asquare Technologies" description="About Asquare Technologies: an IT, security and audio-visual integrator with offices in Sharjah, UAE and Regina, Canada, serving businesses on both sides." path="/about-us/">
-  <Section reveal={false}>
+  <Section reveal={false} first>
     <div class="head">
       <h1>We make business technology simpler.</h1>
       <p>{company.mission}</p>
@@ -64,7 +64,6 @@ const quotes = testimonials.slice(0, 2);
   </Section>
 </Layout>
 <style>
-  .head { padding-block-start: 76px; }
   h1 { margin: 0; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; max-inline-size: 18ch; }
   .head p { margin: 1rem 0 0; font-size: 1.25rem; color: var(--muted); max-inline-size: 46ch; }
   .story p { margin: 0 0 1rem; max-inline-size: 60ch; font-size: 1.15rem; }

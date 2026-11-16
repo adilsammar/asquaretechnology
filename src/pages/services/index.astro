@@ -5,7 +5,7 @@ import Button from '../../components/Button.astro';
 import { groups, services } from '../../data/services.js';
 ---
 <Layout title="IT, Security & AV Services in Sharjah & UAE | Asquare Technologies" description="Networks, cabling, CCTV, door access, meeting rooms, screens and support for businesses in Sharjah, the UAE and Canada, planned and installed by Asquare." path="/services/">
-  <Section reveal={false}>
+  <Section reveal={false} first>
     <div class="head">
       <h1>Services</h1>
       <p>{services.length} services in {groups.length} groups, planned and installed by one team so they work together.</p>
@@ -34,7 +34,7 @@ import { groups, services } from '../../data/services.js';
   </Section>
 </Layout>
 <style>
-  .head { padding-block-start: 76px; }
+  .head { }
   h1 { margin: 0; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; }
   .head p { margin: 1rem 0 0; font-size: 1.25rem; color: var(--muted); max-inline-size: 46ch; }
   .groups { display: grid; gap: 3rem; }

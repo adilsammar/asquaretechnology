@@ -10,7 +10,7 @@ import { logoSrc, logoDims } from '../lib/logos.js';
 import { clients } from '../data/clients.js';
 ---
 <Layout title="Clients & Brands We Work With | Asquare Technologies" description="Businesses across the UAE trust Asquare Technologies with their networks, security and meeting rooms. See our clients, what they say and the brands we install." path="/clients/">
-  <Section reveal={false}>
+  <Section reveal={false} first>
     <div class="head">
       <h1>Clients and brands</h1>
       <p>Businesses across the UAE trust us with their networks, security and meeting rooms.</p>
@@ -38,7 +38,6 @@ import { clients } from '../data/clients.js';
   </Section>
 </Layout>
 <style>
-  .head { padding-block-start: 76px; }
   h1 { margin: 0; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.025em; }
   .head p { margin: 1rem 0 0; font-size: 1.25rem; color: var(--muted); max-inline-size: 46ch; }
   .clients { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); align-items: start; }

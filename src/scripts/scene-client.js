@@ -117,7 +117,7 @@ if (svg) {
     STAGES.forEach((st) => svg.style.setProperty(`--p-${st}`, '1'));
     setJ(null);
     delete svg.dataset.active;
-    sec.classList.remove('is-scrubbing');
+    sec.classList.remove('is-scrubbing', 'is-pinned');
     [...groups, ...cards, count, rec, exit].forEach((el) => el.classList.remove('is-live', 'is-on', 'is-off', 'is-out'));
     cards.forEach((el) => { el.inert = false; });
     dots.forEach((el) => el.removeAttribute('aria-current'));
@@ -130,6 +130,7 @@ if (svg) {
     if (still.matches) return;
     if (!frame) measure();
     const r = track.getBoundingClientRect(), target = progress();
+    sec.classList.toggle('is-pinned', r.top <= 0 && r.bottom >= innerHeight); // the frame fills the screen
     // first frame, or off screen: jump straight to the target (and stop) instead of replaying the story unseen
     if (cur == null || r.bottom <= 0 || r.top >= innerHeight) cur = target;
     else cur = approach(cur, target, Math.min(Math.max(now - tPrev, 0), 64), { tau: SMOOTH.tau, maxRate: scrollRate(cur, target - cur) });

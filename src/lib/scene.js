@@ -48,8 +48,8 @@ export const FRAMES = {
   cabling: frameOf(0, 0, 14, 10, 3.6), // the ceiling trays across the office
   network: frameOf(0, 0, 10, 6.5, 3.6), // the comms room rack and the bench
   perimeter: frameOf(-0.7, 10, 12.4, 14.3, 2.7), // road, barrier, car park
-  security: frameOf(-0.6, 7, 13, 10.6, 3.3), // entrance, reader, counting line, reception video wall
-  av: frameOf(10, 0, 14, 3.8, 3.3), // the meeting room
+  security: frameOf(-0.6, 6.5, 7, 12.2, 3.3), // from the car to the entrance: reader, doors, counting line
+  av: frameOf(9.6, -0.2, 14, 4.2, 3.4, 24), // the meeting room, with a little of the office round it
   out: frameOf(-0.7, 8, 12.4, 14.3, 3.3), // exit reader and the car park
 };
 const KEYS = [[STARTS[0] - CAM.glide, 'whole'], ...STAGES.flatMap((st, i) => [[STARTS[i] + CAM.glide, st], [STARTS[i + 1] - CAM.glide * (i === STAGES.length - 1 ? 2 : 1), st]]), [1, 'whole']];

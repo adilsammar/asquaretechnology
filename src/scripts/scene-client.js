@@ -1,6 +1,6 @@
 // Office scene (OfficeScene.astro): scroll-scrubs the "one system" scene, pauses ambient motion off screen and runs
 // the hero's visitor journey, restarting it at beat 1 whenever it comes back into view.
-import { STARTS, STAGES, stageProgress, activeStage, journeySegment, journeyLabels, heroJourney, approach, scrollRate, SMOOTH, LOOP, personAt, personCss, beats, carOut, carSvg, CAR_S } from '../lib/scene.js';
+import { STARTS, STAGES, stageProgress, activeStage, journeySegment, journeyLabels, heroJourney, approach, scrollRate, SMOOTH, LOOP, personAt, personCss, beats, carOut, carSvg, CAR_S, cameraAt, fitCamera, clearArea } from '../lib/scene.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 // One frame of the journey at --j (§9.6): each beat value (scene.js beats()) is written only on the elements that
@@ -69,68 +69,67 @@ const io = new IntersectionObserver((es) => es.forEach(({ target, isIntersecting
 document.querySelectorAll('svg.os:not(.os--still)').forEach((svg) => io.observe(svg));
 
 const sec = document.querySelector('.sys');
-const svg = sec?.querySelector('.sys__stage svg.os');
+const svg = sec?.querySelector('.sys__cam svg.os');
 if (svg) {
+  // The scroll story (docs/superpowers/specs/2026-11-16-scroll-story-camera-design.md): one pinned frame. Scroll sets
+  // the target p; one displayed p chases it (eased, speed-capped, §8.8) and drives the stages, --j, the camera
+  // (cameraAt -> fitCamera, a transform on .sys__cam), the active caption card and the step dots alike.
   const groups = [...svg.querySelectorAll('.stage')];
   const setJ = journeyOf(svg);
-  const live = [...sec.querySelectorAll('.step, .sys__tag')];
-  const [count, rec, exit] = [...sec.querySelectorAll('.sys__stage .sys__count')];
-  const wide = matchMedia('(min-width: 769px)');
-  // scroll sets the target; one displayed p chases it (eased, speed-capped, §8.8) and drives stages, --j and text alike
-  let cur = null, loop = 0, tPrev = 0, last = null;
-  const tags = [...sec.querySelectorAll('.sys__tag .cable-tag')];
-  const tone = (t) => tags.forEach((el) => el.classList.replace(t === 'active' ? 'cable-tag--light' : 'cable-tag--active', `cable-tag--${t}`));
+  const track = sec.querySelector('.sys__track'), frameEl = sec.querySelector('.sys__frame'), cam = sec.querySelector('.sys__cam');
+  const cards = [...sec.querySelectorAll('.cap')], dots = [...sec.querySelectorAll('.sys__dot')];
+  const [count, rec, exit] = [...cam.querySelectorAll('.sys__count')];
+  let cur = null, loop = 0, tPrev = 0, last = null, frame = null, camKey = '', settle = 0;
 
+  const measure = () => { frame = { w: frameEl.clientWidth, h: frameEl.clientHeight }; last = null; };
+  const moveCamera = (p) => {
+    const { s, tx, ty } = fitCamera(cameraAt(p), frame, clearArea(frame));
+    const key = `${tx.toFixed(2)},${ty.toFixed(2)},${s.toFixed(4)}`;
+    if (key === camKey) return;
+    camKey = key;
+    cam.style.willChange = 'transform'; // while it moves; dropped once it settles so the zoomed drawing redraws sharp
+    cam.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${s.toFixed(4)})`;
+    cam.style.setProperty('--cam-s', s.toFixed(4));
+    clearTimeout(settle); settle = setTimeout(() => { cam.style.willChange = ''; }, 150);
+  };
   const render = (p) => {
     if (p === last) return;
     last = p;
     const v = stageProgress(p), a = activeStage(p), j = journeySegment(p);
-    STAGES.forEach((s) => svg.style.setProperty(`--p-${s}`, v[s].toFixed(4)));
+    STAGES.forEach((st) => svg.style.setProperty(`--p-${st}`, v[st].toFixed(4)));
     setJ(j.toFixed(4));
     svg.dataset.active = a;
-    if (!sec.classList.contains('is-scrubbing')) {
-      sec.classList.add('is-scrubbing');
-      tone('active'); // only the live callout shows while scrubbing, in the accent tone
-      requestAnimationFrame(() => sec.classList.add('is-ready'));
-    }
+    if (!sec.classList.contains('is-scrubbing')) sec.classList.add('is-scrubbing');
     // stage groups paint security under the site, so they are matched by name, not DOM order
     groups.forEach((g) => { g.classList.toggle('is-live', STAGES.indexOf(g.dataset.stage) === a); g.classList.toggle('is-off', v[g.dataset.stage] === 0); });
-    live.forEach((el) => el.classList.toggle('is-on', +el.dataset.i === a));
+    cards.forEach((el) => { const on = +el.dataset.i === a; el.classList.toggle('is-on', on); el.inert = !on; });
+    dots.forEach((el) => (+el.dataset.i === a ? el.setAttribute('aria-current', 'step') : el.removeAttribute('aria-current')));
     // the counter reads from cameras & access on ("In +1", then "· Out +1"); each recorded tag shows on its own step
     const l = journeyLabels(j);
     count.classList.toggle('is-on', a >= 3 && l.count);
     count.classList.toggle('is-out', l.out);
     rec.classList.toggle('is-on', a === 3 && l.rec);
     exit.classList.toggle('is-on', a === 5 && l.exit);
+    moveCamera(p);
   };
-  // back to the static complete scene (reduced motion switched on mid-visit, or narrowed to mobile)
+  // back to the static layout (reduced motion switched on mid-visit)
   const reset = () => {
-    STAGES.forEach((s) => svg.style.setProperty(`--p-${s}`, '1'));
+    STAGES.forEach((st) => svg.style.setProperty(`--p-${st}`, '1'));
     setJ(null);
     delete svg.dataset.active;
-    sec.classList.remove('is-scrubbing', 'is-ready');
-    tone('light');
-    [...groups, ...live, count, rec, exit].forEach((el) => el.classList.remove('is-live', 'is-on', 'is-off', 'is-out'));
+    sec.classList.remove('is-scrubbing');
+    [...groups, ...cards, count, rec, exit].forEach((el) => el.classList.remove('is-live', 'is-on', 'is-off', 'is-out'));
+    cards.forEach((el) => { el.inert = false; });
+    dots.forEach((el) => el.removeAttribute('aria-current'));
+    cam.style.transform = cam.style.willChange = ''; cam.style.removeProperty('--cam-s'); camKey = '';
     last = cur = null;
   };
-  // mobile: the scene pins under the header and the steps scroll up beneath it. p follows the step at the reading
-  // line (40% down the space under the scene): its top starts its stage window, the next step's top ends it.
-  const stage = sec.querySelector('.sys__stage'), stepEls = [...sec.querySelectorAll('.step')];
-  const narrowTarget = () => {
-    const s = stage.getBoundingClientRect(), y = s.bottom + (innerHeight - s.bottom) * 0.4;
-    const tops = stepEls.map((el) => el.getBoundingClientRect().top), end = stepEls.at(-1).getBoundingClientRect().bottom;
-    if (y < tops[0]) return STARTS[0] * Math.max(0, 1 - (tops[0] - y) / (innerHeight * 0.3));
-    for (let i = 0; i < tops.length; i++) {
-      const b = tops[i + 1] ?? end;
-      if (y < b) return STARTS[i] + (STARTS[i + 1] - STARTS[i]) * (y - tops[i]) / (b - tops[i]);
-    }
-    return 1;
-  };
+  const progress = () => { const r = track.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); };
   const tick = (now) => {
     loop = 0;
-    if (still.matches) return; // static complete scene (inline defaults); reduced motion on mobile shows the stills
-    const r = sec.getBoundingClientRect();
-    const target = wide.matches ? Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))) : narrowTarget();
+    if (still.matches) return;
+    if (!frame) measure();
+    const r = track.getBoundingClientRect(), target = progress();
     // first frame, or off screen: jump straight to the target (and stop) instead of replaying the story unseen
     if (cur == null || r.bottom <= 0 || r.top >= innerHeight) cur = target;
     else cur = approach(cur, target, Math.min(Math.max(now - tPrev, 0), 64), { tau: SMOOTH.tau, maxRate: scrollRate(cur, target - cur) });
@@ -140,10 +139,20 @@ if (svg) {
     if (cur !== target) loop = requestAnimationFrame(tick); // idles once it has caught up
   };
   const kick = () => { if (!loop) { tPrev = performance.now(); loop = requestAnimationFrame(tick); } };
-  const onChange = () => (still.matches ? reset() : (last = cur = null, kick()));
-  still.addEventListener('change', onChange);
-  wide.addEventListener('change', onChange);
+  // a step's hold: the scroll position whose p is the middle of its window
+  const goTo = (i, behavior = 'smooth') => {
+    const top = track.getBoundingClientRect().top + scrollY, p = STARTS[i] + (STARTS[i + 1] - STARTS[i]) / 2;
+    scrollTo({ top: top + p * (track.offsetHeight - innerHeight), behavior: still.matches ? 'auto' : behavior });
+  };
+  dots.forEach((el) => el.addEventListener('click', () => goTo(+el.dataset.i)));
+  // keyboard: focus moving into a card's links (or onto a dot) brings that step into its hold
+  sec.addEventListener('focusin', (e) => {
+    if (still.matches) return;
+    const i = +(e.target.closest('.cap, .sys__dot')?.dataset.i ?? NaN);
+    if (i >= 0 && activeStage(progress()) !== i) goTo(i, 'auto');
+  });
+  still.addEventListener('change', () => (still.matches ? reset() : kick()));
   addEventListener('scroll', kick, { passive: true });
-  addEventListener('resize', kick, { passive: true });
+  addEventListener('resize', () => { measure(); camKey = ''; kick(); }, { passive: true });
   kick();
 }

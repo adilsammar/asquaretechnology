@@ -197,3 +197,12 @@ The section grows from 300vh to about 360vh. Mobile gets 5 stills. `scene.js` ST
 3. `scene.js` → 5 stages, tests updated. `SystemSection` → 5 steps, 5 mobile stills, section height. Callout tags for the new stages.
 4. Motion: car scrub path + tracking + barrier, loupes, people walking + counter, PTZ pan.
 5. Polish, budgets, reduced motion, screenshots. Independent review, then the user's review.
+
+### 7.8 Deviations (as built, 2026-11-16)
+- **Site layout:** the outdoor strip sits in front of the front-left (cut-away) edge, below the floor line, on a site plinth one slab lower. The road fades in from the drawing's left edge. The 3 bays are parallel bays in the kerb lane after the barrier, so the car drives straight into bay 2 (an iso car can't turn without extra drawn headings).
+- **Barrier and ANPR pole on a median island** between the lanes, not on the pavement: anything tall on the pavement projects over the room's floor and reads as indoors. The island is always in front of the entry lane, so one boom paints correctly over the car.
+- **Plate loupe leader points at the ANPR camera**, not the plate, because at rest the car is parked in bay 2, away from the stop line.
+- **Fingerprint reader** moved to the far jamb of the entrance doors; the new corner pier (façade return) would hide the old reader position. Its cable drop moved with it.
+- **Loupes are not drawn in the hero** (the hero is complete + ambient only). In the scroll scene they show for the live stage; with no live stage (no JS, reduced motion) all three rest. Stills draw only the live stage's loupes.
+- **A second, neutral parked car** stands in bay 3 (perimeter stage) so the car park reads as in use.
+- **Floor glows** now paint above the floor slab; before, the opaque slab hid them.

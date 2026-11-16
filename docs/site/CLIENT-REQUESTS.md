@@ -19,6 +19,7 @@ This is the list of content and decisions we need from you for the new website. 
 |---|---|
 | 🔴 | Confirm the 10 services: IT Infrastructure · Networking & Wi-Fi · Structured Cabling & Fibre · CCTV & Surveillance · Access Control & Door Security · Audio-Visual & Meeting Rooms · LED Video Walls & Signage · Workplace Technology Fit-Out · **Maintenance & Managed Support (AMC)** · **Starlink Installation**. Should any be added, removed or renamed? |
 | 🟠 | **AMC details:** what a maintenance contract includes, visit frequency, response times you actually commit to (we will not publish any SLA you haven't confirmed) |
+| 🟠 | **Video analytics and vehicle access:** do you install **people counting** (camera analytics) and **ANPR / number-plate recognition** for car parks and barriers? The new animation shows both; we'll only mention them in service descriptions once you confirm |
 | 🟢 | Any price ranges you're happy to publish (e.g. "CCTV for a small office typically starts from…") |
 
 ## C. Proof and permissions

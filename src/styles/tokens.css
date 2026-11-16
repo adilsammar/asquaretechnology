@@ -31,6 +31,7 @@
 
   --radius-panel: 20px;
   --radius-media: 12px;
+  --radius-btn: 8px; /* buttons and filter chips: squared-off, not pills */
   --max: 1280px;
   --gutter: 24px;
 

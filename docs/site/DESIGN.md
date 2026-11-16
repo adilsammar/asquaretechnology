@@ -91,7 +91,7 @@ With the dark options (3, 4), only the hero, the CTA band and the footer are dar
 ## 4. Layout system
 
 - 12-column grid, max width 1280, gutters of 24 (16 on mobile). **Left-aligned** throughout. Centered text only for the final CTA band.
-- Rounded but not bubbly: radius 20 on large panels, 12 on media, full pill on buttons and tags. Radii differ by hierarchy, not one value everywhere.
+- Rounded but not bubbly: radius 20 on large panels, 12 on media, 8px on buttons and filter chips (`--radius-btn`, changed from pills on user feedback 2026-11-16), full pill only on small cable-tag labels. Radii differ by hierarchy, not one value everywhere.
 - Section rhythm alternates (no stack of identical card grids):
 
 ```

@@ -15,8 +15,8 @@ import { contact } from '../data/facts.js';
   @media (max-width: 768px) {
     .mbar { display: flex; gap: 8px; position: sticky; inset-block-end: 0; z-index: 40; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--dusk-base); border-block-start: 1px solid var(--dusk-slate); }
     .mbar[hidden] { display: none; }
-    .mbar__a { flex: 1; display: grid; place-items: center; min-block-size: 48px; border-radius: 999px; font: 600 1rem var(--font-body); text-decoration: none; }
-    .mbar__a--cta { background: var(--grad-cta); color: var(--on-cta); }
+    .mbar__a { flex: 1; display: grid; place-items: center; min-block-size: 48px; border-radius: var(--radius-btn); font: 600 1rem var(--font-body); text-decoration: none; }
+    .mbar__a--cta { background: var(--grad-cta) border-box; color: var(--on-cta); }
     .mbar__a--wa { border: 2px solid var(--on-dark-muted); color: var(--on-dark); }
   }
 </style>

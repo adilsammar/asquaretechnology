@@ -49,7 +49,12 @@ const featured = (await getProjects()).filter((p) => p.data.featured).map((p, i)
           <p><strong>Sharjah · Regina</strong> two offices</p>
         </div>
       </div>
-      <div class="hero__drawing"><OfficeScene tone="dark" mode="hero" /></div>
+      <div class="hero__drawing">
+        <OfficeScene tone="dark" mode="hero" />
+        {/* the journey's labels (scene-client.js shows them on their beat); "In +1" stays in the final frame */}
+        <span class="hero-pill" data-label="count" style="left:18.9%;top:19.1%" aria-hidden="true">In +1</span>
+        <span class="hero-pill hero-pill--rec" data-label="rec" style="left:30.1%;top:25.6%" aria-hidden="true">Entry recorded</span>
+      </div>
     </div>
     <div class="hero__logos"><LogoMarquee items={clients} /></div>
   </section>
@@ -86,6 +91,16 @@ const featured = (await getProjects()).filter((p) => p.data.featured).map((p, i)
   .proof { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-block-start: 34px; color: var(--on-dark-muted); font-size: 14px; }
   .proof p { margin: 0; }
   .proof strong { display: block; color: var(--on-dark); font: 800 26px / 1.2 var(--font-display); font-stretch: 110%; letter-spacing: -0.02em; }
+  .hero__drawing { position: relative; }
+  /* in % of the scene's viewBox (-100 40 1016 712), beside the people-counting sensor and the entrance dome */
+  .hero-pill {
+    position: absolute; pointer-events: none; padding: 0.2em 0.65em; border-radius: 999px; white-space: nowrap;
+    background: var(--dusk-base); color: var(--on-dark); border: 1px solid color-mix(in srgb, var(--aqua) 45%, transparent);
+    font: 600 0.75rem / 1.2 var(--font-body);
+  }
+  .hero-pill--rec { opacity: 0; }
+  .hero__drawing.is-playing .hero-pill { opacity: 0; transform: translateY(3px); transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+  .hero__drawing.is-playing .hero-pill.is-on { opacity: 1; transform: none; }
   .hero__logos { max-inline-size: var(--max); margin-inline: auto; padding: 20px var(--gutter); border-block-start: 1px solid color-mix(in srgb, var(--on-dark) 12%, transparent); }
   .featured { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); }
   @media (min-width: 861px) {
@@ -96,5 +111,8 @@ const featured = (await getProjects()).filter((p) => p.data.featured).map((p, i)
     .hero__in { grid-template-columns: 1fr; gap: 32px; }
     .hero__in > * { min-inline-size: 0; }
   }
-  @media (max-width: 480px) { .hero__in, .hero__logos { padding-inline: 16px; } }
+  @media (max-width: 480px) {
+    .hero__in, .hero__logos { padding-inline: 16px; }
+    .hero-pill:not(.hero-pill--rec) { left: 13% !important; top: 12% !important; } /* clear of "Entry recorded" at phone size */
+  }
 </style>

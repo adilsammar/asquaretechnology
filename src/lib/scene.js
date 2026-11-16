@@ -26,5 +26,13 @@ export function journeySegment(p) {
   const v = stageProgress(p);
   return JOURNEY.reduce((j, [s, a, b, j0, j1]) => { const t = clamp01((v[s] - a) / (b - a)); return t > 0 ? j0 + (j1 - j0) * t : j; }, 0);
 }
-// HTML labels over the scroll scene follow the same beats as the CSS in OfficeScene.astro
-export const BEAT = { count: 0.604, rec: [0.606, 0.72] };
+// HTML labels over the scenes follow the same beats as the CSS in OfficeScene.astro; the hero's tail past 1.005 is the reset
+export const BEAT = { count: 0.604, rec: [0.606, 0.72], reset: 1.005 };
+// the visitor is drawn at 4 paint depths (who-a outdoors, who-d doorway, who-o open office, who-m meeting room);
+// these are the --j hand-overs, as in OfficeScene.astro's .who-* rules
+export const WHO = ['who-a', 'who-d', 'who-o', 'who-m'], WHO_AT = [0.592, 0.627, 0.7757];
+export const whoLayer = (j) => WHO[WHO_AT.filter((t) => j >= t).length];
+export const journeyLabels = (j) => ({ count: j >= BEAT.count && j < BEAT.reset, rec: j >= BEAT.rec[0] && j <= BEAT.rec[1] });
+
+// Hero loop: --j runs 0 -> 1 in 24 s, then on to 1.0625 (a 1.5 s fade-out tail) and starts over
+export const heroJourney = (ms) => (ms / 24000) % 1.0625;

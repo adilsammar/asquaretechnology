@@ -1,5 +1,5 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import { STAGES, STARTS, stageProgress, activeStage, upto, journeySegment } from '../src/lib/scene.js';
+import { STAGES, STARTS, stageProgress, activeStage, upto, journeySegment, heroJourney, journeyLabels } from '../src/lib/scene.js';
 const near = (a, b) => Object.keys(b).forEach((k) => assert.ok(Math.abs(a[k] - b[k]) < 1e-9, `${k}: ${a[k]} vs ${b[k]}`));
 const all = (c, n, pe, s, a) => ({ cabling: c, network: n, perimeter: pe, security: s, av: a });
 test('stage order follows the visitor: perimeter before cameras & access', () => {
@@ -76,14 +76,41 @@ test('journeySegment: --j runs 0 -> .42 in perimeter, .42 -> .84 in cameras & ac
 test('stills pin --j to their step end', () => {
   assert.deepEqual([0, 1, 2, 3, 4].map((n) => +J(STARTS[n + 1]).toFixed(4)), [0, 0, 0.42, 0.84, 1]);
 });
-test('built home: the hero runs the journey loop, behind @property --j', () => {
+test('heroJourney: 24 s to the final frame, a 1.5 s reset tail, then beat 1 again', () => {
+  const eq = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} vs ${b}`);
+  eq(heroJourney(0), 0); eq(heroJourney(12000), 0.5); eq(heroJourney(24000), 1); eq(heroJourney(25000), 25 / 24);
+  eq(heroJourney(25500), 0); eq(heroJourney(25500 + 6000), 0.25); eq(heroJourney(3 * 25500 + 12000), 0.5);
+});
+test('journeyLabels: "In +1" from the crossing until the reset, "Entry recorded" for a moment', () => {
+  const at = (j) => journeyLabels(j);
+  assert.deepEqual(at(0), { count: false, rec: false });
+  assert.deepEqual(at(0.6), { count: false, rec: false });
+  assert.deepEqual(at(0.604), { count: true, rec: false });
+  assert.deepEqual(at(0.65), { count: true, rec: true });
+  assert.deepEqual(at(0.75), { count: true, rec: false });
+  assert.deepEqual(at(1), { count: true, rec: false }); // final frame keeps the count
+  assert.deepEqual(at(1.01), { count: false, rec: false }); // hero reset tail
+});
+test('built home: the hero journey is driven from script, final frame without it', () => {
   const html = readFileSync('dist/index.html', 'utf8');
   const hero = svgs().find((s) => s.startsWith('<svg class="os os--dark os--hero"'));
   assert.ok(hero, 'hero scene');
-  assert.match(hero.slice(0, hero.indexOf('>')), /--j:1;/);
+  assert.match(hero.slice(0, hero.indexOf('>')), /--j:1;/); // no JS: final frame
   const css = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1])
     .concat([...html.matchAll(/href="(\/_astro\/[^"]+\.css)"/g)].map((m) => readFileSync(`dist${m[1]}`, 'utf8'))).join('');
-  assert.match(css, /@property --j\s*\{[^}]*syntax:\s*["']<number>["'][^}]*inherits:\s*true[^}]*initial-value:\s*1/);
-  assert.match(css, /\.os--hero\{[^}]*animation:\s*os-journey 25\.5s linear infinite/);
-  assert.match(css, /@keyframes os-journey/);
+  assert.match(css, /@property --j\s*\{[^}]*syntax:\s*["']<number>["']/);
+  assert.doesNotMatch(css, /os-journey/); // no CSS animation of --j (slow on phones)
+  assert.doesNotMatch(html, /js-prop/);
+  const client = readFileSync('src/scripts/scene-client.js', 'utf8');
+  assert.match(client, /requestAnimationFrame/); assert.match(client, /heroJourney/);
+  // HTML labels over the hero, hidden from assistive tech; "In +1" shows in the final frame
+  const pills = [...html.matchAll(/<span class="hero-pill[^"]*"[^>]*>/g)].map((m) => m[0]);
+  assert.equal(pills.length, 2);
+  for (const p of pills) assert.match(p, /aria-hidden="true"/);
+  assert.ok(!hero.includes('class="pill'), 'no SVG text pills in the hero');
+});
+test('whoLayer: the visitor layer for each stretch of the journey', async () => {
+  const { whoLayer } = await import('../src/lib/scene.js');
+  assert.deepEqual([0, 0.42, 0.5915, 0.592, 0.62, 0.627, 0.7, 0.7757, 1].map(whoLayer),
+    ['who-a', 'who-a', 'who-a', 'who-d', 'who-d', 'who-o', 'who-o', 'who-m', 'who-m']);
 });

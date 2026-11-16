@@ -284,13 +284,13 @@ The scroll section keeps 5 steps, but **perimeter now comes before cameras & acc
 
 | Beat | `--j` | What happens |
 |---|---|---|
-| 1. Arrive | 0–0.11 | Car fades in off the road edge, headlights and beam on, brackets lock on (0.03–0.05) |
+| 1. Arrive | 0–0.11 | Car fades in off the road edge, headlights and beam on, brackets lock on (0.03–0.05); they fade once the visitor walks off (0.44–0.46), so the accent only marks the live moment |
 | 2. ANPR + boom | 0.11–0.265 | ANPR view lights up, scan line crosses the plate (0.113–0.148), tick (0.145–0.157), boom lifts (0.152–0.172), car drives through from 0.17, boom lowers behind it (0.24–0.265) |
 | 3. Park | –0.33 | Into bay 2 (0.17–0.30), kerbside pull-in (0.27–0.305), headlights off (0.316), brackets shrink to "tracked" (0.31–0.335) |
 | 4. Step out | 0.335–0.42 | Driver's door opens, the visitor steps out (0.345–0.37), door closes, one indicator blink (0.4) |
 | 5. Walk | 0.42–0.539 | Round the back of the car, up onto the pavement, to the corner pier; PTZ follows, accent brackets track |
 | 6. Fingerprint + in | 0.542–0.626 | Reach to the pier reader, window glows and reads, LED green (0.567); round the pier (hidden behind the wall), entrance door swings open (0.574–0.626), visitor in at 0.594, crosses the counting line at 0.604 (flash, "In +1"), REC dot on the entrance dome, "Entry recorded" (0.606–0.72) |
-| 7. Walk to meeting room | –0.8045 | Across the open office, behind the LED wall (camera grid), through the sliding glass door (0.765–0.805) to the head of the table |
+| 7. Walk to meeting room | –0.8012 | Across the open office, behind the LED wall (camera grid), through the sliding glass door (0.765–0.805) to the head of the table |
 | 8. Presentation | 0.83–1 | Gesture to the screen (0.83), display flash (0.855), picture (0.862–0.877), Asquare mark fades and scales in (0.885–0.92) |
 | Hero reset | 1–1.0625 | `--rs` fades car, visitor, logo, REC and "In +1" out (1.005–1.05), then the loop restarts |
 
@@ -302,7 +302,7 @@ The scroll section keeps 5 steps, but **perimeter now comes before cameras & acc
 - **"Turn into bay 2" is a kerbside pull-in.** The bays are parallel bays in the entry lane (§7.8), with no room for a 90° turn, so the car parks with a 0.1u sideways pull-in and a 3° yaw.
 - **Gait locked to `--j`, not `steps(2)`.** Walk A/B swap every 1/110 of the journey (`mod(round(down, j × 110), 2)`): 0.22 s per step in the hero, and in scroll mode the legs stop when the scroll stops. Browsers without `mod()` show pose A only.
 - **The person is drawn in 4 paint layers** (outdoors; doorway, over the counting line; open office, behind the LED wall and reception desk; meeting room, behind the front glass), and CSS shows the layer that matches where the visitor stands. Facing and back view come from a mirror on `.fig` and palette swaps, so 4 pose symbols (walk A, walk B, stand, reach) cover every direction.
-- **Presenter at the head of the table** (10.25, 2.0), not beside the screen: at the screen, the ceiling tray crossed their head.
-- **Hero journey needs JS + `@property`.** `html.js-prop` (set in Layout's inline script when `CSS.registerProperty` exists) turns the loop on, so no-JS and older browsers keep the final frame. The PTZ follow uses `atan2()`/`hypot()` and falls back to its ambient pan.
+- **Presenter at the head of the table** (10.25, 2.25), not beside the screen: at the screen, the ceiling tray crossed their head. The first near chair is painted again over the meeting-room layer, so it hides the presenter's feet (it stands in front of them).
+- **The hero loop is driven from script, not a CSS animation** (review fix). Animating the registered `--j` in CSS ran at ~26 fps on a 6× throttled phone, so `scene-client.js` writes `--j` once per frame: `heroJourney(ms) = (ms / 24000) % 1.0625` from a `t0` that resets each time the hero enters the viewport; the loop stops off screen and never starts under reduced motion; without JS the inline `--j: 1` is the final frame. `--j` is written only on the ~16 elements marked `.jv` (not the svg root, which restyled all ~900 nodes), each group of derived vars sits only on the elements that read it, and only the visitor layer on show gets the live value (the others are parked at 0, hidden). Measured at 390 px, DPR 3, 6× CPU throttle: 57.6 fps over a full loop (~20 fps with `--j` on the root). The PTZ follow needs `atan2()` and `hypot()` (`@supports` checks both) and otherwise falls back to its ambient pan.
 - **The dotted car trail (Phase 2) is gone**; the brackets carry the tracking.
-- **Hero in-scene labels** ("In +1", "Entry recorded") are 15-unit SVG text: about 10 px at 1440 and 7 px at 1024, and too small to read on phones (decorative there; the steps carry the meaning).
+- **Hero labels are HTML pills** over the scene (12 px, `--on-dark` on `--dusk-base`, aria-hidden), shown on their beat by the same loop via `journeyLabels(j)`. Without JS or under reduced motion "In +1" shows (final frame) and "Entry recorded" stays hidden.

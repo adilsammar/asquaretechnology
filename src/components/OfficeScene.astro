@@ -5,7 +5,7 @@
 // Five stage groups read --p-cabling|network|perimeter|security|av (0..1). The inline defaults are 1 (complete), so
 // no-JS and reduced motion show the finished floor; scene-client.js scrubs them in mode="scroll".
 // One visitor's journey (§8) reads --j (0..1): the car, the barrier, the person, the doors and the meeting display.
-// The hero loops it in CSS (@property --j), scroll mode scrubs it, stills pin it; the inline default 1 is the final frame.
+// scene-client.js writes it per frame (hero loop) or from scroll; stills pin it; the inline default 1 is the final frame.
 // tone: light (paper) | dark (dusk). mode: hero (complete + journey loop) | scroll | still (stages <= upto, no ambient).
 import logoMark from '../assets/brand/logo-mark.png';
 import { STAGES, STARTS, upto as uptoVars, journeySegment } from '../lib/scene.js';
@@ -126,7 +126,7 @@ const symbols = [
 
 // the visitor at one depth of the paint order: the scene paints back to front, so the figure is drawn in 4 layers
 // (outdoors, the doorway, the open office, the meeting room) and CSS shows the one that matches where it stands
-const who = (cls, extra = '') => `<g class="who ${cls}">${face('z', [0, 0, 0], '<ellipse class="ao" rx="11" ry="9"/>')}` +
+const who = (cls, extra = '') => `<g class="who jv ${cls}">${face('z', [0, 0, 0], '<ellipse class="ao" rx="11" ry="9"/>')}` +
   `<g class="fig">${Object.keys(POSES).map((k) => `<use href="#${id(k)}" class="${k}"/>`).join('')}</g>${extra}</g>`;
 
 // ---------- shell: floor, walls, rooms, furniture (painted back to front) ----------
@@ -174,12 +174,12 @@ shell += face('x', [0, 10, H],
   rect(ent.a0, ent.b0, ent.a1 - ent.a0, ent.b1 - ent.b0, 'out') +
   path(`M${ent.a1} ${ent.b0}H${ent.a1 - 10}V${ent.b1}H${ent.a1}Z`, 'jamb') +
   rect(ent.a0, ent.b0, 40, 112, 'leaf') +
-  `<g class="swing">${rect(68, ent.b0, 40, 112, 'leaf')}${rect(71, 64, 2, 26, 'handle')}</g>` +
+  `<g class="swing jv">${rect(68, ent.b0, 40, 112, 'leaf')}${rect(71, 64, 2, 26, 'handle')}</g>` +
   rect(63, 64, 2, 26, 'handle') +
   rect(192, 22, 48, 110, 'door') + rect(196, 26, 40, 102, 'panel') +
   rect(204, 8, 24, 9, 'exit', ' rx="1"') + rect(207, 10, 18, 5, 'exit-in'));
 // the same leaf swung open into the lobby (plane y = 7.3, hinged at the far jamb): the swing crossfades the two
-shell += face('y', [0, 7.3, H - 0.5], `<g class="swung">${rect(0, 0, 40, 112, 'leaf')}${rect(31, 44, 2, 26, 'handle')}</g>`);
+shell += face('y', [0, 7.3, H - 0.5], `<g class="swung jv">${rect(0, 0, 40, 112, 'leaf')}${rect(31, 44, 2, 26, 'handle')}</g>`);
 // façade return at the entrance corner: a short pier of the cut-away front wall, carrying the outdoor cameras
 shell += g('w', bx(-T, 10 - T, 0, 0.5 + T, T, H));
 // comms room: wall AC unit, distribution board, 42U rack, glass partitions
@@ -200,7 +200,7 @@ const glass = (k, x0, x1, fixed, doorAt, slide) => {
     rect(0, 0, w, hh, 'glass') + path(`M0 0H${r1(w)}M0 3H${r1(w)}M0 ${hh}H${r1(w)}`, 'gl-line') +
     (mulls.length ? path(mulls.map((a) => `M${r1(a)} 0V${hh}`).join(''), 'gl-line') : '') +
     (doorAt ? path(`M${doorAt[0]} 18V${hh}M${doorAt[1]} 18V${hh}M${doorAt[0]} 18H${doorAt[1]}`, 'frame') +
-      (slide ? `<g class="slide">${rect(doorAt[0] + 1, 19, doorAt[1] - doorAt[0] - 2, hh - 19, 'leaf')}${rect(doorAt[1] - 6, 62, 1.6, 22, 'handle')}</g>` : rect(doorAt[1] - 6, 62, 1.6, 22, 'handle')) : ''));
+      (slide ? `<g class="slide jv">${rect(doorAt[0] + 1, 19, doorAt[1] - doorAt[0] - 2, hh - 19, 'leaf')}${rect(doorAt[1] - 6, 62, 1.6, 22, 'handle')}</g>` : rect(doorAt[1] - 6, 62, 1.6, 22, 'handle')) : ''));
 };
 shell += glass('x', 0, 3.4, 3.4) + glass('y', 0, 3.4, 3.4, [88, 124]);
 // meeting room: far chairs, table, near chairs, glass
@@ -212,7 +212,8 @@ shell += [11.4, 12.2, 13.0].map((x) => use('chs', x, 2.95)).join('');
 shell += g('e k', bx(11.1, 0, 1.3, 2.2, 0.06, 1.24));
 shell += face('y', [11.1, 0.06, 2.54], rect(1.6, 1.6, 84.8, 46.4, 'scr'));
 // the visitor in the meeting room: in front of the side glass, seen through the front glass and its sliding door
-shell += glass('x', 0, 3.8, 10) + who('who-m') + glass('y', 10, 14, 3.8, [2, 38], true);
+// (the first near chair is in front of the presenter's feet, so it is painted again over them)
+shell += glass('x', 0, 3.8, 10) + who('who-m') + use('chs', 11.4, 2.95) + glass('y', 10, 14, 3.8, [2, 38], true);
 // open office: back-to-back bench of 6 desks with a frosted divider
 shell += [4.9, 6.9, 8.9].map((x) => use('chn', x, 4.05)).join('');
 shell += g('f', [3.9, 5.88, 7.86, 9.84].map((x) => bx(x, 4.5, 0, 0.06, 1.8, 1.0)).join('') + bx(3.9, 4.4, 1.0, 6, 2, 0.05));
@@ -309,13 +310,13 @@ const cone = ([c, a, b], i, cls = 'sweep') => {
   return `<g transform="translate(${cx} ${cy})"><path class="${cls}" style="--i:${i}" d="M0 0L${rel(a)}Q${rel([(a[0] + b[0]) / 2 + (b[1] - a[1]) * 0.12, (a[1] + b[1]) / 2 + (a[0] - b[0]) * -0.12, z])} ${rel(b)}Z"/></g>`;
 };
 const PCX = 0.75; // people-counting sensor over the entrance: its view of the doorway and the counting line across it
-let security = g('cones', cones.map((c, i) => cone(c, i)).join('')) + g('pcount', cone([[PCX, 8.3, AP - 0.08], [PCX + 0.4, 7.3, 0], [PCX - 0.4, 9.3, 0]], 0, 'view') +
+let security = g('cones', cones.map((c, i) => cone(c, i)).join('')) + g('pcount jv', cone([[PCX, 8.3, AP - 0.08], [PCX + 0.4, 7.3, 0], [PCX - 0.4, 9.3, 0]], 0, 'view') +
   face('z', [PCX, 7.35, 0], '<path class="cline" pathLength="1" d="M0 0V76"/><path class="cline fl" d="M0 0V76"/>'));
 const bulletX = g('e', bx(0, 6.55, 2.95, 0.12, 0.1, 0.1)) + g('d', bx(0.1, 6.48, 2.9, 0.5, 0.24, 0.2) + bx(0.08, 6.46, 3.1, 0.6, 0.28, 0.03)) + face('x', [0.6, 6.6, 3.0], '<circle class="lens" r="3.6"/>');
 const bulletY = g('e', bx(9.55, 0, 2.95, 0.1, 0.12, 0.1)) + g('d', bx(9.48, 0.1, 2.9, 0.24, 0.5, 0.2) + bx(9.46, 0.08, 3.1, 0.28, 0.6, 0.03)) + face('y', [9.6, 0.6, 3.0], '<circle class="lens" r="3.6"/>');
 const readerLed = (cx, cy, cls = '') => `<circle class="rled red" cx="${cx}" cy="${cy}" r="1.1"/><circle class="rled grn${cls}" cx="${cx}" cy="${cy}" r="1.1"/>`;
 security += g('dev', DOMES.map(([x, y]) => use('dome', x, y, AP)).join('') + g('dev-wall', bulletX) + g('dev-wall', bulletY) +
-  face('x', [0, 10, H], `<g class="dev-wall fpr"><rect class="fp-body k" x="113" y="64" width="9" height="19" rx="1.6"/>` +
+  face('x', [0, 10, H], `<g class="dev-wall fpr jv"><rect class="fp-body k" x="113" y="64" width="9" height="19" rx="1.6"/>` +
     `<rect class="fp-win" x="115" y="72" width="5" height="7.5" rx="2.4"/>${readerLed(117.5, 67.6, ' fp')}</g>` +
     `<g class="dev-wall">${rect(196, 88, 40, 5, 'bar k', ' rx="1"')}${rect(194, 86, 5, 9, 'bar')}${rect(233, 86, 5, 9, 'bar')}${rect(206, 4, 22, 5, 'mag k')}</g>`) +
   face('y', [1.8, 3.4, H], `<g class="dev-wall"><use href="#${id('rdr')}" x="0" y="66"/>${readerLed(4, 68.6)}</g>`));
@@ -323,17 +324,14 @@ security += g('dev-wall pcam', path(pl([PCX, 8.3, AP], [PCX, 8.3, CEIL]), 'rod')
   face('y', [PCX - 0.2, 8.5, AP - 0.04], '<circle class="lens" cx="5" r="1.3"/><circle class="lens" cx="11" r="1.3"/>'));
 // entrance fingerprint reader on the corner pier, facing the car park (the inside one by the jamb is the exit reader);
 // its window glows while a finger is read
-security += g('dev-wall fpo', g('e k', bx(0.25, 10, 1.18, 0.12, 0.04, 0.34)) + face('y', [0.25, 10.04, 1.52],
+security += g('dev-wall fpo jv', g('e k', bx(0.25, 10, 1.18, 0.12, 0.04, 0.34)) + face('y', [0.25, 10.04, 1.52],
   `<circle class="fp-halo" cx="2.4" cy="8" r="13" fill="${url('hot')}"/><rect class="fp-win" x=".8" y="5" width="3.2" height="6.4" rx="1.4"/>` +
   `<rect class="fp-win hot" x=".8" y="5" width="3.2" height="6.4" rx="1.4"/>${readerLed(2.4, 2.4, ' fp fpo-led').replace(/r="1.1"/g, 'r=".9"')}`));
 // recording: a REC dot on the entrance dome once the visitor is in
 const [rcx, rcy] = P(1.6, 8.0, AP);
-security += `<circle class="rec" cx="${r1(rcx + 11)}" cy="${r1(rcy + 5)}" r="2.6"/>`;
+security += `<circle class="rec jv" cx="${r1(rcx + 11)}" cy="${r1(rcy + 5)}" r="2.6"/>`;
 // the visitor in the doorway, painted over the counting line and the floor cones
 security += who('who-d');
-// hero only: small in-scene labels (scroll mode uses HTML labels over the scene; stills show the HTML pill)
-const pill = (cls, x, y, w, text) => `<g class="pill ${cls}"><rect x="${x}" y="${y}" width="${w}" height="24" rx="12"/><text x="${x + w / 2}" y="${y + 16.5}">${text}</text></g>`;
-if (mode === 'hero') security += pill('pill-in', 92, 176, 54, 'In +1') + pill('pill-rec', 206, 222, 132, 'Entry recorded');
 
 // ---------- loupes: circular insets at ~3x with a hairline leader (scroll + still only; one stage at a time) ----------
 const LR = 44;
@@ -343,13 +341,13 @@ const loupe = (cls, [dx, dy], [cx, cy], body) => {
     `<g transform="translate(${cx} ${cy})"><circle class="lp-bg" r="${LR}"/><g clip-path="${url('lp')}">${body}</g><circle class="lp-ring" r="${LR}"/></g></g>`;
 };
 const lp = (i, body) => (mode === 'hero' || (still && i !== upto) ? '' : body);
-security += lp(3, loupe('lp-fp', P(0.31, 10.04, 1.35), [6, 186],
+security += lp(3, loupe('lp-fp jv', P(0.31, 10.04, 1.35), [6, 186],
   `<rect class="fp-body" x="-15" y="-36" width="30" height="66" rx="5"/><rect class="fp-win" x="-11" y="-8" width="22" height="27" rx="9"/>` +
   `<circle class="rled red" cx="0" cy="-25" r="2.6"/><circle class="rled grn lp-led" cx="0" cy="-25" r="2.6"/>` +
   `<rect class="finger" x="-11" y="-3" width="22" height="70" rx="11"/>` +
   `<g class="ridges">${[2, 4, 6, 8, 10].map((r, i) => `<path pathLength="1" style="--k:${i}" d="M-${r} 16a${r} ${r} 0 0 1 ${2 * r} 0"/>`).join('')}</g>` +
   `<rect class="fp-scan" x="-11" y="15" width="22" height="1.6"/>`) +
-  loupe('lp-pc', P(PCX, 8.3, AP - 0.08), [118, 116],
+  loupe('lp-pc jv', P(PCX, 8.3, AP - 0.08), [118, 116],
   `<rect class="lp-jamb" x="-46" y="-5" width="16" height="10"/><rect class="lp-jamb" x="30" y="-5" width="16" height="10"/>` +
   `<path class="cline" d="M-30 0H30"/><path class="cline fl" d="M-30 0H30"/>` +
   `<g class="lp-man"><ellipse rx="11" ry="6.5"/><circle r="5"/></g>`));
@@ -370,7 +368,7 @@ const island = g('pv', bx(1.9, 11.82, GZ, 2.0, 0.36, 0.12)) + g('e k', bx(2.45, 
   g('e', bx(3.6, 11.95, KB, 0.1, 0.1, 3.0) + bx(3.6, 12.05, 2.78, 0.1, 0.5, 0.05) + bx(3.53, 12.4, 2.7, 0.24, 0.32, 0.08)) +
   face('z', [3.53, 12.4, 2.7], '<rect class="lamp" x="2" y="2" width="5.6" height="8.8" rx="1"/>') +
   g('d k', bx(3.2, 11.98, 1.15, 0.4, 0.2, 0.18) + bx(3.16, 11.96, 1.33, 0.48, 0.24, 0.035));
-let perimeter = g('cones pcones', cone([[0.17, 10.6, 2.0], [-0.6, 12.9, GZ], [1.8, 13.3, GZ]], 0, 'fixed') +
+let perimeter = g('cones pcones jv', cone([[0.17, 10.6, 2.0], [-0.6, 12.9, GZ], [1.8, 13.3, GZ]], 0, 'fixed') +
   cone([[0.1, 10.5, 2.66], [4.4, 10.5, GZ], [5.6, 12.6, GZ]], 1, 'pan') + cone([[3.2, 12.08, 1.24], [1.4, 10.6, GZ], [1.3, 11.8, GZ]], 2, 'fixed anpr') +
   cone([[3.2, 12.08, 1.24], [1.4, 10.6, GZ], [1.3, 11.8, GZ]], 2, 'anpr-hot') +
   // the PTZ follows the visitor along the pavement (beat 5): aimed in CSS at the figure's feet
@@ -380,7 +378,7 @@ perimeter += g('pdev', g('dev-wall', outdoor) + g('dev-wall', ptz) + `<g style="
 // kerb (--cy) and works the headlights, the driver's door, the indicators and the plate scan
 const CY = 10.6, [dx0, dy0] = P(0, CY, GZ), [pvx, pvy] = P(CL / 2, CY + CW / 2, GZ + 0.5);
 const carFront = (body) => face('x', [CL, CY + CW, GZ + 0.42], body), carSide = (x, z, body) => face('y', [x, CY + CW, GZ + z], body);
-perimeter += `<g class="drive" style="transform-origin:${pvx}px ${pvy}px">` +
+perimeter += `<g class="drive jv" style="transform-origin:${pvx}px ${pvy}px">` +
   `<path class="beam" d="${poly([CL, CY + 0.15, GZ], [CL, CY + 1.05, GZ], [CL + 2.8, CY + 1.55, GZ], [CL + 2.8, CY - 0.35, GZ])}" fill="${url('beam')}"/>` +
   `<g style="--edge-s:var(--line)">${use('car', 0, CY, GZ)}</g>` +
   carSide(1.05, 0.95, rect(0, 0, 33, 30, 'dgap')) + face('x', [1.88, CY + CW, GZ + 0.95], '<g class="dopen"><path class="dp" d="M0 12H-34V30H0Z"/><path class="dw" d="M0 0L-26 2.5L-34 12H0Z"/></g>') +
@@ -391,8 +389,8 @@ perimeter += `<g class="drive" style="transform-origin:${pvx}px ${pvy}px">` +
 // the visitor on the road and pavement (tracked by the outdoor cameras), then the barrier island in front of them
 const [tkx, tky] = P(3.4, 12.08, 1.78);
 perimeter += who('who-a', `<path class="ptrk" transform="translate(${OX} ${OY})" d="M-16 -66V-78H-4M4 -78H16V-66M16 -6V6H4M-4 6H-16V-6"/>`) +
-  g('prise', island + `<path class="tick tick-s" pathLength="1" transform="translate(${tkx} ${tky})" d="M-5 0l3.5 3.5 7-7.5"/>`);
-perimeter += lp(2, loupe('lp-pl', P(3.2, 12.08, 1.24), [-36, 336],
+  g('prise jv', island + `<path class="tick tick-s" pathLength="1" transform="translate(${tkx} ${tky})" d="M-5 0l3.5 3.5 7-7.5"/>`);
+perimeter += lp(2, loupe('lp-pl jv', P(3.2, 12.08, 1.24), [-36, 336],
   `<rect class="lp-car" x="-70" y="-30" width="140" height="80" rx="16"/><rect class="lp-lamp" x="-62" y="-22" width="26" height="9" rx="3"/><rect class="lp-lamp" x="36" y="-22" width="26" height="9" rx="3"/>` +
   `<rect class="plate" x="-31" y="-6" width="62" height="18" rx="2.5"/>${[0, 1, 2, 3, 4].map((k) => rect(-25 + k * 10.6, -2, 6, 10, 'plate-bar', ' rx="1"')).join('')}` +
   `<rect class="plate-scan" x="-32" y="-9" width="2.2" height="24"/><path class="tick" pathLength="1" d="M17 -21l5 5 10 -11"/>`));
@@ -404,8 +402,8 @@ let av = face('y', [11.1, 0.06, 2.54],
   `<g class="boot"><g clip-path="${url('scrclip')}">${rect(1.6, 1.6, 84.8, 46.4, 'pic', ` fill="${url('scrgrad')}"`)}` +
   `<rect class="sheen" x="-40" y="0" width="30" height="50" fill="${url('sheen')}"/>` +
   `<g class="logo"><image href="${logoMark.src}" x="31" y="8" width="26" height="26" preserveAspectRatio="xMidYMid meet"/>${rect(29, 38, 30, 2.6, 'tile', ' rx="1.3"')}</g></g></g>` +
-  rect(1.6, 1.6, 84.8, 46.4, 'flash mflash'));
-av += g('dev', g('e k', bx(11.75, 0.06, 1.1, 0.9, 0.09, 0.12)) + face('y', [11.75, 0.15, 1.22], path('M4 2H32', 'grille') + '<circle class="bar-led" cx="34" cy="2.4" r=".8"/>'));
+  rect(1.6, 1.6, 84.8, 46.4, 'flash mflash'), 'jv');
+av += g('dev', g('e k', bx(11.75, 0.06, 1.1, 0.9, 0.09, 0.12)) + face('y', [11.75, 0.15, 1.22], path('M4 2H32', 'grille') + '<circle class="bar-led jv" cx="34" cy="2.4" r=".8"/>'));
 const feeds = ['M4 31H53M16 31L12 37M32 31V37M48 31L52 37M18 24H34V31H18Z', 'M4 33H53M22 33V9H36V33M29 9V33', 'M0 37L19 21H38L57 37M19 21V5M38 21V5', 'M4 33H53M11 33V15M11 18H46M28 33L22 38']; // car park, entrance, lobby, barrier
 av += face('y', [10.8, 6.0, 2.45],
   `<g clip-path="${url('ledclip')}">${rect(0, 0, 116, 78, 'ledpic')}` +
@@ -629,8 +627,6 @@ const style = `${STAGES.map((s) => `--p-${s}:${v[s]}`).join(';')};--j:${jv};--ac
   .os .s-h { stop-color: var(--white); }
   .os .dp { fill: var(--v-r); stroke: var(--line); stroke-width: 0.6; } .os .dw, .os .dgap { fill: var(--vg); }
   .os .ind { fill: var(--dusk-amber); } .os .pscan { fill: var(--acc-b); } .os .rec { fill: var(--rec); }
-  .os .pill rect { fill: var(--dusk-base); stroke: var(--line); stroke-width: 1; }
-  .os .pill text { fill: var(--on-dark); font: 600 15px var(--font-body); text-anchor: middle; }
   /* loupes: only the live stage's (scroll + stills); with no stage live (no JS, reduced motion) they all rest */
   .os[data-active] .stage:not(.is-live) .loupe { display: none; }
   /* accent marks only the live system (§2): ambient motion is neutral until its stage is live.
@@ -685,19 +681,20 @@ const style = `${STAGES.map((s) => `--p-${s}:${v[s]}`).join(';')};--j:${jv};--ac
   .os .end-glow { opacity: clamp(0, min((var(--p-av) - 0.94) / 0.04, (1 - var(--p-av)) / 0.02), 1); }
 
   /* ---------- the visitor's journey (§8.2): everything below reads --j ----------
-     hero: os-journey runs --j 0 -> 1 in 24 s, then on to 1.0625 while --rs fades the actors out (1.5 s), and loops;
-     it needs @property (html.js-prop, set in Layout) so no-JS and old browsers keep the final frame (--j: 1).
+     hero: scene-client.js writes --j inline per frame (0 -> 1 in 24 s, then on to 1.0625 while --rs fades the actors
+     out, and loops); a CSS animation of the registered property ran at ~26 fps on a throttled phone. No JS: final frame.
      scroll: scene-client.js sets --j; stills pin it. Beats in --j (hero s = j * 24):
      arrive 0-.11 | plate read .113-.157, boom up .152-.172, through, down .24-.265 | park -.33, lights off .316 |
      door + step out .335-.39, lock blink .4 | walk .42-.539 (PTZ follows) | fingerprint .542-.584, green .567 |
      round the pier, door .574-.626, in at .594, counted .604, REC + "Entry recorded" | open office -.7285 |
-     meeting room, head of the table -.8045 (door slides .765-.805) | presentation: gesture .83, display .855, logo .885-.92 |
+     meeting room, head of the table -.8012 (door slides .765-.805) | presentation: gesture .83, display .855, logo .885-.92 |
      hero reset 1-1.05 */
   @property --j { syntax: '<number>'; inherits: true; initial-value: 1; }
-  html.js-prop .os--hero { animation: os-journey 25.5s linear infinite; }
-  @keyframes os-journey { from { --j: 0; } to { --j: 1.0625; } }
-  .os {
-    --rs: clamp(0, (1.05 - var(--j)) / 0.045, 1);
+  /* .jv marks the ~45 elements that read the journey: scene-client.js writes --j on them (not the root, which would
+     restyle all ~2000 nodes each frame), and the derived vars below are computed there; they inherit --j: 1 otherwise */
+  .os .jv { --rs: clamp(0, (1.05 - var(--j)) / 0.045, 1); }
+  /* each group of derived vars sits only on the elements that read it (fewer calcs per frame) */
+  .os .drive, .os .prise, .os .pcones {
     /* car: rear x along the lane (u; ease out to the stop line, smoothstep into bay 2) and the pull-in to the kerb */
     --c1: clamp(0, var(--j) / 0.11, 1);
     --c2: clamp(0, (var(--j) - 0.17) / 0.13, 1);
@@ -708,22 +705,24 @@ const style = `${STAGES.map((s) => `--p-${s}:${v[s]}`).join(';')};--j:${jv};--ac
     --scan: clamp(0, min((var(--j) - 0.108) / 0.006, (0.168 - var(--j)) / 0.01), 1);
     --hl: clamp(0, (0.316 - var(--j)) / 0.01, 1);
     --dr: clamp(0, min((var(--j) - 0.335) / 0.012, (0.39 - var(--j)) / 0.012), 1);
+  }
+  .os .who, .os .pcones {
     /* the visitor: world position (u) along straight iso segments, then alpha, facing (mirror, back view) and pose */
     --wx: calc(7.45 - 2.45 * clamp(0, (var(--j) - 0.42) / 0.0321, 1) - 4.95 * clamp(0, (var(--j) - 0.4744) / 0.0648, 1)
       - 0.5 * clamp(0, (var(--j) - 0.584) / 0.0066, 1) + 0.4 * clamp(0, (var(--j) - 0.5906) / 0.003, 1) + 10.3 * clamp(0, (var(--j) - 0.5936) / 0.1349, 1));
     --wy: calc(11.6 + 0.45 * clamp(0, (var(--j) - 0.345) / 0.025, 1) - 1.5 * clamp(0, (var(--j) - 0.4521) / 0.0197, 1)
-      - 0.2 * clamp(0, (var(--j) - 0.4718) / 0.0026, 1) - 2.55 * clamp(0, (var(--j) - 0.5906) / 0.003, 1) - 5.8 * clamp(0, (var(--j) - 0.7285) / 0.076, 1));
+      - 0.2 * clamp(0, (var(--j) - 0.4718) / 0.0026, 1) - 2.55 * clamp(0, (var(--j) - 0.5906) / 0.003, 1) - 5.55 * clamp(0, (var(--j) - 0.7285) / 0.0727, 1));
     --wz: calc(-0.3 + 0.12 * clamp(0, (var(--j) - 0.4718) / 0.0026, 1) + 0.18 * clamp(0, (var(--j) - 0.5906) / 0.003, 1));
     --pa: calc(clamp(0, (var(--j) - 0.345) / 0.015, 1) * clamp(0, max((0.5906 - var(--j)) / 0.0045, (var(--j) - 0.5936) / 0.006), 1) * var(--rs));
     --mir: calc(clamp(0, min(var(--j) - 0.345, 0.42 - var(--j)) * 1e5, 1) + clamp(0, min(var(--j) - 0.4521, 0.4744 - var(--j)) * 1e5, 1)
-      + clamp(0, min(var(--j) - 0.7285, 0.8045 - var(--j)) * 1e5, 1));
-    --back: calc(clamp(0, min(var(--j) - 0.42, 0.5906 - var(--j)) * 1e5, 1) + clamp(0, min(var(--j) - 0.7285, 0.8045 - var(--j)) * 1e5, 1));
+      + clamp(0, min(var(--j) - 0.7285, 0.8012 - var(--j)) * 1e5, 1));
+    --back: calc(clamp(0, min(var(--j) - 0.42, 0.5906 - var(--j)) * 1e5, 1) + clamp(0, min(var(--j) - 0.7285, 0.8012 - var(--j)) * 1e5, 1));
     --walk: calc(clamp(0, min(var(--j) - 0.345, 0.37 - var(--j)) * 1e5, 1) + clamp(0, min(var(--j) - 0.42, 0.5392 - var(--j)) * 1e5, 1)
-      + clamp(0, min(var(--j) - 0.584, 0.8045 - var(--j)) * 1e5, 1));
+      + clamp(0, min(var(--j) - 0.584, 0.8012 - var(--j)) * 1e5, 1));
     --reach: calc(clamp(0, min(var(--j) - 0.542, 0.584 - var(--j)) * 1e5, 1) + clamp(0, (var(--j) - 0.83) * 1e5, 1));
-    --ed: clamp(0, min((var(--j) - 0.574) / 0.014, (0.626 - var(--j)) / 0.014), 1);
-    --fl: clamp(0, min((var(--j) - 0.603) / 0.003, (0.62 - var(--j)) / 0.01), 1);
   }
+  .os .swing, .os .swung, .os .fpr { --ed: clamp(0, min((var(--j) - 0.574) / 0.014, (0.626 - var(--j)) / 0.014), 1); }
+  .os .pcount, .os .loupe { --fl: clamp(0, min((var(--j) - 0.603) / 0.003, (0.62 - var(--j)) / 0.01), 1); }
   /* car: fades in off the road edge, headlights and brackets while it drives, door + one indicator blink once parked */
   .os .drive {
     opacity: calc(clamp(0, (var(--cx) + 4.6) / 1.2, 1) * var(--rs));
@@ -731,7 +730,8 @@ const style = `${STAGES.map((s) => `--p-${s}:${v[s]}`).join(';')};--j:${jv};--ac
   }
   .os .beam, .os .lamp-on { opacity: var(--hl); }
   .os .trk {
-    --q: clamp(0, (var(--j) - 0.03) / 0.02, 1); opacity: var(--q);
+    /* accent only while the car is the live subject: gone once the visitor walks off (0.44-0.46) */
+    --q: clamp(0, (var(--j) - 0.03) / 0.02, 1); opacity: calc(var(--q) * clamp(0, (0.46 - var(--j)) / 0.02, 1));
     transform-box: fill-box; transform-origin: 50% 50%; transform: scale(calc(1.3 - 0.3 * var(--q) - 0.45 * clamp(0, (var(--j) - 0.31) / 0.025, 1)));
   }
   .os .dgap { opacity: var(--dr); }
@@ -767,14 +767,14 @@ const style = `${STAGES.map((s) => `--p-${s}:${v[s]}`).join(';')};--j:${jv};--ac
   .os .pst { opacity: calc(1 - var(--walk) - var(--reach)); } .os .prc { opacity: var(--reach); }
   /* gait: walk A/B swap every 1/110 of the journey (0.22 s in the hero), locked to --j so a paused scroll stands still */
   @supports (opacity: mod(3, 2)) {
-    .os { --g: mod(round(down, calc(var(--j) * 110), 1), 2); }
+    .os .who { --g: mod(round(down, calc(var(--j) * 110), 1), 2); }
     .os .pwa { opacity: calc(var(--walk) * (1 - var(--g))); } .os .pwb { opacity: calc(var(--walk) * var(--g)); }
   }
   .os .ptrk { opacity: clamp(0, min((var(--j) - 0.425) / 0.01, (0.586 - var(--j)) / 0.004), 1); }
   /* PTZ: pans on its own, but follows the visitor from the car to the entrance */
   .os .follow { fill: var(--cone-a); opacity: 0; transform-origin: 0 0; }
-  @supports (rotate: atan2(1, 1)) {
-    .os {
+  @supports (rotate: atan2(1, 1)) and (scale: hypot(1)) {
+    .os .pcones {
       --fol: clamp(0, min((var(--j) - 0.415) / 0.01, (0.595 - var(--j)) / 0.01), 1);
       --fx: calc((var(--wx) - var(--wy) + 10.4) * 34.64);
       --fy: calc((var(--wx) + var(--wy) - 10.6) * 20 - (var(--wz) - 2.66) * 40);
@@ -792,8 +792,6 @@ const style = `${STAGES.map((s) => `--p-${s}:${v[s]}`).join(';')};--j:${jv};--ac
   .os .swung { transform-box: fill-box; transform-origin: 0 50%; transform: scaleX(var(--ed)); }
   .os .cline.fl { stroke: var(--acc); opacity: var(--fl); }
   .os .rec { opacity: calc(clamp(0, (var(--j) - 0.603) * 1e3, 1) * var(--rs)); }
-  .os .pill-in { opacity: calc(clamp(0, (var(--j) - 0.604) / 0.004, 1) * var(--rs)); }
-  .os .pill-rec { opacity: clamp(0, min((var(--j) - 0.606) / 0.006, (0.72 - var(--j)) / 0.01), 1); }
   .os .slide { transform: translateX(calc(clamp(0, min((var(--j) - 0.765) / 0.01, (0.805 - var(--j)) / 0.01), 1) * 34px)); }
   /* presentation: the meeting display flashes on, its picture fades up, the Asquare mark scales in */
   .os .mflash { opacity: calc(0.6 * clamp(0, min((var(--j) - 0.855) / 0.004, (0.868 - var(--j)) / 0.008), 1)); }

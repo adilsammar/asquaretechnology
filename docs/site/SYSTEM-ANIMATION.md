@@ -206,3 +206,4 @@ The section grows from 300vh to about 360vh. Mobile gets 5 stills. `scene.js` ST
 - **Loupes are not drawn in the hero** (the hero is complete + ambient only). In the scroll scene they show for the live stage; with no live stage (no JS, reduced motion) all three rest. Stills draw only the live stage's loupes.
 - **A second, neutral parked car** stands in bay 3 (perimeter stage) so the car park reads as in use.
 - **Floor glows** now paint above the floor slab; before, the opaque slab hid them.
+- **Hero framing:** the office reads ~14–15% smaller in the hero because the viewBox widened (872 → 1016) to include the car park. Kept deliberately so the drawing does not bleed into the text column; pending the user's confirmation.

@@ -82,7 +82,7 @@ const car = face('z', [0, 0, 0], `<rect x="-5" y="-4" width="${CL * U + 10}" hei
 // person, feet at the origin: a capsule and a head, shaded left/right like every other volume
 const person = face('z', [0, 0, 0], `<ellipse rx="9" ry="9"${fill('--ao')}/>`) +
   `<g transform="translate(${OX} ${OY})"><rect x="-6" y="-60" width="12" height="60" rx="6"${fill('--pp-l')}/>` +
-  `<path d="M0 -60a6 6 0 0 1 6 6V-6a6 6 0 0 1-6 6Z"${fill('--pp-r')}/><circle cy="-68" r="6.5"${fill('--pp-t')}/></g>`;
+  `<path d="M0 -60a6 6 0 0 1 6 6V-6a6 6 0 0 1-6 6Z"${fill('--pp-r')}/><circle cy="${still ? -69 : -68}" r="${still ? 8 : 6.5}"${fill('--pp-t')}/></g>`; // stills: a bigger head reads as a person at phone size
 const symbols = [
   `<g id="${id('chn')}">${chair(false)}</g>`,
   `<g id="${id('chs')}">${chair(true)}</g>`,
@@ -113,6 +113,8 @@ shell += g('rd', bx(XL, 10, GZ - 0.25, XR - XL, YF - 10, 0.25)) + face('z', [XL,
   g('pv', bx(XL, 10, GZ, XR - XL, 0.45, 0.12)) + face('z', [XL, 10, KB], `<rect width="${SW}" height="18" fill="${url('tiles')}"/>`) +
   `<path d="${poly([XL - 2.5, 10.45, GZ], [XL, 10.45, GZ], [XL, 13.35, GZ], [XL - 2.5, 13.35, GZ])}" fill="${url('fadeR')}"/>` +
   `<path class="mk dash" d="${pl([XL - 2.5, 11.9, GZ], [XL, 11.9, GZ])}" stroke="${url('fadeM')}"/>`;
+const ground = shell; // floor + site; the live-zone glows go on top of this, under the room
+shell = '';
 // walls: inner faces, end faces, L-shaped cap
 const wallY = poly([0, 0, 0], [14, 0, 0], [14, 0, H], [0, 0, H]);
 const wallX = poly([0, 0, 0], [0, 10, 0], [0, 10, H], [0, 0, H]);
@@ -272,10 +274,10 @@ let security = g('cones', cones.map((c, i) => cone(c, i)).join('')) + g('pcount'
   face('z', [PCX, 7.35, 0], '<path class="cline" pathLength="1" d="M0 0V76"/><path class="cline fl" d="M0 0V76"/>'));
 const bulletX = g('e', bx(0, 6.55, 2.95, 0.12, 0.1, 0.1)) + g('d', bx(0.1, 6.48, 2.9, 0.5, 0.24, 0.2) + bx(0.08, 6.46, 3.1, 0.6, 0.28, 0.03)) + face('x', [0.6, 6.6, 3.0], '<circle class="lens" r="3.6"/>');
 const bulletY = g('e', bx(9.55, 0, 2.95, 0.1, 0.12, 0.1)) + g('d', bx(9.48, 0.1, 2.9, 0.24, 0.5, 0.2) + bx(9.46, 0.08, 3.1, 0.28, 0.6, 0.03)) + face('y', [9.6, 0.6, 3.0], '<circle class="lens" r="3.6"/>');
-const readerLed = (cx, cy) => `<circle class="rled red" cx="${cx}" cy="${cy}" r="1.1"/><circle class="rled grn" cx="${cx}" cy="${cy}" r="1.1"/>`;
+const readerLed = (cx, cy, cls = '') => `<circle class="rled red" cx="${cx}" cy="${cy}" r="1.1"/><circle class="rled grn${cls}" cx="${cx}" cy="${cy}" r="1.1"/>`;
 security += g('dev', DOMES.map(([x, y]) => use('dome', x, y, AP)).join('') + g('dev-wall', bulletX) + g('dev-wall', bulletY) +
   face('x', [0, 10, H], `<g class="dev-wall fpr"><rect class="fp-body k" x="113" y="64" width="9" height="19" rx="1.6"/>` +
-    `<rect class="fp-win" x="115" y="72" width="5" height="7.5" rx="2.4"/>${readerLed(117.5, 67.6).replace('grn', 'grn fp')}</g>` +
+    `<rect class="fp-win" x="115" y="72" width="5" height="7.5" rx="2.4"/>${readerLed(117.5, 67.6, ' fp')}</g>` +
     `<g class="dev-wall">${rect(196, 88, 40, 5, 'bar k', ' rx="1"')}${rect(194, 86, 5, 9, 'bar')}${rect(233, 86, 5, 9, 'bar')}${rect(206, 4, 22, 5, 'mag k')}</g>`) +
   face('y', [1.8, 3.4, H], `<g class="dev-wall"><use href="#${id('rdr')}" x="0" y="66"/>${readerLed(4, 68.6)}</g>`));
 security += g('dev-wall pcam', path(pl([PCX, 8.3, AP], [PCX, 8.3, CEIL]), 'rod') + g('d', bx(PCX - 0.2, 8.1, AP - 0.08, 0.4, 0.4, 0.08)) +
@@ -346,8 +348,9 @@ av += face('y', [10.8, 6.0, 2.45],
   `${rect(0, 0, 116, 78, 'scan', ` fill="${url('scan')}"`)}${rect(0, 0, 116, 78, 'seams', ` fill="${url('seam')}"`)}</g>` + rect(0, 0, 116, 78, 'flash'));
 
 // ---------- floor glows under the live zone ----------
-const glows = [[5.5, 3.2, 5], [3.0, 2.6, 4], [2.2, 7.6, 4], , [12.0, 4.2, 4.6]]
-  .map(([x, y, r], i) => face('z', [x, y, 0], `<circle class="glow" data-g="${i}" r="${r * U}" fill="${url('glow')}"/>`)).join('');
+// [x, y, r, data-g]: data-g is the stage index; the perimeter's glow (3) sits on the site
+const glows = [[5.5, 3.2, 5, 0], [3.0, 2.6, 4, 1], [2.2, 7.6, 4, 2], [12.0, 4.2, 4.6, 4]]
+  .map(([x, y, r, i]) => face('z', [x, y, 0], `<circle class="glow" data-g="${i}" r="${r * U}" fill="${url('glow')}"/>`)).join('');
 const siteGlow = face('z', [4.0, 11.6, GZ], `<circle class="glow" data-g="3" r="${4 * U}" fill="${url('glow')}"/>`);
 
 // ceiling plane: faint dot grid
@@ -389,7 +392,7 @@ const defs = `<defs>
 ${symbols}
 </defs>`;
 // live-zone glows sit on the floor and the site, under the walls and furniture (the opaque slab used to hide them)
-const body = defs + shell.replace('<g class="w">', `<g class="glows" clip-path="${url('floor')}">${glows}</g><g class="glows" clip-path="${url('site')}">${siteGlow}</g><g class="w">`) + ceiling +
+const body = defs + ground + `<g class="glows" clip-path="${url('floor')}">${glows}</g><g class="glows" clip-path="${url('site')}">${siteGlow}</g>` + shell + ceiling +
   stage(0, cabling) + stage(1, network) + stage(2, security) + stage(3, perimeter) + stage(4, av) + finale;
 const v = still ? uptoVars(upto) : uptoVars(STAGES.length - 1);
 const style = `${STAGES.map((s) => `--p-${s}:${v[s]}`).join(';')};--acc:${url('accU')};--acc-b:${url('accB')};--cone-a:${url('cone')};--cone-n:${url('coneN')}`;
@@ -660,6 +663,7 @@ const style = `${STAGES.map((s) => `--p-${s}:${v[s]}`).join(';')};--acc:${url('a
      pulses along their runs and shows the reader on green */
   .os--still * { animation: none !important; }
   .os--still { --frozen: 1; }
+  .os--still.os--light { --pp-t: color-mix(in oklab, var(--ink) 38%, var(--white)); --pp-l: color-mix(in oklab, var(--ink) 50%, var(--white)); --pp-r: color-mix(in oklab, var(--ink) 66%, var(--white)); }
   @media (prefers-reduced-motion: reduce) { .os { --frozen: 1; } }
   @keyframes os-blink { 0%, 70% { opacity: 1; } 71%, 100% { opacity: 0.25; } }
   @keyframes os-ripple { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(3); opacity: 0; } }

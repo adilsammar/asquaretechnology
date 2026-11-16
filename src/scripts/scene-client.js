@@ -15,6 +15,9 @@ if (svg) {
   const SYNC = /^(os-(door|fp-led|finger|ridge|fpscan|walk|flash|pass)|sys-count)$/;
   const sync = () => !svg.classList.contains('is-paused') &&
     sec.getAnimations({ subtree: true }).forEach((an) => { if (SYNC.test(an.animationName)) an.startTime = 0; });
+  // a second observer (after the pausing one): the HTML pill pauses with the scene, and on coming back into view
+  // the loops are re-pinned (a sync skipped while paused, e.g. a reload mid-section, is not lost)
+  new IntersectionObserver(([e]) => { sec.classList.toggle('is-paused', !e.isIntersecting); if (e.isIntersecting) sync(); }).observe(svg);
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const wide = matchMedia('(min-width: 769px)');
   let queued = false, last = null, lastA = null;
@@ -38,7 +41,8 @@ if (svg) {
     }
     groups.forEach((g, i) => { g.classList.toggle('is-live', i === a); g.classList.toggle('is-off', v[STAGES[i]] === 0); });
     svg.classList.toggle('is-locked', v.security === 0); // the entrance door only swings once readers exist
-    live.forEach((el) => el.classList.toggle('is-on', +el.dataset.i === a));
+    // the counter pill waits for its sensor, visitors and loupe (they appear by p-security 0.4)
+    live.forEach((el) => el.classList.toggle('is-on', +el.dataset.i === a && (!el.classList.contains('sys__count') || v.security >= 0.4)));
     if (a !== lastA) { lastA = a; sync(); }
   };
   // back to the static complete scene (reduced motion switched on mid-visit, or narrowed to mobile)

@@ -310,3 +310,73 @@ The scroll section keeps 5 steps, but **perimeter now comes before cameras & acc
 **Fixes (2026-11-16, user review)**
 - **Parked cars no longer collide.** Root cause: the bays were 3.1u for a 2.9u car, so the visitor's car parked 0.2u from the car in bay 3 (their contact shadows overlapped), and that car was painted *before* the visitor's car although it stands nearer the viewer, so the arriving nose was drawn over its rear. A ground gap alone is not enough in the iso view: two cars in one row overlap on screen unless the gap beats their height (~1.05u to the roof), so a first fix at 0.45u still read as a bump. Now: car 2.8u; **two bays** (lines x = 5.1, 8.7, 12.3; the old first bay is lane); the visitor's car rests at x 5.2–8.0 in the near bay and the parked car at 9.4–12.2 in the far bay, 1.4u apart, so the drawn silhouettes keep a strip of ground between them (about 8 viewBox px at rest), and the parked car paints after the visitor's car. "Into bay 2" (§8.2) is now the near bay. The visitor steps out at x 6.35 (same place relative to the door) and rounds the rear at x 4.7. The geometry lives in `scene.js` (`CAR`, `BAYS`, `DRIVE`, `PARKED`, `carAt(j)`); the `.drive` CSS reads `DRIVE` through inline vars. A test projects both cars (box to the roof plus contact shadow, yaw included) with the scene's iso mapping and checks that the 2D hulls stay at least 6 px apart along the whole drive.
 - **Fast scrolling no longer races the story.** Scroll now sets a *target*: one displayed progress `p` chases it in a single rAF loop (`approach()`: exponential ease-out, tau 120 ms, frame-rate independent) under a speed cap from `scrollRate(p)`: ≤ 1 stage per 1.2 s, and where `--j` moves, slow enough that the journey takes ≥ 9 s (the bare floor before cabling: 0.5/s). Stages, `--j`, the step highlights and the counter/REC labels all derive from that one displayed `p`, so text and picture stay in sync. A full flick plays in ~13.5 s; slow scrolling tracks within ~2% of a stage. The loop stops once caught up (no idle rAF) and, off screen, jumps to the target; the first frame after load jumps too. Reduced motion, mobile stills and the hero loop are unchanged.
+
+## 9. Phase 4: the full round trip (APPROVED by request 2026-11-16)
+
+**Request:**
+- Staff sit at the open-office desks working at their monitors.
+- When the visitor enters, they go to the meeting room naturally (not crowded, not a queue) and sit as in a board meeting while the presentation runs.
+- A security operator sits at reception, monitoring the video wall behind the desk, which shows camera feeds and system-monitoring visuals.
+- To finish the story: the meeting ends, staff return to their desks and sit back down. The visitor walks back, uses the **exit fingerprint**, the **exit is recorded**, they get into the car and **drive out** through the automatic barrier.
+- Keep every motion polished and smooth.
+
+### 9.1 Cast (calm, uncrowded)
+| Who | Where at rest | Notes |
+|---|---|---|
+| **Visitor** (existing protagonist) | Arrives by car, leaves by car | Unchanged design |
+| **Staff A–D** (4 people) | 4 of the 6 bench desks, seated facing their monitors | 2 desks stay empty on purpose, for air. Each has a different jacket/shirt tone from the palette (slate, teal-grey, sand, ink) and hair tone, so they read as individuals. Same figure system as the visitor |
+| **Operator** | Reception desk, seated, facing the reception video wall | Never leaves. Monitors the whole time |
+
+New pose symbols: **seated-working** (facing the monitor, forearms on the desk), **seated-listening** (upright, facing the table centre), **stand-up/sit-down transition** (a short 0.35 s blend: seated → half → standing, using the existing standing pose). The existing walk A/B, stand and reach poses are reused. People never overlap furniture or each other: routes are planned on the iso grid along aisles.
+
+### 9.2 Natural movement rules
+- **Staggered, not queued:** the 4 staff stand up at different moments (start offsets 0, 0.35 s, 0.8 s, 1.2 s), walk at slightly different speeds (±8%), and take **different routes** (two around each end of the bench). They reach the meeting room at different times and from different sides.
+- **Seats:** each staff member has a fixed chair at the table chosen so paths don't cross. The visitor presents standing at the display end.
+- **Life while seated:** working staff have tiny typing motions (hand/forearm ±1px, irregular periods 1.7–2.6 s) and an occasional head tilt. In the meeting, heads turn toward the presenter or screen, with one small nod each at different times.
+- **Ease everything:** starts and stops ease (no linear robot moves). Walk speed is consistent with the visitor's. Turns happen at corners, with no sliding sideways.
+- **The return mirrors the arrival, not the same order:** a different stagger order, so it doesn't look like a rewind.
+
+### 9.3 Operator and video wall
+- The reception partition becomes a **security video wall**: a 3×2 grid.
+  - **4 camera tiles** show abstract live views. Each is a tiny scene silhouette (car-park lane, entrance, lobby, meeting room) with a moving dot or tracking box that follows the visitor and car, driven by the same timeline. The tile whose zone the visitor is in gets the accent border.
+  - **2 system tiles:** a status column (network, cameras, doors) with steady green ticks, and an event log of 3 short bars where a new bar slides in at each recorded event (entry, exit). No readable text, just shapes and colour.
+- The **operator** is seated facing the wall, with occasional head turns between the wall and their desk monitor, and a hand on the mouse.
+- In scroll mode this sits in the "Cameras & access" stage (the wall appears with that stage). The 2×2 grid placeholder on the LED wall from Phase 3 is replaced by this wall, and the meeting display stays the logo's home.
+
+### 9.4 The full timeline (`--j` 0 → 1)
+| Beat | `--j` | Hero (s, at 48 s) | What happens |
+|---|---|---|---|
+| 1–6 | 0.00–0.30 | 0–14.4 | Existing: arrive → ANPR/boom → park → step out → walk (PTZ follows) → fingerprint, door, **Entry recorded** → **In +1** (re-timed into this range) |
+| 7 | 0.30–0.40 | 14.4–19.2 | The visitor walks to the meeting room. **Staff stand up and walk in, staggered (§9.2)**, and sit |
+| 8 | 0.40–0.58 | 19.2–27.8 | **Board meeting:** the display boots, the **logo** shows, the visitor presents (reach pose toward the screen), staff listen, heads turn, and there is one nod each |
+| 9 | 0.58–0.62 | 27.8–29.8 | The meeting ends: the display dims to standby, and staff stand (staggered) |
+| 10 | 0.62–0.72 | 29.8–34.6 | **Staff walk back to their desks** (different stagger and routes) and **sit and resume work**. The visitor walks toward the exit |
+| 11 | 0.72–0.77 | 34.6–37 | **Exit fingerprint** at the inside reader: ridge scan, green light, door opens, **"Exit recorded"** tag, the counter shows **Out +1**, and a new event bar slides into the video wall's log |
+| 12 | 0.77–0.84 | 37–40.3 | The visitor walks to the car, the indicator blinks (unlock), they get in, the door closes, and the headlights come on |
+| 13 | 0.84–1.00 | 40.3–48 | **Drive out:** the car pulls out of the bay and drives to the barrier. ANPR scans, **the boom lifts on its own**, the car drives off the edge of the drawing, the boom lowers, and the tracking box releases. A quiet hold on the calm office (staff working, operator monitoring) |
+| Reset | — | 48–49.5 | Fade and restart. Because staff are at their desks and the operator is at the wall at both the start and end, the loop seam is invisible: only the car and visitor fade |
+
+**Hero:** a 48 s loop (the rAF loop from §8.8, re-timed). **Reduced motion and no-JS:** the final frame is now the **calm office** (staff working, operator monitoring, an empty bay where the car was, the boom down). The counter shows "In +1 · Out +1".
+
+### 9.5 Scroll section: 6 steps
+| # | Step | Window | Journey |
+|---|---|---|---|
+| 1 | Power & cabling | 0.10–0.25 | — |
+| 2 | Network & Wi-Fi | 0.25–0.40 | — |
+| 3 | Perimeter & parking | 0.40–0.55 | `--j` 0 → 0.16 |
+| 4 | Cameras & access | 0.55–0.70 | `--j` 0.16 → 0.30 (incl. the operator and video wall) |
+| 5 | AV & displays | 0.70–0.85 | `--j` 0.30 → 0.62 (meeting) |
+| 6 | **Out, recorded** (new) | 0.85–1.00 | `--j` 0.62 → 1 (staff back, exit fingerprint, drive out) and the finale pulse at the end |
+
+- **Step 6 copy:** title "Out, recorded"; text "When the meeting ends, the same systems record the exit, open the barrier and log the car out. One system, from arrival to departure." Links: "Maintenance & managed support" (`/it-maintenance-amc/`), "IT infrastructure" (`/it-infrastructure-services/`).
+- The section grows to about 420vh and keeps the existing speed-capped smoothing (§8.8 pacing). The minimum journey time scales with the longer timeline: the whole journey takes at least about 16 s when flicked. Mobile gets 6 stills.
+
+### 9.6 Polish and performance budget
+- 6 people means more moving parts. **Hero must still hold ≥ 55 fps at 390px, DPR 3, 6× CPU throttle.**
+  - Write `--j`-derived values only where they're read (the existing `.jv` pattern).
+  - People that are idle (seated working) animate with cheap CSS loops only.
+  - Positions come from small per-person path tables (`scene.js`), so CSS calc chains stay short.
+- No person ever overlaps another or the furniture at any `--j`. A test samples the paths in screen space, like the car-gap test.
+- Budget: scroll scene ≤ 90 KB raw. Symbols are reused for staff (variants by inline palette vars).
+- Accent rule (R6): the accent marks only the live moment (the protagonist's tracking box, the active device, the live wall tile, the recorded tag). Staff and operator are calm tones.
+- The aria-label describes the whole round trip in one sentence.

@@ -80,14 +80,19 @@ export function approach(current, target, dt, { tau = 120, maxRate = Infinity } 
   const step = (target - current) * (1 - Math.exp(-dt / tau)), cap = (maxRate * dt) / 1000;
   return current + Math.sign(step) * Math.min(Math.abs(step), cap);
 }
-// one displayed p drives the stages, --j and the text, so they stay in sync. Its speed limit: a stage takes >= 1.2 s
+// one displayed p drives the stages, --j and the text, so they stay in sync. Its natural pace: a stage takes >= 1.2 s
 // and the whole round trip >= 16 s (where --j moves, p slows to match); the bare floor before cabling passes in
-// ~0.2 s (capped too, so a fast frame can't jump far into cabling).
-export const SMOOTH = { tau: 120, stage: 1.2, journey: 16, floor: 0.5 };
-export function scrollRate(p) {
-  if (p < STARTS[0]) return SMOOTH.floor;
+// ~0.2 s. When the picture is more than deadZone (about half a step) behind the scroll (a jump or a hard flick),
+// the limit rises with the gap: catchUp * sqrt(gap - deadZone) is a constant-deceleration chase that brings it to
+// within half a step in 2*sqrt(g - deadZone)/catchUp s (a 0.78 jump ~2.8 s), then the natural pace finishes the
+// last part. So the text in view and the picture never disagree for long, while normal scrolling (gaps under the
+// dead zone) keeps the natural pace.
+export const SMOOTH = { tau: 120, stage: 1.2, journey: 16, floor: 0.5, catchUp: 0.6, deadZone: 0.08 };
+export function scrollRate(p, gap = 0) {
+  const chase = SMOOTH.catchUp * Math.sqrt(Math.max(0, Math.abs(gap) - SMOOTH.deadZone));
+  if (p < STARTS[0]) return Math.max(SMOOTH.floor, chase);
   const h = 1e-4, dj = Math.max(journeySegment(p + h) - journeySegment(p), journeySegment(p) - journeySegment(p - h)) / h;
-  return Math.min((STARTS[1] - STARTS[0]) / SMOOTH.stage, dj > 0 ? 1 / SMOOTH.journey / dj : Infinity);
+  return Math.max(chase, Math.min((STARTS[1] - STARTS[0]) / SMOOTH.stage, dj > 0 ? 1 / SMOOTH.journey / dj : Infinity));
 }
 
 // ---------- Phase 4 (§9): people on one timeline ----------

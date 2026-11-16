@@ -120,7 +120,7 @@ if (svg) {
     const target = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
     // first frame, or off screen: jump straight to the target (and stop) instead of replaying the story unseen
     if (cur == null || r.bottom <= 0 || r.top >= innerHeight) cur = target;
-    else cur = approach(cur, target, Math.min(Math.max(now - tPrev, 0), 64), { tau: SMOOTH.tau, maxRate: scrollRate(cur) });
+    else cur = approach(cur, target, Math.min(Math.max(now - tPrev, 0), 64), { tau: SMOOTH.tau, maxRate: scrollRate(cur, target - cur) });
     if (Math.abs(target - cur) < 1e-4) cur = target;
     tPrev = now;
     render(cur);

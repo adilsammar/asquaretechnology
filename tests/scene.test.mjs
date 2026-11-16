@@ -178,17 +178,26 @@ test('approach: eases to the target, capped, frame-rate independent, both ways',
     assert.ok(Math.abs(two - one) < 1e-3, `${two} vs ${one}`);
   }
 });
-test('scroll smoothing: a flick to the end plays each stage >= 1.2 s and the round trip >= 16 s', async () => {
+// simulate the client loop: target fixed, 16 ms frames
+// simulate the client loop with a fixed target and 16 ms frames; returns ms until within `near` of the target
+const chase = async (from, to, near = 1e-4, maxMs = 60000) => {
   const { approach, scrollRate, SMOOTH } = await import('../src/lib/scene.js');
-  let p = 0, t = 0; const at = {};
-  const mark = (k, ok) => { if (ok && at[k] == null) at[k] = t; };
-  while (p < 1 && t < 60000) {
-    p = approach(p, 1, 16, { tau: SMOOTH.tau, maxRate: scrollRate(p) }); if (1 - p < 1e-4) p = 1; t += 16;
-    STARTS.forEach((s, i) => mark(`s${i}`, p >= s)); mark('j0', J(p) > 0); mark('j1', J(p) >= 1);
+  let p = from, t = 0;
+  while (Math.abs(to - p) >= near && t < maxMs) { p = approach(p, to, 16, { tau: SMOOTH.tau, maxRate: scrollRate(p, to - p) }); t += 16; }
+  return t;
+};
+test('scroll smoothing: after a jump the picture is within half a step of the text in <= 3.5 s', async () => {
+  assert.ok(await chase(0, 0.78, 0.08) <= 3500, 'jump down');
+  assert.ok(await chase(0.78, 0.2, 0.08) <= 3500, 'jump back up');
+  const whole = await chase(0, 1);
+  assert.ok(whole >= 4000, `a flick through the whole section still plays as a story: ${whole} ms`);
+});
+test('scroll smoothing: normal scrolling (gaps under the dead zone) keeps the natural pace', async () => {
+  const { scrollRate, SMOOTH } = await import('../src/lib/scene.js');
+  for (const p of [0.2, 0.5, 0.9]) {
+    assert.equal(scrollRate(p, SMOOTH.deadZone * 0.9), scrollRate(p), `p ${p}: small gap`);
+    assert.ok(scrollRate(p, 0.6) > scrollRate(p) * 2, `p ${p}: big gap catches up`);
   }
-  for (let i = 0; i < 6; i++) assert.ok(at[`s${i + 1}`] - at[`s${i}`] >= 1150, `stage ${i}: ${at[`s${i + 1}`] - at[`s${i}`]} ms`);
-  assert.ok(at.j1 - at.j0 >= 16000 - 32, `journey ${at.j1 - at.j0} ms`);
-  assert.ok(t < 24000, `whole section ${t} ms`);
 });
 
 // ---------- people (§9.1, §9.2, §9.6) ----------

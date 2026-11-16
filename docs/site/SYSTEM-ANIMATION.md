@@ -208,7 +208,7 @@ The section grows from 300vh to about 360vh. Mobile gets 5 stills. `scene.js` ST
 - **Floor glows** now paint above the floor slab; before, the opaque slab hid them.
 - **Hero framing:** the office reads ~14–15% smaller in the hero because the viewBox widened (872 → 1016) to include the car park. Kept deliberately so the drawing does not bleed into the text column; pending the user's confirmation.
 
-## 8. Phase 3 plan: the visitor journey (draft, needs approval)
+## 8. Phase 3 plan: the visitor journey (APPROVED 2026-11-16)
 
 **Feedback (2026-11-16):**
 - The landing (hero) animation has no people counting, the cars don't move, and the boom barrier isn't automatic.

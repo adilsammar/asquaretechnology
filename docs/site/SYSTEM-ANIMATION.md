@@ -392,8 +392,8 @@ New pose symbols: **seated-working** (facing the monitor, forearms on the desk),
 | 9–10 | 28.0–36.2 | Display to standby at 28.0; staff stand at 28.3 / 28.65 / 29.1 / 29.5 (C, E, D, B: a different order) and are back at work by 33.2–35.1. The visitor leaves the room first (28.2) |
 | 11 | 34.6–36.3 | Exit reader inside by the near jamb: reach 34.6, glow, green 35.05, door 35.1–36.5, **Out +1** and **Exit recorded** at 36.05, a log bar slides into the wall |
 | 12 | 36.6–40.6 | Round the pier, along the pavement to the car (PTZ follows, brackets), unlock blink 39.1, door, in at 40.0–40.4 |
-| 13 | 40.6–46.8 | Headlights 40.75; pull-out and U-turn 40.9–43.85; stop at the exit barrier 44.6, ANPR read 44.45–45.05, exit boom up 44.75–45.2, away off the left edge by 46.8 (accelerating), boom down by 46.5, tracking box released 46.5 |
-| Hold + reset | 46.8–49.5 | Calm office; in the 1.5 s tail REC, the counter and the log fade (`rs`) and the loop restarts. Staff and operator are in the same pose at both ends, so the seam is invisible |
+| 13 | 40.6–47.6 | Headlights 40.75; backs straight out 40.9–41.9, then the U-turn 41.9–44.85 (clear of the parked car on screen, tested); stop at the exit barrier 45.3, ANPR read 45.15–45.75, exit boom up 45.45–45.9, away off the left edge by 47.6 (accelerating; rear past the boom 46.95), boom down 47.1–47.65 (tested: fully up while the car is under it), tracking box released 47.4 |
+| Hold + reset | 47.6–49.5 | Calm office; in the 1.5 s tail REC, the counter and the log fade (`rs`) and the loop restarts. Staff and operator are in the same pose at both ends, so the seam is invisible |
 
 **Cast and routes** (`CAST` in `scene.js`; seats `far` face +y, `near` face −y):
 - B: far 8.9 → front door → west side of the room → back aisle → far 13.0; back by the east side, the front aisle and the front door.
@@ -423,3 +423,9 @@ New pose symbols: **seated-working** (facing the monitor, forearms on the desk),
 - **Idle people are JS-driven, not CSS loops** (a deviation from §9.6): the seated typing and head nudges come from `personNow` in the same per-frame write as everything else. That is ~7 changes per second per person on already-written vars, cheap in practice (hero 59 fps under 6× throttle), and it keeps one timeline for stills, scroll and hero.
 - **Operator types rather than resting a hand on the mouse** (a deviation from §9.3): this reuses the seated-working pose instead of adding an 11th pose. The head still turns between the wall and the monitors.
 - The sit/stand transition is 0.36 s (§9.1 updated). A test now checks at 1 ms resolution that every paint slot a person passes through is built, so a person can never vanish mid-walk.
+
+### 9.9 Fixes after review (2026-11-16)
+
+- **Facing:** walking, standing and reaching people facing away (-x, -y) use turned-away poses (`pstb`, `pwab`, `pwbb`, `prcb`: limbs drawn toward -x), so the stride and shoes point where they walk instead of moonwalking.
+- **Scroll story:** nobody works in a site still being fitted out. The four staff fade in once the AV devices are in (`--p-av` 0.1–0.25), the operator with the video wall (`--p-perimeter` 0.15–0.35); the AV journey starts at 0.3 of its stage. Staff now stand at 14.6 s (after --j .30), and the visitor waits in reception (x 1.6) until 16.0 s so they never cross in front of the near desks.
+- **Drive out:** reverses out of the bay before turning; exit boom timing as in row 13.

@@ -22,9 +22,10 @@ export function upto(n) {
 
 // The round trip --j (§9.4) across the last four stages, once each stage's devices have appeared:
 // [stage, sub-window start, end (fraction of the stage's own progress), --j from, --j to]
-// perimeter: arrive, park, step out | cameras & access: walk, fingerprint, in | AV: the meeting | out: back to the
+// perimeter: arrive, park, step out | cameras & access: walk, fingerprint, in | AV: the staff come in (OfficeScene
+// CSS), then the meeting | out: back to the
 // desks, exit fingerprint, drive out (the finale pulse runs after it, 0.85-1 of the stage)
-const JOURNEY = [['perimeter', 0.4, 0.95, 0, 0.16], ['security', 0.3, 0.95, 0.16, 0.30], ['av', 0.2, 0.95, 0.30, 0.62], ['out', 0, 0.85, 0.62, 1]];
+const JOURNEY = [['perimeter', 0.4, 0.95, 0, 0.16], ['security', 0.3, 0.95, 0.16, 0.30], ['av', 0.3, 0.95, 0.30, 0.62], ['out', 0, 0.85, 0.62, 1]];
 export function journeySegment(p) {
   const v = stageProgress(p);
   return JOURNEY.reduce((j, [s, a, b, j0, j1]) => { const t = clamp01((v[s] - a) / (b - a)); return t > 0 ? j0 + (j1 - j0) * t : j; }, 0);
@@ -57,9 +58,10 @@ export function carAt(j) {
 // barrier (ANPR read, boom up), then off the drawing's left edge. Keys [hero s, centre x, centre y, heading deg],
 // chosen so the body stays on the road (corners within ~0.1u of the kerbs) and clear of the parked car; Catmull-Rom
 // in time between them, at rest on the stop keys (eased), heading eased key to key.
-export const OUT_KEYS = [[40.9, 6.6, 11.1, 0], [41.5, 7.25, 11.55, 22], [41.95, 7.75, 11.88, 55], [42.35, 7.95, 11.92, 90], [42.75, 7.8, 11.95, 125],
-  [43.15, 7.3, 12.2, 155], [43.5, 6.75, 12.5, 172], [43.85, 6.2, 12.77, 180], [44.6, 4.35, 12.77, 180], [45.25, 4.35, 12.77, 180], [46.8, -6.5, 12.77, 180]];
-const OUT_STOPS = new Set([0, 8, 9]);
+export const OUT_KEYS = [[40.9, 6.6, 11.1, 0], [41.9, 5.3, 11.1, 0], // backs straight out first: the turn then swings clear of the parked car
+  [42.5, 5.95, 11.55, 22], [42.95, 6.45, 11.88, 55], [43.35, 6.65, 11.92, 90], [43.75, 6.5, 11.95, 125],
+  [44.15, 6.0, 12.2, 155], [44.5, 5.45, 12.5, 172], [44.85, 4.9, 12.77, 180], [45.3, 4.35, 12.77, 180], [45.95, 4.35, 12.77, 180], [47.6, -6.5, 12.77, 180]];
+const OUT_STOPS = new Set([0, 1, 9, 10]);
 export function carOut(t) {
   const K = OUT_KEYS, n = K.length - 1;
   if (t < K[0][0] - 0.4 || t > K[n][0]) return null;
@@ -106,7 +108,7 @@ export function scrollRate(p, gap = 0) {
 //   ['jump', [x, y, z?], face?] move while hidden
 // alpha is a separate [[t, a]...] curve (linear between keys).
 export const LOOP = 48, TAIL = 1.5;
-export const POSES = ['pst', 'pwa', 'pwb', 'prc', 'psw', 'psl', 'phf', 'pswb', 'pslb', 'phfb']; // ...b: seated, turned away
+export const POSES = ['pst', 'pwa', 'pwb', 'prc', 'psw', 'psl', 'phf', 'pswb', 'pslb', 'phfb', 'pstb', 'pwab', 'pwbb', 'prcb']; // ...b: turned away
 export const FACE = { '+x': [0, 0], '+y': [1, 0], '-x': [0, 1], '-y': [1, 1] }; // [mirror, back view] (§8.8)
 const RAMP = 0.3, STEP = 0.6, SIT = 0.36; // ease in/out (s), gait stride (u), sit/stand (s)
 const dist3 = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1], (b[2] ?? 0) - (a[2] ?? 0));
@@ -172,7 +174,7 @@ export const OPERATOR = [12.2, 8.85]; // seated at the security desk, facing the
 const s = (e) => e * (0.30 / 0.627) * LOOP; // a Phase 3 beat (its --j) at its new hero second (beats 1-6 now fill 0-0.30)
 // Staff (§9.1): four of the six bench desks, two around each end of the bench. Entry stagger 0 / 0.35 / 0.8 / 1.2 s
 // (B, C, D, E), return stagger in a different order (D, C, E, B); speeds within ±8% of 2.5 u/s.
-const IN = 13.6, OUT = 28.3;
+const IN = 14.6, OUT = 28.3; // IN after --j .30 (14.4 s): in the scroll story the staff are still seated as AV starts
 export const CAST = {
   B: { pal: 1, at: [FAR[2], FAR_Y], face: '+y', pose: 'psw', v: 2.6, legs: [ // far 8.9 -> far 13.0 (front door, down the west side)
     ['wait', IN], ['stand', '+x'], ['go', [LANE_X, FAR_Y]], ['go', [LANE_X, 0.45]], ['go', [MEET[2], 0.45]], ['sit', [MEET[2], MEET_FAR], '+y', 'psl'],
@@ -193,7 +195,8 @@ export const CAST = {
       ['wait', s(0.345)], ['go', [6.35, 12.05], 0, s(0.37)],
       ['wait', s(0.42)], ['go', [4.7, 12.05]], ['go', [4.7, 10.55]], ['go', [4.7, 10.35, -0.18]], ['go', [0.05, 10.35], 0, s(0.5392)],
       ['wait', s(0.542)], ['pose', 'prc'], ['wait', s(0.584)], ['pose', 'pst'], ['go', [-0.45, 10.35], 0, s(0.5906)],
-      ['jump', [-0.05, 8.5, 0], '+x'], ['wait', s(0.5936)], ['go', [LANE_X, 8.5]], // in through the doors, past the counting line
+      ['jump', [-0.05, 8.5, 0], '+x'], ['wait', s(0.5936)], ['go', [1.6, 8.5]], // in through the doors, past the counting line
+      ['wait', 16.0], ['go', [LANE_X, 8.5]], // waits in reception while the staff clear the near desks, then on
       ['wait', 19.6], ['go', [...PRESENT]], ['face', '+x'], ['wait', 22.6], ['pose', 'prc'], ['wait', OUT - 0.1], ['pose', 'pst'], // presents
       ['go', [LANE_X, 8.5]], ['go', [0.6, 8.5]], ['go', [0.6, 9.47]], ['jump', [0.6, 9.47, 0], '+y'], // to the exit reader
       ['wait', 34.6], ['pose', 'prc'], ['wait', 35.3], ['pose', 'pst'], ['go', [0.6, 8.6]], ['go', [-0.35, 8.6], 0, 36.3],
@@ -235,7 +238,7 @@ function personNow(who, t) {
   } else if (st.pose === 'psl') { // listening: turned toward the presenter, one small nod each
     hx = -1; const nod = 24.2 + h * 3.2; if (t > nod && t < nod + 0.45) hy = 1.2;
   }
-  const back = FACE[st.face][1], away = back && ['psw', 'psl', 'phf'].includes(st.pose);
+  const back = FACE[st.face][1], away = back && POSES.includes(`${st.pose}b`); // facing away: the turned-away pose
   return { x: st.p[0], y: st.p[1], z: st.p[2], ps: POSES.indexOf(away ? `${st.pose}b` : st.pose), mir: FACE[st.face][0], back: FACE[st.face][1], a: st.a, slot: slotOf(who, st.p), seated, hx, hy, ty };
 }
 
@@ -281,10 +284,10 @@ export function beats(j) {
   const q = c01((e - 0.03) / 0.02);
   B.tko = q * c01((0.46 - e) / 0.02); B.tks = 1.3 - 0.3 * q - 0.45 * c01((e - 0.31) / 0.025);
   // barrier: the entry boom lifts for the arriving car; the exit boom for the leaving one; ANPR reads both
-  B.bq = sm(win(e, 0.152, 0.265, 0.02, 0.025)); B.bq2 = sm(win(t, 44.75, 46.5, 0.45, 0.6));
-  B.scan = win(e, 0.108, 0.168, 0.006, 0.01); B.scan2 = win(t, 44.45, 45.05, 0.12, 0.25);
-  B.tick = Math.max(c01((e - 0.145) / 0.012) * c01((0.21 - e) / 0.02), win(t, 44.7, 45.7, 0.25, 0.3));
-  B.tka = Math.max(c01((0.21 - e) / 0.02), win(t, 44.65, 45.7, 0.05, 0.3));
+  B.bq = sm(win(e, 0.152, 0.265, 0.02, 0.025)); B.bq2 = sm(win(t, 45.45, 47.65, 0.45, 0.55)); // down only once the rear is past it (46.95 s)
+  B.scan = win(e, 0.108, 0.168, 0.006, 0.01); B.scan2 = win(t, 45.15, 45.75, 0.12, 0.25);
+  B.tick = Math.max(c01((e - 0.145) / 0.012) * c01((0.21 - e) / 0.02), win(t, 45.4, 46.4, 0.25, 0.3));
+  B.tka = Math.max(c01((0.21 - e) / 0.02), win(t, 45.35, 46.4, 0.05, 0.3));
   // the visitor outdoors: tracking brackets; the PTZ follows them (angle and reach to their feet)
   const outside = Math.max(win(e, 0.425, 0.586, 0.01, 0.004), win(t, 36.7, 40.2, 0.3, 0.2));
   B.ptrk = outside;

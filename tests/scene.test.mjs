@@ -71,8 +71,8 @@ test('journeySegment: --j 0 -> .16 in perimeter, -> .30 cameras & access, -> .62
   eq(J(at(2, 0.675)), 0.08);
   for (const p of [at(2, 0.95), 0.55, at(3, 0.3)]) eq(J(p), 0.16);
   eq(J(at(3, 0.625)), 0.23);
-  for (const p of [at(3, 0.95), 0.70, at(4, 0.2)]) eq(J(p), 0.30);
-  eq(J(at(4, 0.575)), 0.46);
+  for (const p of [at(3, 0.95), 0.70, at(4, 0.3)]) eq(J(p), 0.30); // AV: the staff come in first
+  eq(J(at(4, 0.625)), 0.46);
   for (const p of [at(4, 0.95), 0.85]) eq(J(p), 0.62);
   eq(J(at(5, 0.425)), 0.81);
   for (const p of [at(5, 0.85), 0.99, 1, 2]) eq(J(p), 1);
@@ -159,6 +159,11 @@ test('parking: the two cars\' drawn silhouettes never touch, both sit inside the
   for (let j = 0; j <= 1.0001; j += 0.0005) { // the whole drive, incl. every pull-in sample (0.27-0.305)
     const g = gap(car(carAt(j)), parked);
     assert.ok(g >= 6, `silhouettes ${g.toFixed(1)} px apart at j=${j.toFixed(4)}`);
+  }
+  const { carOut, OUT_KEYS } = await import('../src/lib/scene.js'); // the drive out too: the U-turn never seems to clip it
+  for (let t = OUT_KEYS[0][0]; t <= OUT_KEYS.at(-1)[0]; t += 0.01) {
+    const c = carOut(t), g = gap(car({ x: c.x - CAR.L / 2, y: c.y - CAR.W / 2, yaw: c.h }), parked);
+    assert.ok(g >= 6, `drive out: silhouettes ${g.toFixed(1)} px apart at ${t.toFixed(2)} s`);
   }
   const inBay = (x0, k) => assert.ok(x0 >= BAYS[k] + 0.05 && x0 + CAR.L <= BAYS[k + 1] - 0.05, `car at ${x0} in bay ${k + 1}`);
   inBay(end.x, 0); inBay(PARKED[0], 1);
@@ -253,13 +258,15 @@ test('staff seats are unique: one desk each (two of six empty), one meeting chai
   assert.notEqual(order(inUp), order(outUp), 'the return is not a rewind');
 });
 test('the drive out stays on the road and clear of the parked car', async () => {
-  const { carOut, OUT_KEYS, CAR, PARKED } = await people();
+  const { carOut, OUT_KEYS, CAR, PARKED, beats, LOOP } = await people();
   for (let t = OUT_KEYS[0][0]; t <= OUT_KEYS.at(-1)[0]; t += 0.02) {
     const c = carOut(t), a = (c.h * Math.PI) / 180, xs = [], ys = [];
     for (const u of [-CAR.L / 2, CAR.L / 2]) for (const v of [-CAR.W / 2, CAR.W / 2]) { xs.push(c.x + u * Math.cos(a) - v * Math.sin(a)); ys.push(c.y + u * Math.sin(a) + v * Math.cos(a)); }
     assert.ok(Math.min(...ys) > 10.45 - 0.12 && Math.max(...ys) < 13.35 + 0.12, `on the road at ${t.toFixed(2)} s`);
     const clear = Math.max(...xs) < PARKED[0] - 0.1 || Math.min(...ys) > PARKED[1] + CAR.W + 0.05;
     assert.ok(clear, `clear of the parked car at ${t.toFixed(2)} s`);
+    if (Math.min(...xs) < 2.6 + 0.1 && Math.max(...xs) > 2.6 - 0.15) // under the exit boom (x = 2.6): it is fully up
+      assert.ok(beats(t / LOOP).bq2 > 0.99, `exit boom up over the car at ${t.toFixed(2)} s`);
   }
 });
 test('built home: six steps, the step-6 copy and links, six mobile stills, scroll scene within budget', () => {

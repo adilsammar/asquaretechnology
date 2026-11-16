@@ -29,7 +29,7 @@ const journeyOf = (svg) => {
     }
     const out = car && carOut(t);
     if (!out || out.a <= 0) { if (car) put(car, 'display:none'); return; } // (an empty group: nothing to keep built)
-    const lights = Math.min(1, Math.max(0, (t - 40.75) / 0.2)), track = Math.min(1, Math.max(0, Math.min((t - 40.95) / 0.3, (46.5 - t) / 0.3)));
+    const lights = Math.min(1, Math.max(0, (t - 40.75) / 0.2)), track = Math.min(1, Math.max(0, Math.min((t - 40.95) / 0.3, (47.4 - t) / 0.3)));
     const key = `${out.h.toFixed(1)}|${lights.toFixed(1)}|${track.toFixed(2)}`;
     if (key !== carKey) { carKey = key; car.innerHTML = carSvg(out.h, { lights, track }); }
     put(car, `transform:translate(${(410 + (out.x - out.y) * 34.64).toFixed(1)}px,${(196 + (out.x + out.y) * 20 + 12).toFixed(1)}px);opacity:${out.a.toFixed(3)}`);

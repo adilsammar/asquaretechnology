@@ -108,9 +108,17 @@ const POSES = {
   pst: [STAND, DOWN(1), DOWN(-1)],
   prc: [STAND, DOWN(1), [[0.06, -0.4, 1.36], [0.13, -0.56, 1.5]]], // far arm out to the reader / the screen
 };
-const figure = ([legs, near, far]) => arm(-0.215, far, '--jr') +
-  legs.map((l, i) => [l, i ? '--pt-r' : '--pt-l']).sort((a, b) => a[0][0] + a[0][2] - b[0][0] - b[0][2]).map(([l, v]) => leg(l, v)).join('') +
-  `<use href="#${id('ptor')}"/>` + arm(0.215, near, '--jl');
+// sx = -1 draws the pose turned away: stride, shoes and arm swing toward -x. With the back-view palette and the mirror
+// that is someone walking or standing facing -x or -y (a mirror alone can only point the stride down-left, never into
+// the scene), exactly as the seated ...b poses do it
+const figure = ([legs, near, far], sx = 1) => {
+  const A = (pts) => pts.map(([x, y, z]) => [x * sx, y, z]);
+  const legS = ([y, kx, fx], v) => `<path${sk(v, 4.8)} d="${pl([0, y, 0.86], [kx * sx, y, 0.46], [fx * sx, y, 0.09])}"/>` +
+    `<path${sk('--p-shoe', 4)} d="${pl([(fx - 0.03) * sx, y, 0.04], [(fx + 0.1) * sx, y, 0.04])}"/>`;
+  return arm(-0.215, A(far), '--jr') +
+    legs.map((l, i) => [l, i ? '--pt-r' : '--pt-l']).sort((a, b) => a[0][0] + a[0][2] * sx - b[0][0] - b[0][2] * sx).map(([l, v]) => legS(l, v)).join('') +
+    `<use href="#${id('ptor')}"/>` + arm(0.215, A(near), '--jl');
+};
 // seated poses (§9.1): hips on the seat, thighs forward, the torso lowered by dz; forearms on the desk (working, the near
 // hand types: --ty) or resting toward the meeting table (listening); the half pose is the moment between sitting and standing
 const legAt = (y, hip, knee, foot, v) => { const d = Math.sign(knee[0] - hip[0]) || 1; return `<path${sk(v, 4.8)} d="${pl([hip[0], y, hip[1]], [knee[0], y, knee[1]], [foot[0], y, foot[1]])}"/><path${sk('--p-shoe', 4)} d="${pl([foot[0] - 0.03 * d, y, 0.04], [foot[0] + 0.1 * d, y, 0.04])}"/>`; };
@@ -140,7 +148,7 @@ const symbols = [
   `<g id="${id('rdr')}"><rect width="8" height="13" rx="1.2"${st('--e-l')}/>${[0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => `<circle style="fill:var(--white);fill-opacity:.55" cx="${2 + c * 2}" cy="${6 + r * 2}" r=".6"/>`)).join('')}</g>`,
   `<g id="${id('car')}">${car}</g>`,
   `<g id="${id('ptor')}">${ptor}</g>`,
-  ...Object.entries(POSES).map(([k, p]) => `<g id="${id(k)}">${figure(p)}</g>`),
+  ...Object.entries(POSES).flatMap(([k, p]) => [`<g id="${id(k)}">${figure(p)}</g>`, `<g id="${id(`${k}b`)}">${figure(p, -1)}</g>`]),
   ...Object.entries(SEATED).map(([k, b]) => `<g id="${id(k)}">${b}</g>`),
   // one person: every pose, shown by --d<n> (scene-client.js / personAt() set the one in use)
   `<g id="${id('pp')}">${PS.map((k, i) => `<use href="#${id(k)}" style="display:var(--d${i},none)"/>`).join('')}</g>`,
@@ -762,6 +770,10 @@ const style = `${STAGES.map((s) => `--p-${s}:${v[s]}`).join(';')};--acc:${url('a
   .os .car-out .tl { fill: var(--err); } .os .car-out .hd { fill: var(--white); }
   /* people (§9): scene-client.js writes each person's frame on the paint slot in use (translate, opacity, --d<pose>,
      --mir, --back, head and hand nudges); the other slots are visibility:hidden */
+  /* scroll story: nobody works in a site still being fitted out. The staff come in once the AV devices are in (the
+     last install), the operator with the video wall; the hero and the complete scene have every --p-* at 1 */
+  .os .who:is([data-who='B'], [data-who='C'], [data-who='D'], [data-who='E']) > * { opacity: clamp(0, (var(--p-av, 1) - 0.1) / 0.15, 1); }
+  .os .who[data-who='O'] > * { opacity: clamp(0, (var(--p-perimeter, 1) - 0.15) / 0.2, 1); }
   .os .who { --edge-s: var(--line); } /* the same outline in every layer, live stage or not */
   .os .fig {
     transform-origin: 410px 0; transform: scaleX(calc(1 - 2 * var(--mir)));

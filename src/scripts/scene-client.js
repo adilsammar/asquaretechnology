@@ -9,10 +9,15 @@ const sec = document.querySelector('.sys');
 const svg = sec?.querySelector('.sys__stage svg.os');
 if (svg) {
   const groups = [...svg.querySelectorAll('.stage')];
-  const live = [...sec.querySelectorAll('.step, .sys__tag')];
+  const live = [...sec.querySelectorAll('.step, .sys__tag, .sys__stage .sys__count')];
+  // the entrance loops (fingerprint, door, visitors, counting line, "In +1") are separate CSS animations that restart
+  // whenever their stage is redrawn; pinning them all to the timeline origin keeps them in step
+  const SYNC = /^(os-(door|fp-led|finger|ridge|fpscan|walk|flash|pass)|sys-count)$/;
+  const sync = () => !svg.classList.contains('is-paused') &&
+    sec.getAnimations({ subtree: true }).forEach((an) => { if (SYNC.test(an.animationName)) an.startTime = 0; });
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const wide = matchMedia('(min-width: 769px)');
-  let queued = false, last = null;
+  let queued = false, last = null, lastA = null;
   const tags = [...sec.querySelectorAll('.sys__tag .cable-tag')];
   const tone = (t) => tags.forEach((el) => el.classList.replace(t === 'active' ? 'cable-tag--light' : 'cable-tag--active', `cable-tag--${t}`));
 
@@ -34,6 +39,7 @@ if (svg) {
     groups.forEach((g, i) => { g.classList.toggle('is-live', i === a); g.classList.toggle('is-off', v[STAGES[i]] === 0); });
     svg.classList.toggle('is-locked', v.security === 0); // the entrance door only swings once readers exist
     live.forEach((el) => el.classList.toggle('is-on', +el.dataset.i === a));
+    if (a !== lastA) { lastA = a; sync(); }
   };
   // back to the static complete scene (reduced motion switched on mid-visit, or narrowed to mobile)
   const reset = () => {
@@ -43,7 +49,7 @@ if (svg) {
     tone('light');
     svg.classList.remove('is-locked');
     [...groups, ...live].forEach((el) => el.classList.remove('is-live', 'is-on', 'is-off'));
-    last = null;
+    last = lastA = null;
   };
   const onChange = () => (still.matches || !wide.matches ? reset() : update());
   still.addEventListener('change', onChange);

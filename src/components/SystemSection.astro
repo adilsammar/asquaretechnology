@@ -9,12 +9,13 @@ import CableTag from './CableTag.astro';
 const tags = [
   { text: 'Cat6A and fibre runs', x: 59, y: 23 },
   { text: 'Rack switches and Wi-Fi', x: 57, y: 11 },
-  { text: 'People counting and fingerprint access', x: 34, y: 58 },
   { text: 'Outdoor cameras and number-plate barrier', x: 1, y: 90 },
+  { text: 'People counting and fingerprint access', x: 34, y: 58 },
   { text: 'LED wall and meeting display', x: 69, y: 88 },
 ];
-// the people counter's reading, beside its loupe (real text; it ticks with each visitor crossing the line)
-const count = { x: 26.4, y: 7.6 };
+// the people counter's reading beside its loupe, and the entrance camera's "Entry recorded" (real text, shown by
+// scene-client.js as the visitor crosses the counting line)
+const count = { x: 26.4, y: 7.6 }, rec = { x: 30, y: 24.5 };
 const steps = [
   {
     title: 'Power & cabling',
@@ -27,16 +28,16 @@ const steps = [
     links: [{ href: '/networking-solutions/', label: 'Networking & Wi-Fi' }],
   },
   {
-    title: 'Cameras & access',
-    text: 'Cameras cover the inside of your office, count people coming and going, and fingerprint readers open the doors only for the right people.',
+    title: 'Perimeter & parking',
+    text: 'Outside, cameras watch the car park and road. Number-plate cameras open the barrier for known cars and follow each one to its bay.',
     links: [
       { href: '/cctv-camera-installation/', label: 'CCTV cameras' },
       { href: '/best-biometric-access-control-system/', label: 'Door access control' },
     ],
   },
   {
-    title: 'Perimeter & parking',
-    text: 'Outside, cameras watch the car park and road. Number-plate cameras open the barrier for known cars and follow each one to its bay.',
+    title: 'Cameras & access',
+    text: 'Cameras cover the inside of your office, count people coming and going, and fingerprint readers open the doors only for the right people, and every entry is recorded.',
     links: [
       { href: '/cctv-camera-installation/', label: 'CCTV cameras' },
       { href: '/best-biometric-access-control-system/', label: 'Door access control' },
@@ -62,7 +63,8 @@ const steps = [
             <CableTag text={text} />
           </span>
         ))}
-        <span class="sys__count" data-i="2" style={`left:${count.x}%;top:${count.y}%`} aria-hidden="true"><span>In +1</span></span>
+        <span class="sys__count" data-i="3" style={`left:${count.x}%;top:${count.y}%`} aria-hidden="true"><span>In +1</span></span>
+        <span class="sys__count sys__rec" data-i="3" style={`left:${rec.x}%;top:${rec.y}%`} aria-hidden="true"><span>Entry recorded</span></span>
       </div>
     </div>
     <div class="sys__copy">
@@ -75,7 +77,7 @@ const steps = [
           <li class="step" data-i={i}>
             <div class="step__drawing">
               <OfficeScene tone="light" mode="still" upto={i} />
-              {i === 2 && <span class="sys__count" style={`left:${count.x}%;top:${count.y}%`} aria-hidden="true"><span>In +1</span></span>}
+              {i === 3 && <span class="sys__count" style={`left:${count.x}%;top:${count.y}%`} aria-hidden="true"><span>In +1</span></span>}
             </div>
             <h3>{title}</h3>
             <p>{text}</p>
@@ -106,17 +108,16 @@ const steps = [
   .sys__tag :global(.cable-tag) { white-space: nowrap; box-shadow: 0 4px 14px color-mix(in srgb, var(--ink) 12%, transparent); }
   .sys.is-scrubbing .sys__tag { opacity: 0; transform: translateY(6px); }
   .sys.is-scrubbing .sys__tag.is-on { opacity: 1; transform: none; }
-  /* counter reading: a small pill that pops "In +1" as each visitor crosses (3.5 s, the scene's entrance cycle) */
+  /* counter reading "In +1" and "Entry recorded": shown while scrubbing once the visitor crosses the counting line.
+     Without JS (the final frame) the count stays and "Entry recorded" (a moment, not a state) is hidden. */
   .sys__count { position: absolute; pointer-events: none; }
   .sys__count > span {
     display: inline-block; padding: 0.2em 0.6em; border-radius: 999px; border: 1px solid var(--aqua);
     background: var(--white); color: var(--ink); font: 600 0.75rem / 1.2 var(--font-body); white-space: nowrap;
-    animation: sys-count 3.5s ease-out infinite;
   }
-  .sys.is-paused .sys__count > span { animation-play-state: paused; }
-  .sys.is-scrubbing .sys__stage .sys__count { opacity: 0; transition: opacity 0.4s ease; }
-  .sys.is-scrubbing .sys__stage .sys__count.is-on { opacity: 1; }
-  @keyframes sys-count { 0%, 57% { opacity: 0; transform: translateY(4px); } 60%, 90% { opacity: 1; transform: none; } 97%, 100% { opacity: 0; } }
+  .sys__stage .sys__rec { opacity: 0; }
+  .sys.is-scrubbing .sys__stage .sys__count { opacity: 0; transform: translateY(4px); transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+  .sys.is-scrubbing .sys__stage .sys__count.is-on { opacity: 1; transform: none; }
   .sys__intro { min-block-size: 76vh; padding-block-start: 22vh; box-sizing: border-box; }
   h2 { margin: 0; max-inline-size: 14ch; }
   .sys__intro p { margin: 0; margin-block-start: 20px; max-inline-size: 40ch; font-size: 19px; color: var(--muted); }
@@ -151,7 +152,7 @@ const steps = [
     .sys__steps { display: grid; gap: 48px; margin-block-start: 36px; }
     .step { min-block-size: 0; }
     .step__drawing { display: block; position: relative; max-inline-size: 520px; margin-block-end: 8px; }
-    .step__drawing .sys__count > span { animation: none; font-size: 0.6875rem; }
+    .step__drawing .sys__count > span { font-size: 0.6875rem; }
   }
   @media (max-width: 480px) { .sys__in { padding-inline: 16px; } }
 </style>

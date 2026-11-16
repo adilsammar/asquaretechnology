@@ -1,7 +1,11 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import { stageProgress, activeStage, upto } from '../src/lib/scene.js';
+import { STAGES, STARTS, stageProgress, activeStage, upto, journeySegment } from '../src/lib/scene.js';
 const near = (a, b) => Object.keys(b).forEach((k) => assert.ok(Math.abs(a[k] - b[k]) < 1e-9, `${k}: ${a[k]} vs ${b[k]}`));
-const all = (c, n, s, pe, a) => ({ cabling: c, network: n, security: s, perimeter: pe, av: a });
+const all = (c, n, pe, s, a) => ({ cabling: c, network: n, perimeter: pe, security: s, av: a });
+test('stage order follows the visitor: perimeter before cameras & access', () => {
+  assert.deepEqual(STAGES, ['cabling', 'network', 'perimeter', 'security', 'av']);
+  assert.deepEqual(STARTS, [0.10, 0.28, 0.46, 0.64, 0.82, 1]);
+});
 test('stageProgress at the window boundaries', () => {
   near(stageProgress(0), all(0, 0, 0, 0, 0));
   near(stageProgress(0.10), all(0, 0, 0, 0, 0));
@@ -42,8 +46,8 @@ const svgs = () => {
 test('built home: the scroll scene defaults to complete, every stage present', () => {
   const scroll = svgs().find((s) => s.startsWith('<svg class="os os--light os--scroll"'));
   assert.ok(scroll, 'scroll scene');
-  assert.match(scroll.slice(0, scroll.indexOf('>')), /style="--p-cabling:1;--p-network:1;--p-security:1;--p-perimeter:1;--p-av:1/);
-  for (const s of ['cabling', 'network', 'security', 'perimeter', 'av']) assert.match(scroll, new RegExp(`data-stage="${s}"`));
+  assert.match(scroll.slice(0, scroll.indexOf('>')), /style="--p-cabling:1;--p-network:1;--p-perimeter:1;--p-security:1;--p-av:1;--j:1;/);
+  for (const s of STAGES) assert.match(scroll, new RegExp(`data-stage="${s}"`));
 });
 test('final pulse: one per run in the scroll scene only', () => {
   const all = svgs();
@@ -56,4 +60,30 @@ test('scene palettes use tokens only (no hex or black literals)', () => {
   const css = src.slice(src.indexOf('<style'));
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b/i);
   assert.doesNotMatch(css, /\bblack\b/);
+});
+const J = (p) => journeySegment(p);
+test('journeySegment: --j runs 0 -> .42 in perimeter, .42 -> .84 in cameras & access, .84 -> 1 in AV', () => {
+  const eq = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} vs ${b}`);
+  for (const p of [-1, 0, 0.1, 0.28, 0.46, 0.46 + 0.18 * 0.4]) eq(J(p), 0); // devices appear first
+  eq(J(0.46 + 0.18 * 0.675), 0.21); // mid-way through the perimeter sub-window
+  for (const p of [0.46 + 0.18 * 0.95, 0.64, 0.64 + 0.18 * 0.3]) eq(J(p), 0.42);
+  eq(J(0.64 + 0.18 * 0.625), 0.63);
+  for (const p of [0.64 + 0.18 * 0.95, 0.82, 0.82 + 0.18 * 0.3]) eq(J(p), 0.84);
+  eq(J(0.82 + 0.18 * 0.55), 0.92);
+  for (const p of [0.82 + 0.18 * 0.8, 0.99, 1, 2]) eq(J(p), 1);
+  let last = -1; for (let p = 0; p <= 1; p += 0.001) { const j = J(p); assert.ok(j >= last - 1e-12, `monotonic at ${p}`); last = j; }
+});
+test('stills pin --j to their step end', () => {
+  assert.deepEqual([0, 1, 2, 3, 4].map((n) => +J(STARTS[n + 1]).toFixed(4)), [0, 0, 0.42, 0.84, 1]);
+});
+test('built home: the hero runs the journey loop, behind @property --j', () => {
+  const html = readFileSync('dist/index.html', 'utf8');
+  const hero = svgs().find((s) => s.startsWith('<svg class="os os--dark os--hero"'));
+  assert.ok(hero, 'hero scene');
+  assert.match(hero.slice(0, hero.indexOf('>')), /--j:1;/);
+  const css = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1])
+    .concat([...html.matchAll(/href="(\/_astro\/[^"]+\.css)"/g)].map((m) => readFileSync(`dist${m[1]}`, 'utf8'))).join('');
+  assert.match(css, /@property --j\s*\{[^}]*syntax:\s*["']<number>["'][^}]*inherits:\s*true[^}]*initial-value:\s*1/);
+  assert.match(css, /\.os--hero\{[^}]*animation:\s*os-journey 25\.5s linear infinite/);
+  assert.match(css, /@keyframes os-journey/);
 });

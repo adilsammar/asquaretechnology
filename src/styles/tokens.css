@@ -23,6 +23,7 @@
   --cable-cat6: #5B9BD5; /* Cat6A jacket blue (office scene, light tone) */
   --cable-cat6-dark: #4A8BC2; /* Cat6A jacket blue (office scene, dusk tone) */
   --dusk-night: #0A1217; /* deepest dusk shade: equipment shadows and cable casings on dusk */
+  --skin: #C49A7E; /* one neutral warm tone for the office scene's visitor (face and hands), both tones */
   --shadow-cta: 0 6px 20px rgb(255 107 26 / 35%);
   --shadow-soft: 0 0 0 1px rgb(30 43 51 / 12%);
   --rule: rgb(30 43 51 / 14%);

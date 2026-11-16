@@ -16,7 +16,7 @@ const { title, description, path, schema, dark = false, noindex = false } = Astr
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <script is:inline>document.documentElement.classList.add('js')</script>
+    <script is:inline>document.documentElement.classList.add('js', 'registerProperty' in CSS ? 'js-prop' : 'js')</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.png" type="image/png" />

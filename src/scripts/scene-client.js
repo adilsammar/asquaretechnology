@@ -13,7 +13,7 @@ export const journeyOf = (svg) => {
   const last = {}, slots = {}, on = {}, css = new Map();
   svg.querySelectorAll('.who[data-who]').forEach((el) => {
     (slots[el.dataset.who] ??= {})[el.dataset.slot] = el;
-    if (!el.getAttribute('style').startsWith('display:none')) on[el.dataset.who] = el;
+    if (!el.getAttribute('style').startsWith('visibility:hidden')) on[el.dataset.who] = el;
   });
   const put = (el, v) => { if (css.get(el) !== v) { css.set(el, v); el.setAttribute('style', v); } };
   const car = svg.querySelector('.car-out');
@@ -24,11 +24,11 @@ export const journeyOf = (svg) => {
     for (const k in vars) { const v = String(+B[k].toFixed(4)); if (last[k] !== v) { last[k] = v; vars[k].forEach(([el, a]) => el.style.setProperty(a, v)); } }
     for (const w in slots) {
       const st = personAt(w, t), el = slots[w][st.slot];
-      if (on[w] && on[w] !== el) put(on[w], 'display:none');
+      if (on[w] && on[w] !== el) put(on[w], 'visibility:hidden'); // not display:none: its <use> trees stay built
       if (el) { put(el, personCss(st)); on[w] = el; }
     }
     const out = car && carOut(t);
-    if (!out || out.a <= 0) { if (car) put(car, 'display:none'); return; }
+    if (!out || out.a <= 0) { if (car) put(car, 'display:none'); return; } // (an empty group: nothing to keep built)
     const lights = Math.min(1, Math.max(0, (t - 40.75) / 0.2)), track = Math.min(1, Math.max(0, Math.min((t - 40.95) / 0.3, (46.5 - t) / 0.3)));
     const key = `${out.h.toFixed(1)}|${lights.toFixed(1)}|${track.toFixed(2)}`;
     if (key !== carKey) { carKey = key; car.innerHTML = carSvg(out.h, { lights, track }); }

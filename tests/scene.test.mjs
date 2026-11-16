@@ -114,7 +114,7 @@ test('built home: the hero round trip is driven from script, the calm final fram
   // final frame in the markup: the car gone, the boom down, every person at their desk, nobody else shown
   assert.match(hero, /class="drive"[^>]*style="--cx:[^"]*--ca:0;/);
   assert.match(hero, /data-v="bq bq2 tick tka" style="--bq:0;--bq2:0;/);
-  const shown = [...hero.matchAll(/<g class="who [^"]*" data-who="(\w)" data-slot="(\w+)" style="([^"]*)"/g)].filter((m) => !m[3].startsWith('display:none'));
+  const shown = [...hero.matchAll(/<g class="who [^"]*" data-who="(\w)" data-slot="(\w+)" style="([^"]*)"/g)].filter((m) => !m[3].startsWith('visibility:hidden'));
   assert.deepEqual(shown.map((m) => m[1]).sort(), Object.keys(CAST).filter((w) => w !== 'V').sort()); // the visitor has left
   for (const [, w, slot, st] of shown) {
     const p = personAt(w, LOOP);

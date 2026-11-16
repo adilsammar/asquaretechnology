@@ -213,7 +213,13 @@ export function slotOf(who, [x, y]) {
   return 'nr';
 }
 // a person at hero second t: position, pose index, facing (mirror, back), alpha, paint slot, head + typing nudges (px)
+// (memoised for the last t: one frame asks for each person from the painter, beats() and the doors)
+let memoT = NaN, memo = {};
 export function personAt(who, t) {
+  if (t !== memoT) { memoT = t; memo = {}; }
+  return (memo[who] ??= personNow(who, t));
+}
+function personNow(who, t) {
   const c = CAST[who], st = poseAt(c.segs, t, c.alpha);
   const seated = st.pose === 'psw' || st.pose === 'psl', h = (who.charCodeAt(0) * 7.31) % 1; // a per-person phase
   let hx = 0, hy = 0, ty = 0;

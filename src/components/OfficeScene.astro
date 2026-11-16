@@ -149,6 +149,7 @@ const symbols = [
 // people (§9.1): each is drawn in the paint slots their path crosses (the scene paints back to front; slotOf() in
 // scene.js picks the slot for where they stand) and only the slot in use is shown. scene-client.js writes position,
 // pose, facing and head/hand nudges per frame; the markup carries the frame at the scene's --j (1, or a still's step).
+// Unused slots are visibility:hidden, not display:none, so their <use> trees are built once at load, not mid-loop.
 const J0 = still ? +journeySegment(STARTS[upto + 1]).toFixed(4) : 1, T0 = J0 * LOOP;
 // a beat value (scene.js beats()) read by this element: scene-client.js keeps it current, the markup has the default
 const B0 = beats(J0), num = (v) => +v.toFixed(4);
@@ -159,7 +160,7 @@ const slots = Object.fromEntries(Object.keys(CAST).map((w) => {
 }));
 const people = (slot) => Object.keys(CAST).filter((w) => slots[w].has(slot)).map((w) => {
   const st = personAt(w, T0), on = st.slot === slot && st.a > 0;
-  return `<g class="who pal${CAST[w].pal ?? 0}" data-who="${w}" data-slot="${slot}" style="${on ? personCss(st) : 'display:none'}">` +
+  return `<g class="who pal${CAST[w].pal ?? 0}" data-who="${w}" data-slot="${slot}" style="${on ? personCss(st) : 'visibility:hidden'}">` +
     `${face('z', [0, 0, 0], '<ellipse class="ao" rx="11" ry="9"/>')}<g class="fig"><use href="#${id('pp')}"/></g></g>`;
 }).join('');
 
@@ -759,7 +760,7 @@ const style = `${STAGES.map((s) => `--p-${s}:${v[s]}`).join(';')};--acc:${url('a
   .os .car-out { --edge-s: var(--line); }
   .os .car-out .tl { fill: var(--err); } .os .car-out .hd { fill: var(--white); }
   /* people (§9): scene-client.js writes each person's frame on the paint slot in use (translate, opacity, --d<pose>,
-     --mir, --back, head and hand nudges); the other slots are display:none */
+     --mir, --back, head and hand nudges); the other slots are visibility:hidden */
   .os .who { --edge-s: var(--line); } /* the same outline in every layer, live stage or not */
   .os .fig {
     transform-origin: 410px 0; transform: scaleX(calc(1 - 2 * var(--mir)));

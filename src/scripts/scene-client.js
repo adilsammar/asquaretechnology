@@ -21,7 +21,7 @@ const hero = document.querySelector('svg.os--hero');
 const heroJ = hero && journeyOf(hero);
 const heroBox = hero?.parentElement;
 const heroPills = heroBox ? [...heroBox.querySelectorAll('.hero-pill')] : [];
-let t0 = 0, raf = 0;
+let t0 = 0, raf = 0, heroIn = false;
 const frame = (now) => {
   const j = heroJourney(now - t0), l = journeyLabels(j);
   heroJ(j.toFixed(4));
@@ -29,7 +29,7 @@ const frame = (now) => {
   raf = requestAnimationFrame(frame);
 };
 const heroStart = () => {
-  if (raf || still.matches) return;
+  if (raf || still.matches || !heroIn) return;
   t0 = performance.now(); // every entry starts over from the empty car park
   heroBox.classList.add('is-playing');
   raf = requestAnimationFrame(frame);
@@ -43,7 +43,7 @@ if (hero) still.addEventListener('change', () => (still.matches ? heroStop(true)
 // every scene: pause its CSS animations while it is off screen; the hero's journey stops and restarts with it
 const io = new IntersectionObserver((es) => es.forEach(({ target, isIntersecting }) => {
   target.classList.toggle('is-paused', !isIntersecting);
-  if (target === hero) isIntersecting ? heroStart() : heroStop(false);
+  if (target === hero) { heroIn = isIntersecting; isIntersecting ? heroStart() : heroStop(false); }
 }));
 document.querySelectorAll('svg.os:not(.os--still)').forEach((svg) => io.observe(svg));
 

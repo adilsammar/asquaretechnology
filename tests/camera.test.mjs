@@ -1,4 +1,4 @@
-import { test } from 'node:test'; import assert from 'node:assert/strict';
+import { test } from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
 import { STAGES, STARTS, VB, FRAMES, CAM, cameraAt, fitCamera, clearArea } from '../src/lib/scene.js';
 
 const same = (a, b, msg = '') => ['x', 'y', 'w', 'h'].forEach((k) => assert.ok(Math.abs(a[k] - b[k]) < 1e-9, `${msg} ${k}: ${a[k]} vs ${b[k]}`));
@@ -45,4 +45,24 @@ test('fitCamera places every framing inside the clear area, centred, within the 
 test('every framing lies within the scene viewBox', () => {
   for (const [name, r] of Object.entries(FRAMES))
     assert.ok(r.x >= VB[0] && r.y >= VB[1] && r.x + r.w <= VB[0] + VB[2] + 1e-9 && r.y + r.h <= VB[1] + VB[3] + 1e-9 && r.w > 0 && r.h > 0, name);
+});
+
+test('clearArea: short upright phones (iPhone SE, 375x476 frame) keep the card at the bottom; only landscape frames move it left', () => {
+  same(clearArea({ w: 375, h: 476 }), { x: 0, y: 0, w: 375, h: 476 * 0.58 });
+  same(clearArea({ w: 360, h: 483 }), { x: 0, y: 0, w: 360, h: 483 * 0.58 });
+});
+test('chase: entering the section (or a first frame) jumps straight to the scroll position instead of replaying the steps between', async () => {
+  const { chase } = await import('../src/lib/scene.js');
+  assert.equal(chase(null, 0.6, 16, { visible: true, wasVisible: true }), 0.6);
+  assert.equal(chase(0, 0.6, 16, { visible: true, wasVisible: false }), 0.6, 'jumped in from off screen');
+  assert.equal(chase(0.2, 0.6, 16, { visible: false, wasVisible: true }), 0.6, 'off screen');
+  const c = chase(0.5, 0.6, 16, { visible: true, wasVisible: true });
+  assert.ok(c > 0.5 && c < 0.6, `scrolling inside eases (${c})`);
+});
+test('the story cards stay reachable: no inert, inactive cards hidden by opacity only, focus shows its card', () => {
+  const client = readFileSync('src/scripts/scene-client.js', 'utf8'), sec = readFileSync('src/components/SystemSection.astro', 'utf8');
+  assert.doesNotMatch(client, /\.inert\b/);
+  const cap = sec.match(/:global\(html\.js\) \.cap \{[^}]*\}/)[0];
+  assert.doesNotMatch(cap, /visibility/);
+  assert.match(sec, /\.cap:focus-within/);
 });

@@ -153,10 +153,12 @@ const steps = [
       grid-area: 1 / 1; align-self: center; pointer-events: auto; max-inline-size: 26rem; box-sizing: border-box;
       padding: 1.5rem 1.5rem 1rem; border-radius: var(--radius-panel); background: var(--white);
       box-shadow: 0 12px 32px color-mix(in srgb, var(--ink) 14%, transparent), var(--shadow-soft);
-      opacity: 0; visibility: hidden; transform: translateY(10px);
-      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s;
+      opacity: 0; pointer-events: none; transform: translateY(10px);
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    :global(html.js) .cap.is-on { opacity: 1; visibility: visible; transform: none; }
+    /* inactive cards are hidden visually only: screen readers read every step, Tab reaches every link, and a card
+       with focus in it shows (scene-client.js scrolls its step into its hold) */
+    :global(html.js) .cap.is-on, :global(html.js) .cap:focus-within { opacity: 1; pointer-events: auto; transform: none; }
     :global(html.js) .cap:not(.cap--intro)::before {
       content: ''; display: block; inline-size: 44px; block-size: 3px; border-radius: 2px; margin-block-end: 14px; background: var(--grad-line);
     }
@@ -179,14 +181,15 @@ const steps = [
     :global(html.js) .cap p, :global(html.js) .cap--intro p { font-size: 0.9rem; margin-block-start: 6px; }
     :global(html.js) .sys__dot { block-size: 36px; }
   }
-  /* phones held upright: the card at the bottom of the frame, the picture above it (as scene.js clearArea) */
-  @media (prefers-reduced-motion: no-preference) and (max-width: 768px) and (min-height: 577px) {
-    :global(html.js) .sys__caps { inline-size: 100%; justify-content: flex-end; padding: 12px 16px 16px; }
+  /* upright frames up to 768px wide: the card at the bottom, the picture above it (scene-client.js sets .is-card-low
+     from scene.js clearArea, so the CSS and the camera always agree) */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .sys.is-card-low .sys__caps { inline-size: 100%; justify-content: flex-end; padding: 12px 16px 16px; }
     /* the card and dots share the bottom 42% of the frame (scene.js clearArea keeps the picture in the top 58%) */
-    :global(html.js) .cap { max-inline-size: none; max-block-size: calc((100svh - var(--hdr-h)) * 0.42 - 60px); overflow: auto; scrollbar-width: thin; padding: 1rem 1rem 0.4rem; align-self: end; }
-    :global(html.js) .cap--intro h2 { font-size: 1.6rem; }
-    :global(html.js) .cap--intro p, :global(html.js) .cap p { font-size: 1rem; }
-    :global(html.js) h3 { font-size: 1.3rem; }
-    :global(html.js) .sys__dots { align-self: center; margin-block-start: 2px; }
+    :global(html.js) .sys.is-card-low .cap { max-inline-size: none; max-block-size: calc((100svh - var(--hdr-h)) * 0.42 - 60px); overflow: auto; scrollbar-width: thin; padding: 1rem 1rem 0.4rem; align-self: end; }
+    :global(html.js) .sys.is-card-low .cap--intro h2 { font-size: 1.6rem; }
+    :global(html.js) .sys.is-card-low .cap--intro p, :global(html.js) .sys.is-card-low .cap p { font-size: 1rem; }
+    :global(html.js) .sys.is-card-low h3 { font-size: 1.3rem; }
+    :global(html.js) .sys.is-card-low .sys__dots { align-self: center; margin-block-start: 2px; }
   }
 </style>

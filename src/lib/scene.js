@@ -62,12 +62,20 @@ export function cameraAt(p) {
   const cx = A.x + A.w / 2 + (B.x + B.w / 2 - A.x - A.w / 2) * u, cy = A.y + A.h / 2 + (B.y + B.h / 2 - A.y - A.h / 2) * u;
   return { x: cx - w / 2, y: cy - h / 2, w, h };
 }
-// the part of the frame the caption card leaves clear: card on the left (wide or short frames), else at the bottom
-export const clearArea = ({ w, h }) => (w > 768 || h < 500 ? { x: w * 0.38, y: 0, w: w * 0.62, h } : { x: 0, y: 0, w, h: h * 0.58 });
+// the part of the frame the caption card leaves clear: card on the left (wide or landscape frames), else at the bottom
+export const clearArea = ({ w, h }) => (w > 768 || w > h ? { x: w * 0.38, y: 0, w: w * 0.62, h } : { x: 0, y: 0, w, h: h * 0.58 });
 const fitScale = (r, c) => Math.min(c.w / r.w, c.h / r.h);
 export function fitCamera(rect, frame, clear) {
   const s = Math.min(fitScale(rect, clear), CAM.maxZoom * fitScale(FRAMES.whole, clear));
   return { s, tx: clear.x + (clear.w - rect.w * s) / 2 - (rect.x - VB[0]) * s, ty: clear.y + (clear.h - rect.h * s) / 2 - (rect.y - VB[1]) * s };
+}
+
+// One frame of the displayed p chasing the scroll target. A first frame, or the section only now coming on screen
+// (a jump, a dot, a restored scroll), lands straight on the target instead of replaying the steps in between.
+export function chase(cur, target, dt, { visible, wasVisible }) {
+  if (cur == null || !visible || !wasVisible) return target;
+  const next = approach(cur, target, Math.min(Math.max(dt, 0), 64), { tau: SMOOTH.tau, maxRate: scrollRate(cur, target - cur) });
+  return Math.abs(target - next) < 1e-4 ? target : next;
 }
 
 // Hero loop (§9.4): --j runs 0 -> 1 in 48 s, then on through a 1.5 s tail (1 -> 1.03125) and starts over

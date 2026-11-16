@@ -1,6 +1,6 @@
 // Office scene (OfficeScene.astro): scroll-scrubs the "one system" scene, pauses ambient motion off screen and runs
 // the hero's visitor journey, restarting it at beat 1 whenever it comes back into view.
-import { STARTS, STAGES, stageProgress, activeStage, journeySegment, journeyLabels, heroJourney, approach, scrollRate, SMOOTH, LOOP, personAt, personCss, beats, carOut, carSvg, CAR_S, cameraAt, fitCamera, clearArea } from '../lib/scene.js';
+import { STARTS, STAGES, stageProgress, activeStage, journeySegment, journeyLabels, heroJourney, chase, LOOP, personAt, personCss, beats, carOut, carSvg, CAR_S, cameraAt, fitCamera, clearArea } from '../lib/scene.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 // One frame of the journey at --j (§9.6): each beat value (scene.js beats()) is written only on the elements that
@@ -79,9 +79,13 @@ if (svg) {
   const track = sec.querySelector('.sys__track'), frameEl = sec.querySelector('.sys__frame'), cam = sec.querySelector('.sys__cam');
   const cards = [...sec.querySelectorAll('.cap')], dots = [...sec.querySelectorAll('.sys__dot')];
   const [count, rec, exit] = [...cam.querySelectorAll('.sys__count')];
-  let cur = null, loop = 0, tPrev = 0, last = null, frame = null, camKey = '', settle = 0;
+  let cur = null, loop = 0, tPrev = 0, last = null, frame = null, camKey = '', settle = 0, wasVisible = false;
 
-  const measure = () => { frame = { w: frameEl.clientWidth, h: frameEl.clientHeight }; last = null; };
+  // the frame's size, and which card layout it gets (scene.js clearArea: the card at the bottom or on the left)
+  const measure = () => {
+    frame = { w: frameEl.clientWidth, h: frameEl.clientHeight }; last = null;
+    sec.classList.toggle('is-card-low', clearArea(frame).x === 0);
+  };
   const moveCamera = (p) => {
     const { s, tx, ty } = fitCamera(cameraAt(p), frame, clearArea(frame));
     const key = `${tx.toFixed(2)},${ty.toFixed(2)},${s.toFixed(4)}`;
@@ -102,7 +106,7 @@ if (svg) {
     if (!sec.classList.contains('is-scrubbing')) sec.classList.add('is-scrubbing');
     // stage groups paint security under the site, so they are matched by name, not DOM order
     groups.forEach((g) => { g.classList.toggle('is-live', STAGES.indexOf(g.dataset.stage) === a); g.classList.toggle('is-off', v[g.dataset.stage] === 0); });
-    cards.forEach((el) => { const on = +el.dataset.i === a; el.classList.toggle('is-on', on); el.inert = !on; });
+    cards.forEach((el) => el.classList.toggle('is-on', +el.dataset.i === a));
     dots.forEach((el) => (+el.dataset.i === a ? el.setAttribute('aria-current', 'step') : el.removeAttribute('aria-current')));
     // the counter reads from cameras & access on ("In +1", then "· Out +1"); each recorded tag shows on its own step
     const l = journeyLabels(j);
@@ -119,7 +123,6 @@ if (svg) {
     delete svg.dataset.active;
     sec.classList.remove('is-scrubbing', 'is-pinned');
     [...groups, ...cards, count, rec, exit].forEach((el) => el.classList.remove('is-live', 'is-on', 'is-off', 'is-out'));
-    cards.forEach((el) => { el.inert = false; });
     dots.forEach((el) => el.removeAttribute('aria-current'));
     cam.style.transform = cam.style.willChange = ''; cam.style.removeProperty('--cam-s'); camKey = '';
     last = cur = null;
@@ -132,9 +135,9 @@ if (svg) {
     const r = track.getBoundingClientRect(), target = progress();
     sec.classList.toggle('is-pinned', r.top <= 0 && r.bottom >= innerHeight); // the frame fills the screen
     // first frame, or off screen: jump straight to the target (and stop) instead of replaying the story unseen
-    if (cur == null || r.bottom <= 0 || r.top >= innerHeight) cur = target;
-    else cur = approach(cur, target, Math.min(Math.max(now - tPrev, 0), 64), { tau: SMOOTH.tau, maxRate: scrollRate(cur, target - cur) });
-    if (Math.abs(target - cur) < 1e-4) cur = target;
+    const visible = r.bottom > 0 && r.top < innerHeight;
+    cur = chase(cur, target, now - tPrev, { visible, wasVisible });
+    wasVisible = visible;
     tPrev = now;
     render(cur);
     if (cur !== target) loop = requestAnimationFrame(tick); // idles once it has caught up
@@ -143,12 +146,15 @@ if (svg) {
   // a step's hold: the scroll position whose p is the middle of its window
   const goTo = (i, behavior = 'smooth') => {
     const top = track.getBoundingClientRect().top + scrollY, p = STARTS[i] + (STARTS[i + 1] - STARTS[i]) / 2;
+    if (behavior === 'auto' || still.matches) cur = null; // an instant jump lands, it doesn't replay the steps between
     scrollTo({ top: top + p * (track.offsetHeight - innerHeight), behavior: still.matches ? 'auto' : behavior });
   };
   dots.forEach((el) => el.addEventListener('click', () => goTo(+el.dataset.i)));
   // keyboard: focus moving into a card's links (or onto a dot) brings that step into its hold
+  // keyboard: focus moving into a card's links (or onto a dot) brings that step into its hold. Not for a mouse
+  // click on a dot (it focuses the button too): that one scrolls smoothly from its click handler.
   sec.addEventListener('focusin', (e) => {
-    if (still.matches) return;
+    if (still.matches || !e.target.matches(':focus-visible')) return;
     const i = +(e.target.closest('.cap, .sys__dot')?.dataset.i ?? NaN);
     if (i >= 0 && activeStage(progress()) !== i) goTo(i, 'auto');
   });

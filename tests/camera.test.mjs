@@ -83,6 +83,10 @@ test('the step dot animates only opacity and transform', () => {
   const dot = sec.match(/\.sys__dot span \{[^}]*\}/)[0];
   assert.doesNotMatch(dot, /transition:[^;]*(background|color)/);
 });
+test('clearArea stops at the page edge on the right (r), like every other section', () => {
+  same(clearArea({ w: 1440, h: 828 }, { w: 470, r: 80 }), { x: 470, y: 0, w: 890, h: 828 });
+  same(clearArea({ w: 390, h: 700 }, { h: 300, r: 16 }), { x: 0, y: 0, w: 390, h: 400 }); // upright phones keep the full width
+});
 test('clearArea reserves exactly the room the step text needs, then fits the picture in the rest', () => {
   same(clearArea({ w: 375, h: 476 }, { h: 260 }), { x: 0, y: 0, w: 375, h: 216 });
   same(clearArea({ w: 1440, h: 828 }, { w: 470 }), { x: 470, y: 0, w: 970, h: 828 });

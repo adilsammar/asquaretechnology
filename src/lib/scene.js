@@ -63,9 +63,10 @@ export function cameraAt(p) {
   return { x: cx - w / 2, y: cy - h / 2, w, h };
 }
 // the part of the frame the step text leaves clear: text on the left (wide or landscape frames), else at the bottom.
-// text: the room the text column or band really takes (measured by scene-client.js); default 38% / 42%
+// text: the room the text column or band really takes (measured by scene-client.js); default 38% / 42%. r: the
+// page's right content edge, so the picture stops where every other section stops (upright phones keep full width)
 export const clearArea = ({ w, h }, text) => {
-  if (w > 768 || w > h) { const tw = text?.w ?? w * 0.38; return { x: tw, y: 0, w: w - tw, h }; }
+  if (w > 768 || w > h) { const tw = text?.w ?? w * 0.38; return { x: tw, y: 0, w: w - tw - (text?.r ?? 0), h }; }
   const th = text?.h ?? h * 0.42; return { x: 0, y: 0, w, h: h - th };
 };
 const fitScale = (r, c) => Math.min(c.w / r.w, c.h / r.h);

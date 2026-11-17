@@ -147,8 +147,8 @@ const steps = [
        scene-client.js measures this column and the camera keeps the picture to its right) */
     :global(html.js) .sys__caps {
       position: absolute; inset-block: 0; inset-inline-start: 0; box-sizing: border-box;
-      /* lines up with the page's content edge on wide screens */
-      --edge: max(var(--gutter), (100vw - var(--max)) / 2 + var(--gutter));
+      /* starts exactly at the page's content edge (like the header and every section); % = the frame's width */
+      --edge: max(var(--gutter), (100% - var(--max)) / 2);
       inline-size: calc(var(--edge) + clamp(15rem, 28vw, 25rem) + var(--gutter));
       padding: var(--gutter); padding-inline-start: var(--edge); display: flex; flex-direction: column; justify-content: center; pointer-events: none;
       background: linear-gradient(90deg, color-mix(in srgb, var(--paper) 94%, transparent) 72%, transparent);

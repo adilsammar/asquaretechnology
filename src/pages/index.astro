@@ -90,10 +90,8 @@ const featured = (await getProjects()).filter((p) => p.data.featured).map((p, i)
     position: relative; isolation: isolate; overflow: hidden; background: var(--dusk-base); color: var(--on-dark);
     min-block-size: 100svh; display: flex; flex-direction: column;
   }
-  /* the copy sits on the page grid (left edge = the header's); the drawing's column runs on to the screen's right
-     edge (--bleed), so on wide screens the drawing grows instead of sitting in a box */
+  /* copy and drawing both sit inside the page's content edges, like the header and every other section */
   .hero__in {
-    --bleed: max(0px, (100vw - var(--max)) / 2 - var(--gutter));
     flex: 1; inline-size: 100%; box-sizing: border-box; max-inline-size: calc(var(--max) + 2 * var(--gutter)); margin-inline: auto;
     padding: calc(var(--hdr-h) + clamp(1rem, 4vh, 3rem)) var(--gutter) clamp(2.5rem, 7vh, 5rem);
     display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
@@ -124,8 +122,9 @@ const featured = (await getProjects()).filter((p) => p.data.featured).map((p, i)
   @media (max-height: 640px), (max-width: 860px) { .hero__next { display: none; } }
   /* the drawing fits the space it is given (never taller than the screen allows); the pills sit in .hero__scene,
      which always has the scene's own proportions, so they stay on their spots */
-  .hero__drawing { position: relative; container-type: size; align-self: stretch; min-block-size: 280px; margin-inline-end: calc(-1 * var(--bleed)); }
+  .hero__drawing { position: relative; container-type: size; align-self: stretch; min-block-size: 280px; }
   .hero__scene { position: absolute; inset: 0; margin: auto; inline-size: min(100cqw, 100cqh * 1016 / 712); aspect-ratio: 1016 / 712; }
+  @media (min-width: 861px) { .hero__scene { margin-inline-end: 0; } } /* wide: the drawing ends on the page's right edge */
   /* in % of the scene's viewBox (-100 40 1016 712), beside the people-counting sensor and the entrance dome */
   .hero-pill {
     position: absolute; pointer-events: none; padding: 0.2em 0.65em; border-radius: 999px; white-space: nowrap;
@@ -146,7 +145,7 @@ const featured = (await getProjects()).filter((p) => p.data.featured).map((p, i)
     /* a definite height (one screen, never less than the copy plus a usable drawing) so the drawing below the copy
        can size itself to exactly the space that's left */
     .hero { block-size: max(100svh, 700px); }
-    .hero__in { --bleed: 0px; display: flex; flex-direction: column; align-items: stretch; gap: 20px; padding-block: calc(var(--hdr-h) + 16px) 20px; }
+    .hero__in { display: flex; flex-direction: column; align-items: stretch; gap: 20px; padding-block: calc(var(--hdr-h) + 16px) 20px; }
     .hero__in > * { min-inline-size: 0; }
     .hero__drawing { flex: 1; min-block-size: 180px; }
     h1 { font-size: clamp(2rem, 8.4vw, 2.75rem); }

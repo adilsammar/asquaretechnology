@@ -89,7 +89,7 @@ if (svg) {
   const measure = () => {
     frame = { w: frameEl.clientWidth, h: frameEl.clientHeight }; last = null; camKey = '';
     sec.classList.toggle('is-card-low', clearArea(frame).x === 0);
-    text = { w: caps.offsetWidth, h: caps.offsetHeight };
+    text = { w: caps.offsetWidth, h: caps.offsetHeight, r: parseFloat(getComputedStyle(caps).paddingInlineStart) || 0 }; // r: the page edge
     pinTop = parseFloat(getComputedStyle(frameEl).top) || 0;
   };
   const moveCamera = (p) => {

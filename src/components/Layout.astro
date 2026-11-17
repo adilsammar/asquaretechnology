@@ -9,7 +9,6 @@ import Seo from './Seo.astro';
 import Header from './Header.astro';
 import Footer from './Footer.astro';
 import WhatsAppFab from './WhatsAppFab.astro';
-import MobileBar from './MobileBar.astro';
 const { title, description, path, schema, dark = false, noindex = false } = Astro.props;
 ---
 <!doctype html>
@@ -30,7 +29,6 @@ const { title, description, path, schema, dark = false, noindex = false } = Astr
     <main id="main"><slot /></main>
     <Footer />
     <WhatsAppFab />
-    <MobileBar />
     <script>import '../scripts/reveal-client.js'; import '../scripts/cta-client.js';</script>
   </body>
 </html>

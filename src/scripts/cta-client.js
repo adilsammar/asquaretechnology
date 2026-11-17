@@ -4,5 +4,8 @@ const root = document.documentElement, hero = document.querySelector('[data-hero
 if (hero && 'IntersectionObserver' in window)
   new IntersectionObserver(([e]) => root.classList.toggle('cta-away', !e.isIntersecting && e.boundingClientRect.top < 0)).observe(hero);
 else root.classList.add('cta-away');
+// the enquiry form on screen: floating buttons step aside (html.form-in-view)
+const form = document.getElementById('enquiry');
+if (form && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => root.classList.toggle('form-in-view', e.isIntersecting)).observe(form);
 const onScroll = () => root.classList.toggle('scrolled', scrollY > 8);
 addEventListener('scroll', onScroll, { passive: true }); onScroll();

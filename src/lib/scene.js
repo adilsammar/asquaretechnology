@@ -69,8 +69,11 @@ export const clearArea = ({ w, h }, text) => {
   const th = text?.h ?? h * 0.42; return { x: 0, y: 0, w, h: h - th };
 };
 const fitScale = (r, c) => Math.min(c.w / r.w, c.h / r.h);
+// Upright frames (text band at the bottom, clear.x 0): the picture may grow up to 1.3x past the fit to fill the
+// clear height, cropping its far left and right edges, instead of leaving blank bands above and below it.
 export function fitCamera(rect, frame, clear) {
-  const s = Math.min(fitScale(rect, clear), CAM.maxZoom * fitScale(FRAMES.whole, clear));
+  const fit = fitScale(rect, clear), fill = clear.x === 0 ? Math.min(clear.h / rect.h, fit * 1.3) : fit;
+  const s = Math.min(Math.max(fit, fill), CAM.maxZoom * fitScale(FRAMES.whole, clear) * (clear.x === 0 ? 1.3 : 1));
   return { s, tx: clear.x + (clear.w - rect.w * s) / 2 - (rect.x - VB[0]) * s, ty: clear.y + (clear.h - rect.h * s) / 2 - (rect.y - VB[1]) * s };
 }
 

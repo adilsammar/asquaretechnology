@@ -36,11 +36,23 @@ test('fitCamera places every framing inside the clear area, centred, within the 
     for (const [name, r] of Object.entries(FRAMES)) {
       const { s, tx, ty } = fitCamera(r, frame, clear), X = (v) => tx + (v - VB[0]) * s, Y = (v) => ty + (v - VB[1]) * s;
       const [x0, x1, y0, y1] = [X(r.x), X(r.x + r.w), Y(r.y), Y(r.y + r.h)], at = `${name} @ ${frame.w}x${frame.h}`;
-      assert.ok(x0 >= clear.x - 0.5 && x1 <= clear.x + clear.w + 0.5 && y0 >= clear.y - 0.5 && y1 <= clear.y + clear.h + 0.5, `${at} outside the clear area`);
+      const cropsSides = clear.x === 0; // upright frames may crop the far left/right edges to fill the height
+      assert.ok((cropsSides || (x0 >= clear.x - 0.5 && x1 <= clear.x + clear.w + 0.5)) && y0 >= clear.y - 0.5 && y1 <= clear.y + clear.h + 0.5, `${at} outside the clear area`);
       assert.ok(Math.abs((x0 + x1) / 2 - (clear.x + clear.w / 2)) < 0.5 && Math.abs((y0 + y1) / 2 - (clear.y + clear.h / 2)) < 0.5, `${at} not centred`);
-      assert.ok(s <= cap + 1e-9, `${at} zoom ${s} over the cap ${cap}`);
+      assert.ok(s <= cap * 1.3 + 1e-9, `${at} zoom ${s} over the cap ${cap}`);
     }
   }
+});
+test('tall narrow frames: the picture fills the clear height (cropping its far edges, at most 1.3x the fit) instead of leaving blank bands', () => {
+  const frame = { w: 630, h: 940 }, clear = clearArea(frame, { h: 300 });
+  for (const [name, r] of Object.entries(FRAMES)) {
+    const fit = Math.min(clear.w / r.w, clear.h / r.h), { s, ty } = fitCamera(r, frame, clear);
+    assert.ok(s > fit - 1e-9 && s <= fit * 1.3 + 1e-9, `${name}: ${s} vs fit ${fit}`);
+    const top = ty + (r.y - VB[1]) * s, bottom = top + r.h * s;
+    assert.ok(top >= clear.y - 0.5 && bottom <= clear.y + clear.h + 0.5, `${name} stays inside the picture area vertically`);
+  }
+  const whole = fitCamera(FRAMES.whole, frame, clear);
+  assert.ok(FRAMES.whole.h * whole.s > clear.h * 0.85, 'the whole office fills most of the picture height');
 });
 test('every framing lies within the scene viewBox', () => {
   for (const [name, r] of Object.entries(FRAMES))

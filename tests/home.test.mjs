@@ -14,6 +14,17 @@ test('hero: one full screen, no logo strip inside it', () => {
   const css = readFileSync('src/pages/index.astro', 'utf8');
   assert.match(css, /\.hero \{[^}]*min-block-size: 100svh/);
 });
+test('mobile actions match desktop: no bottom bar, the header button and the WhatsApp button serve every size', () => {
+  assert.ok(!html.includes('class="mbar'), 'the mobile bottom bar is gone');
+  assert.match(html, /class="cta"[\s\S]*?<span class="cta__l"[^>]*>Request a site survey<\/span><span class="cta__s"[^>]*>Site survey<\/span>/);
+  assert.match(html, /<a class="fab"[^>]*aria-label="Chat on WhatsApp"/);
+  const header = readFileSync('src/components/Header.astro', 'utf8'), fab = readFileSync('src/components/WhatsAppFab.astro', 'utf8');
+  assert.doesNotMatch(header, /\.cta \{ display: none/);
+  assert.doesNotMatch(fab, /\.fab \{ display: none/);
+});
+test('the logo is a two-line wordmark beside the mark', () => {
+  assert.match(html, /<span class="logo__t"[^>]*><span[^>]*>Asquare<\/span><span[^>]*>Technologies<\/span><\/span>/);
+});
 test('home title does not duplicate the brand', () => {
   assert.match(html, /<title>IT, Security &amp; AV Systems in Sharjah, UAE &amp; Canada \| Asquare Technologies<\/title>/);
   const d = html.match(/<meta name="description" content="([^"]+)"/)[1];

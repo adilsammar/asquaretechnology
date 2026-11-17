@@ -9,5 +9,7 @@ import { contact } from '../data/facts.js';
   .fab { transition: transform 0.25s, opacity 0.25s, visibility 0.25s; }
   .fab:hover { transform: scale(1.06); }
   :global(html.js:has([data-hero-cta]):not(.cta-away)) .fab { opacity: 0; visibility: hidden; transform: translateY(12px); }
-  @media (max-width: 768px) { .fab { display: none; } }
+  /* steps aside where it would cover something: the pinned scroll story's text and the enquiry form */
+  :global(html:has(.sys.is-pinned)) .fab, :global(html.form-in-view) .fab { opacity: 0; visibility: hidden; transform: translateY(12px); }
+  @media (max-width: 768px) { .fab { inline-size: 52px; block-size: 52px; inset-block-end: 16px; inset-inline-end: 16px; } }
 </style>

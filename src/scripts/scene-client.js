@@ -79,12 +79,16 @@ if (svg) {
   const track = sec.querySelector('.sys__track'), frameEl = sec.querySelector('.sys__frame'), cam = sec.querySelector('.sys__cam');
   const cards = [...sec.querySelectorAll('.cap')], dots = [...sec.querySelectorAll('.sys__dot')];
   const [count, rec, exit] = [...cam.querySelectorAll('.sys__count')];
-  let cur = null, loop = 0, tPrev = 0, last = null, frame = null, camKey = '', settle = 0, wasVisible = false;
+  let cur = null, loop = 0, tPrev = 0, last = null, frame = null, camKey = '', settle = 0, wasVisible = false, pinTop = 0;
 
   // the frame's size, and which card layout it gets (scene.js clearArea: the card at the bottom or on the left)
+  // the frame's size, which card layout it gets (scene.js clearArea: the card at the bottom or on the left), where the
+  // frame sticks (under the header), and which cards scroll inside (those become keyboard-focusable regions)
   const measure = () => {
-    frame = { w: frameEl.clientWidth, h: frameEl.clientHeight }; last = null;
+    frame = { w: frameEl.clientWidth, h: frameEl.clientHeight }; last = null; camKey = '';
     sec.classList.toggle('is-card-low', clearArea(frame).x === 0);
+    pinTop = parseFloat(getComputedStyle(frameEl).top) || 0;
+    cards.forEach((el) => (el.scrollHeight > el.clientHeight + 1 ? el.setAttribute('tabindex', '0') : el.removeAttribute('tabindex')));
   };
   const moveCamera = (p) => {
     const { s, tx, ty } = fitCamera(cameraAt(p), frame, clearArea(frame));
@@ -133,7 +137,7 @@ if (svg) {
     if (still.matches) return;
     if (!frame) measure();
     const r = track.getBoundingClientRect(), target = progress();
-    sec.classList.toggle('is-pinned', r.top <= 0 && r.bottom >= innerHeight); // the frame fills the screen
+    sec.classList.toggle('is-pinned', r.top <= pinTop && r.bottom >= innerHeight); // the frame has stuck under the header
     // first frame, or off screen: jump straight to the target (and stop) instead of replaying the story unseen
     const visible = r.bottom > 0 && r.top < innerHeight;
     cur = chase(cur, target, now - tPrev, { visible, wasVisible });
@@ -158,8 +162,9 @@ if (svg) {
     const i = +(e.target.closest('.cap, .sys__dot')?.dataset.i ?? NaN);
     if (i >= 0 && activeStage(progress()) !== i) goTo(i, 'auto');
   });
-  still.addEventListener('change', () => (still.matches ? reset() : kick()));
+  // a resize or a motion setting change only marks the frame stale: the next tick measures it in its real layout
+  still.addEventListener('change', () => { frame = null; still.matches ? reset() : kick(); });
   addEventListener('scroll', kick, { passive: true });
-  addEventListener('resize', () => { measure(); camKey = ''; kick(); }, { passive: true });
+  addEventListener('resize', () => { frame = null; last = null; kick(); }, { passive: true });
   kick();
 }

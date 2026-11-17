@@ -66,3 +66,21 @@ test('the story cards stay reachable: no inert, inactive cards hidden by opacity
   assert.doesNotMatch(cap, /visibility/);
   assert.match(sec, /\.cap:focus-within/);
 });
+test('the step dot animates only opacity and transform', () => {
+  const sec = readFileSync('src/components/SystemSection.astro', 'utf8');
+  const dot = sec.match(/\.sys__dot span \{[^}]*\}/)[0];
+  assert.doesNotMatch(dot, /transition:[^;]*(background|color)/);
+});
+test('a card that scrolls inside can be reached and scrolled by keyboard: named region, focusable only when it overflows', () => {
+  const html = readFileSync('dist/index.html', 'utf8'), sec = html.slice(html.indexOf('class="sys"'));
+  for (let i = 0; i < 6; i++) assert.match(sec, new RegExp(`<article class="cap" data-i="${i}" aria-labelledby="sys-step-${i}"[^>]*>[\\s\\S]*?<h3 id="sys-step-${i}"`));
+  assert.match(readFileSync('src/scripts/scene-client.js', 'utf8'), /scrollHeight > \w+\.clientHeight/);
+});
+test('the camera re-measures the frame lazily (a resize or a motion setting change only marks it stale)', () => {
+  const client = readFileSync('src/scripts/scene-client.js', 'utf8');
+  assert.match(client, /addEventListener\('resize', \(\) => \{ frame = null;/);
+  assert.match(client, /still\.addEventListener\('change', \(\) => \{ frame = null;/);
+});
+test('the story counts as pinned from the moment the frame sticks under the header', () => {
+  assert.match(readFileSync('src/scripts/scene-client.js', 'utf8'), /r\.top <= pinTop/);
+});

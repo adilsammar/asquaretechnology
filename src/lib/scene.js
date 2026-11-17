@@ -62,8 +62,12 @@ export function cameraAt(p) {
   const cx = A.x + A.w / 2 + (B.x + B.w / 2 - A.x - A.w / 2) * u, cy = A.y + A.h / 2 + (B.y + B.h / 2 - A.y - A.h / 2) * u;
   return { x: cx - w / 2, y: cy - h / 2, w, h };
 }
-// the part of the frame the caption card leaves clear: card on the left (wide or landscape frames), else at the bottom
-export const clearArea = ({ w, h }) => (w > 768 || w > h ? { x: w * 0.38, y: 0, w: w * 0.62, h } : { x: 0, y: 0, w, h: h * 0.58 });
+// the part of the frame the step text leaves clear: text on the left (wide or landscape frames), else at the bottom.
+// text: the room the text column or band really takes (measured by scene-client.js); default 38% / 42%
+export const clearArea = ({ w, h }, text) => {
+  if (w > 768 || w > h) { const tw = text?.w ?? w * 0.38; return { x: tw, y: 0, w: w - tw, h }; }
+  const th = text?.h ?? h * 0.42; return { x: 0, y: 0, w, h: h - th };
+};
 const fitScale = (r, c) => Math.min(c.w / r.w, c.h / r.h);
 export function fitCamera(rect, frame, clear) {
   const s = Math.min(fitScale(rect, clear), CAM.maxZoom * fitScale(FRAMES.whole, clear));

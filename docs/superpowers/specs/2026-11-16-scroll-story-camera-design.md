@@ -60,6 +60,11 @@ screen size: as you scroll, the picture moves and the step text appears and disa
   (desktop), and the existing per-step stills (phones).
 - **Removed.** The desktop side column layout and the mobile "pinned scene above scrolling text" code.
 
+## Revision 2026-11-17
+
+Cards replaced by plain text over a soft paper fade; no scrolling inside; the clear area is the frame minus the
+measured text column (left) or band (bottom). See `docs/site/SYSTEM-ANIMATION.md` §10.1.
+
 ## Left to the builder
 
 Exact framing rectangles (tuned by eye in the browser at 1440x900, 768x1024 and 375x812), glide zone width, card

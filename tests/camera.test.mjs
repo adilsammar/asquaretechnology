@@ -71,10 +71,16 @@ test('the step dot animates only opacity and transform', () => {
   const dot = sec.match(/\.sys__dot span \{[^}]*\}/)[0];
   assert.doesNotMatch(dot, /transition:[^;]*(background|color)/);
 });
-test('a card that scrolls inside can be reached and scrolled by keyboard: named region, focusable only when it overflows', () => {
-  const html = readFileSync('dist/index.html', 'utf8'), sec = html.slice(html.indexOf('class="sys"'));
-  for (let i = 0; i < 6; i++) assert.match(sec, new RegExp(`<article class="cap" data-i="${i}" aria-labelledby="sys-step-${i}"[^>]*>[\\s\\S]*?<h3 id="sys-step-${i}"`));
-  assert.match(readFileSync('src/scripts/scene-client.js', 'utf8'), /scrollHeight > \w+\.clientHeight/);
+test('clearArea reserves exactly the room the step text needs, then fits the picture in the rest', () => {
+  same(clearArea({ w: 375, h: 476 }, { h: 260 }), { x: 0, y: 0, w: 375, h: 216 });
+  same(clearArea({ w: 1440, h: 828 }, { w: 470 }), { x: 470, y: 0, w: 970, h: 828 });
+  same(clearArea({ w: 812, h: 298 }, { w: 300 }), { x: 300, y: 0, w: 512, h: 298 });
+});
+test('the step text is never clipped or scrolled: no inner scroll, the camera fits around the measured text', () => {
+  const sec = readFileSync('src/components/SystemSection.astro', 'utf8'), client = readFileSync('src/scripts/scene-client.js', 'utf8');
+  assert.doesNotMatch(sec, /overflow:\s*auto|max-block-size:\s*calc\(\(100svh/);
+  assert.match(client, /clearArea\(frame, text\)/);
+  assert.doesNotMatch(client, /tabindex/);
 });
 test('the camera re-measures the frame lazily (a resize or a motion setting change only marks it stale)', () => {
   const client = readFileSync('src/scripts/scene-client.js', 'utf8');

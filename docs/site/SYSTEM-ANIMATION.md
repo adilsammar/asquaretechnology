@@ -440,3 +440,12 @@ Design: `docs/superpowers/specs/2026-11-16-scroll-story-camera-design.md`; plan:
 - **Cards and dots:** the active card is `activeStage(p)` (−1 = intro); others are hidden and `inert`. Dots (`aria-current="step"`) scroll to a step's hold; focus moving into a card or onto a dot does the same. On upright phones the mobile CTA bar steps aside while the story is pinned (`.sys.is-pinned`). Cards scroll inside on short frames.
 - **Fallback** (reduced motion, no JS): no pinning or camera; the whole office then the steps as a list (desktop), each step's still (phones).
 - **Removed:** the side column of steps, the cable-tag callouts and the mobile "scene above scrolling text" layout.
+
+### 10.1 Text instead of cards (2026-11-17, user feedback)
+
+The caption cards are gone: each step's text fades in and out directly over the picture, on a soft paper fade (a
+column on the left on wide or landscape frames, lined up with the page's content edge; a band at the bottom on upright
+phones). Nothing scrolls inside: every step shares one grid cell, so the text block is as tall as the longest step,
+and `scene-client.js` measures that column or band (after web fonts load) and passes it to `clearArea(frame, text)`,
+so the camera fits the picture into exactly the room the text leaves. Checked at 1440x900, 375x812, 375x553 and
+812x375: no step's text leaves the frame.

@@ -143,54 +143,58 @@ const steps = [
     :global(html.js) .sys.is-scrubbing .sys__cam .sys__count { opacity: 0; transform: translateY(4px); transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
     :global(html.js) .sys.is-scrubbing .sys__cam .sys__count.is-on { opacity: 1; transform: none; }
     :global(html.js) .sys.is-scrubbing .sys__cam .sys__count:not(.is-out) .sys__out { display: none; }
-    /* caption cards, stacked in one place: the left of the frame (wide or short frames, as scene.js clearArea) */
+    /* the step text, stacked in one place over a soft paper fade: on the left of the frame (wide or landscape frames;
+       scene-client.js measures this column and the camera keeps the picture to its right) */
     :global(html.js) .sys__caps {
-      position: absolute; inset: 0; inline-size: 38%; box-sizing: border-box; padding: var(--gutter);
-      display: flex; flex-direction: column; justify-content: center; pointer-events: none;
+      position: absolute; inset-block: 0; inset-inline-start: 0; box-sizing: border-box;
+      /* lines up with the page's content edge on wide screens */
+      --edge: max(var(--gutter), (100vw - var(--max)) / 2 + var(--gutter));
+      inline-size: calc(var(--edge) + clamp(15rem, 28vw, 25rem) + var(--gutter));
+      padding: var(--gutter); padding-inline-start: var(--edge); display: flex; flex-direction: column; justify-content: center; pointer-events: none;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--paper) 94%, transparent) 72%, transparent);
     }
     :global(html.js) .sys__deck { display: grid; grid-template-columns: minmax(0, 1fr); }
+    /* every step's text sits in the same grid cell, so the deck is as tall as the longest step: nothing is clipped */
     :global(html.js) .cap {
-      grid-area: 1 / 1; align-self: center; pointer-events: auto; max-inline-size: 26rem; box-sizing: border-box;
-      padding: 1.5rem 1.5rem 1rem; border-radius: var(--radius-panel); background: var(--white);
-      box-shadow: 0 12px 32px color-mix(in srgb, var(--ink) 14%, transparent), var(--shadow-soft);
+      grid-area: 1 / 1; align-self: center; box-sizing: border-box;
       opacity: 0; pointer-events: none; transform: translateY(10px);
       transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    /* inactive cards are hidden visually only: screen readers read every step, Tab reaches every link, and a card
-       with focus in it shows (scene-client.js scrolls its step into its hold) */
+    /* inactive steps are hidden visually only: screen readers read every step, Tab reaches every link, and a step
+       with focus in it shows (scene-client.js scrolls it into its hold) */
     :global(html.js) .cap.is-on, :global(html.js) .cap:focus-within { opacity: 1; pointer-events: auto; transform: none; }
     :global(html.js) .cap:not(.cap--intro)::before {
       content: ''; display: block; inline-size: 44px; block-size: 3px; border-radius: 2px; margin-block-end: 14px; background: var(--grad-line);
     }
     :global(html.js) .cap--intro h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); }
     :global(html.js) .cap__still { display: none; }
-    :global(html.js) .sys__dots { display: flex; gap: 0; margin-block-start: 6px; pointer-events: auto; max-inline-size: 26rem; }
+    :global(html.js) .sys__dots { display: flex; gap: 0; margin-block-start: 6px; margin-inline-start: -17px; pointer-events: auto; }
     :global(html.js) .sys__dot { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
     /* the dot is ink at 35%; the current step's dot goes solid and grows (opacity and transform only) */
     :global(html.js) .sys__dot span { inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--ink); opacity: 0.35; transition: transform 0.25s, opacity 0.25s; }
     :global(html.js) .sys__dot[aria-current='step'] span { opacity: 1; transform: scale(1.3); }
   }
-  /* every frame: the card never runs past the frame (it scrolls inside instead); short frames get tighter type */
-  @media (prefers-reduced-motion: no-preference) {
-    :global(html.js) .cap { max-block-size: calc(100svh - var(--hdr-h) - 2 * var(--gutter) - 50px); overflow: auto; scrollbar-width: thin; }
-  }
+  /* short frames (landscape phones): tighter type and a wider text column, so every step still fits the frame */
   @media (prefers-reduced-motion: no-preference) and (max-height: 576px) {
-    :global(html.js) .sys__caps { padding-block: 10px; }
-    :global(html.js) .cap { padding: 0.9rem 1rem 0.4rem; }
+    :global(html.js) .sys__caps { padding-block: 8px; inline-size: calc(var(--edge) + clamp(15rem, 36vw, 22rem) + var(--gutter)); }
     :global(html.js) .cap::before { margin-block-end: 8px; }
-    :global(html.js) h3, :global(html.js) .cap--intro h2 { font-size: 1.2rem; }
-    :global(html.js) .cap p, :global(html.js) .cap--intro p { font-size: 0.9rem; margin-block-start: 6px; }
-    :global(html.js) .sys__dot { block-size: 36px; }
+    :global(html.js) h3, :global(html.js) .cap--intro h2 { font-size: 1.15rem; }
+    :global(html.js) .cap p, :global(html.js) .cap--intro p { font-size: 0.875rem; line-height: 1.4; margin-block-start: 4px; }
+    :global(html.js) .cap__links { gap: 0 16px; margin-block-start: 0; }
+    :global(html.js) .sys__dot { block-size: 32px; }
   }
-  /* upright frames up to 768px wide: the card at the bottom, the picture above it (scene-client.js sets .is-card-low
-     from scene.js clearArea, so the CSS and the camera always agree) */
+  /* upright frames up to 768px wide: the text at the bottom, the picture above it (scene-client.js sets .is-card-low
+     from scene.js clearArea and measures this band, so the CSS and the camera always agree) */
   @media (prefers-reduced-motion: no-preference) {
-    :global(html.js) .sys.is-card-low .sys__caps { inline-size: 100%; justify-content: flex-end; padding: 12px 16px 16px; }
-    /* the card and dots share the bottom 42% of the frame (scene.js clearArea keeps the picture in the top 58%) */
-    :global(html.js) .sys.is-card-low .cap { max-inline-size: none; max-block-size: calc((100svh - var(--hdr-h)) * 0.42 - 60px); overflow: auto; scrollbar-width: thin; padding: 1rem 1rem 0.4rem; align-self: end; }
-    :global(html.js) .sys.is-card-low .cap--intro h2 { font-size: 1.6rem; }
-    :global(html.js) .sys.is-card-low .cap--intro p, :global(html.js) .sys.is-card-low .cap p { font-size: 1rem; }
-    :global(html.js) .sys.is-card-low h3 { font-size: 1.3rem; }
-    :global(html.js) .sys.is-card-low .sys__dots { align-self: center; margin-block-start: 2px; }
+    :global(html.js) .sys.is-card-low .sys__caps {
+      inset-block: auto 0; inset-inline: 0; inline-size: 100%; padding: 28px 16px 6px;
+      background: linear-gradient(0deg, color-mix(in srgb, var(--paper) 94%, transparent) calc(100% - 28px), transparent);
+    }
+    :global(html.js) .sys.is-card-low .cap { align-self: end; }
+    :global(html.js) .sys.is-card-low .cap--intro h2 { font-size: 1.5rem; }
+    :global(html.js) .sys.is-card-low .cap--intro p, :global(html.js) .sys.is-card-low .cap p { font-size: 0.95rem; line-height: 1.45; margin-block-start: 6px; }
+    :global(html.js) .sys.is-card-low h3 { font-size: 1.25rem; }
+    :global(html.js) .sys.is-card-low .cap__links { margin-block-start: 0; }
+    :global(html.js) .sys.is-card-low .sys__dots { align-self: center; margin: 0; }
   }
 </style>

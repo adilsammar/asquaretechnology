@@ -82,16 +82,18 @@ if (svg) {
   let cur = null, loop = 0, tPrev = 0, last = null, frame = null, camKey = '', settle = 0, wasVisible = false, pinTop = 0;
 
   // the frame's size, and which card layout it gets (scene.js clearArea: the card at the bottom or on the left)
-  // the frame's size, which card layout it gets (scene.js clearArea: the card at the bottom or on the left), where the
-  // frame sticks (under the header), and which cards scroll inside (those become keyboard-focusable regions)
+  // the frame's size, which layout the step text gets (scene.js clearArea: at the bottom or on the left), the room
+  // that text takes (the longest step: every step shares one grid cell), and where the frame sticks (under the header)
+  const caps = sec.querySelector('.sys__caps');
+  let text = null;
   const measure = () => {
     frame = { w: frameEl.clientWidth, h: frameEl.clientHeight }; last = null; camKey = '';
     sec.classList.toggle('is-card-low', clearArea(frame).x === 0);
+    text = { w: caps.offsetWidth, h: caps.offsetHeight };
     pinTop = parseFloat(getComputedStyle(frameEl).top) || 0;
-    cards.forEach((el) => (el.scrollHeight > el.clientHeight + 1 ? el.setAttribute('tabindex', '0') : el.removeAttribute('tabindex')));
   };
   const moveCamera = (p) => {
-    const { s, tx, ty } = fitCamera(cameraAt(p), frame, clearArea(frame));
+    const { s, tx, ty } = fitCamera(cameraAt(p), frame, clearArea(frame, text));
     const key = `${tx.toFixed(2)},${ty.toFixed(2)},${s.toFixed(4)}`;
     if (key === camKey) return;
     camKey = key;
@@ -166,5 +168,6 @@ if (svg) {
   still.addEventListener('change', () => { frame = null; still.matches ? reset() : kick(); });
   addEventListener('scroll', kick, { passive: true });
   addEventListener('resize', () => { frame = null; last = null; kick(); }, { passive: true });
+  document.fonts?.ready.then(() => { frame = null; kick(); }); // web fonts change how much room the text takes
   kick();
 }

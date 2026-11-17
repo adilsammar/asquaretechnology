@@ -59,6 +59,7 @@ const featured = (await getProjects()).filter((p) => p.data.featured).map((p, i)
         </div>
       </div>
     </div>
+    <a class="hero__next" href="#sys-h"><span>See how it fits together</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
   </section>
   <SystemSection />
   <Section tone="white"><ServiceGroups /></Section>
@@ -89,21 +90,41 @@ const featured = (await getProjects()).filter((p) => p.data.featured).map((p, i)
     position: relative; isolation: isolate; overflow: hidden; background: var(--dusk-base); color: var(--on-dark);
     min-block-size: 100svh; display: flex; flex-direction: column;
   }
+  /* the copy sits on the page grid (left edge = the header's); the drawing's column runs on to the screen's right
+     edge (--bleed), so on wide screens the drawing grows instead of sitting in a box */
   .hero__in {
-    flex: 1; inline-size: 100%; box-sizing: border-box; max-inline-size: var(--max); margin-inline: auto;
-    padding: calc(var(--hdr-h) + clamp(1rem, 4vh, 3rem)) var(--gutter) clamp(1.5rem, 5vh, 3.5rem);
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); grid-template-rows: minmax(0, 1fr); gap: 32px; align-items: center;
+    --bleed: max(0px, (100vw - var(--max)) / 2 - var(--gutter));
+    flex: 1; inline-size: 100%; box-sizing: border-box; max-inline-size: calc(var(--max) + 2 * var(--gutter)); margin-inline: auto;
+    padding: calc(var(--hdr-h) + clamp(1rem, 4vh, 3rem)) var(--gutter) clamp(2.5rem, 7vh, 5rem);
+    display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+    gap: clamp(24px, 3vw, 64px); align-items: center;
   }
-  h1 { margin: 0; font-size: clamp(2.4rem, 4.2vw, 3.75rem); font-stretch: 118%; line-height: 1.02; letter-spacing: -0.025em; max-inline-size: 15ch; text-wrap: balance; }
-  .lede { margin: 22px 0 0; font-size: 19px; color: var(--on-dark-muted); max-inline-size: 46ch; }
+  /* type and spacing grow with the screen (width and height): a big or tall screen gets a bigger hero, not empty bands */
+  h1 {
+    margin: 0; font-size: clamp(2.4rem, min(4.5vw, 7.6vh), 5.5rem); font-stretch: 118%; line-height: 1.02;
+    letter-spacing: -0.025em; max-inline-size: 15ch; text-wrap: balance;
+  }
+  .lede { margin: clamp(16px, 2.6vh, 32px) 0 0; font-size: clamp(1.0625rem, 0.5vw + 0.4vh + 0.55rem, 1.375rem); color: var(--on-dark-muted); max-inline-size: 46ch; }
   .lede strong { color: var(--on-dark); font-weight: 600; }
-  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 30px; }
-  .proof { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-block-start: 34px; color: var(--on-dark-muted); font-size: 14px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: clamp(24px, 4vh, 44px); }
+  .proof { display: flex; flex-wrap: wrap; gap: 12px clamp(28px, 2.5vw, 48px); margin-block-start: clamp(28px, 5vh, 56px); color: var(--on-dark-muted); font-size: clamp(14px, 0.9vw, 16px); }
+  @media (min-width: 1600px) { .actions :global(.btn) { min-block-size: 56px; padding-inline: 1.75rem; font-size: 1.0625rem; } } /* in step with the larger headline */
   .proof p { margin: 0; }
-  .proof strong { display: block; color: var(--on-dark); font: 800 26px / 1.2 var(--font-display); font-stretch: 110%; letter-spacing: -0.02em; }
+  .proof strong { display: block; color: var(--on-dark); font: 800 clamp(26px, 1.9vw, 36px) / 1.2 var(--font-display); font-stretch: 110%; letter-spacing: -0.02em; }
+  /* a quiet pointer into the story below; it uses the hero's bottom edge instead of leaving it empty */
+  .hero__next {
+    position: absolute; inset-block-end: clamp(12px, 2.5vh, 28px); inset-inline-start: 50%; translate: -50% 0;
+    display: grid; justify-items: center; gap: 4px; min-block-size: 44px; padding-inline: 12px;
+    color: var(--on-dark-muted); font-size: 0.8125rem; text-decoration: none;
+  }
+  .hero__next svg { animation: nudge 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+  .hero__next:hover { color: var(--on-dark); }
+  @keyframes nudge { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(4px); } }
+  @media (prefers-reduced-motion: reduce) { .hero__next svg { animation: none; } }
+  @media (max-height: 640px), (max-width: 860px) { .hero__next { display: none; } }
   /* the drawing fits the space it is given (never taller than the screen allows); the pills sit in .hero__scene,
      which always has the scene's own proportions, so they stay on their spots */
-  .hero__drawing { position: relative; container-type: size; align-self: stretch; min-block-size: 280px; }
+  .hero__drawing { position: relative; container-type: size; align-self: stretch; min-block-size: 280px; margin-inline-end: calc(-1 * var(--bleed)); }
   .hero__scene { position: absolute; inset: 0; margin: auto; inline-size: min(100cqw, 100cqh * 1016 / 712); aspect-ratio: 1016 / 712; }
   /* in % of the scene's viewBox (-100 40 1016 712), beside the people-counting sensor and the entrance dome */
   .hero-pill {
@@ -125,7 +146,7 @@ const featured = (await getProjects()).filter((p) => p.data.featured).map((p, i)
     /* a definite height (one screen, never less than the copy plus a usable drawing) so the drawing below the copy
        can size itself to exactly the space that's left */
     .hero { block-size: max(100svh, 700px); }
-    .hero__in { display: flex; flex-direction: column; gap: 20px; padding-block: calc(var(--hdr-h) + 16px) 20px; }
+    .hero__in { --bleed: 0px; display: flex; flex-direction: column; align-items: stretch; gap: 20px; padding-block: calc(var(--hdr-h) + 16px) 20px; }
     .hero__in > * { min-inline-size: 0; }
     .hero__drawing { flex: 1; min-block-size: 180px; }
     h1 { font-size: clamp(2rem, 8.4vw, 2.75rem); }

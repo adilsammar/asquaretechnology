@@ -32,7 +32,7 @@
   --radius-panel: 20px;
   --radius-media: 12px;
   --radius-btn: 8px; /* buttons and filter chips: squared-off, not pills */
-  --hdr-h: 72px; /* the pinned header (Header.astro); sticky stages sit below it */
+  --hdr-h: 81px; /* the pinned header (Header.astro): its 52px button + 2 x 14px padding + 1px rule; sticky stages sit below it */
   --max: 1280px;
   --gutter: 24px;
 
@@ -44,7 +44,7 @@
   --h2: clamp(2rem, 3.4vw, 2.8rem);
 }
 
-@media (max-width: 1023px) { :root { --hdr-h: 77px; } } /* the menu button makes the header 77px */
+@media (max-width: 768px) { :root { --hdr-h: 77px; } } /* phones: no header button, the 48px menu button sets it */
 html { scrollbar-color: var(--dusk-teal) var(--paper); scroll-padding-block-start: calc(var(--hdr-h) + 8px); }
 ::-webkit-scrollbar { inline-size: 10px; }
 ::-webkit-scrollbar-track { background: var(--paper); }

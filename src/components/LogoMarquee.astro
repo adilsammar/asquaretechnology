@@ -2,11 +2,12 @@
 // CSS-only marquee: the list is rendered twice and the track slides by -50%. Reduced motion: static wrapped grid.
 import { Image } from 'astro:assets';
 import { logoSrc } from '../lib/logos.js';
-interface Props { items: { name: string; logo: string }[]; label?: string }
-const { items, label = 'Trusted by businesses across the UAE' } = Astro.props;
+// label '': no label (the section's heading names it); tone light: for paper or white sections
+interface Props { items: { name: string; logo: string }[]; label?: string; tone?: 'dark' | 'light' }
+const { items, label = 'Trusted by businesses across the UAE', tone = 'dark' } = Astro.props;
 ---
-<div class="mq">
-  <p class="mq__label">{label}</p>
+<div class={`mq mq--${tone}`}>
+  {label && <p class="mq__label">{label}</p>}
   <div class="mq__view">
     <div class="mq__track">
       {[false, true].map((copy) => (
@@ -27,6 +28,8 @@ const { items, label = 'Trusted by businesses across the UAE' } = Astro.props;
   .mq:hover .mq__track, .mq:focus-within .mq__track { animation-play-state: paused; }
   .mq__list { display: flex; gap: 1rem; margin: 0; padding: 0 1rem 0 0; list-style: none; }
   .mq__list img { display: block; inline-size: 88px; block-size: 66px; object-fit: contain; background: var(--white); border-radius: 10px; }
+  .mq--light .mq__list img { box-shadow: var(--shadow-soft); }
+  .mq--light .mq__label { color: var(--muted); }
   @keyframes mq { to { transform: translateX(-50%); } }
   @media (max-width: 767px) {
     .mq { flex-direction: column; align-items: stretch; gap: 0.75rem; }

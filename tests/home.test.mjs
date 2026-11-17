@@ -8,6 +8,12 @@ test('hero: exact H1, office scene, 14 unique client logos', () => {
   for (const c of clients) assert.ok(alts.has(c.name), c.name);
   assert.equal(clients.length, 14);
 });
+test('hero: one full screen, no logo strip inside it', () => {
+  const hero = html.slice(html.indexOf('<section class="hero"'), html.indexOf('</section>', html.indexOf('<section class="hero"')));
+  assert.ok(!hero.includes('class="mq'), 'the client logos moved out of the hero');
+  const css = readFileSync('src/pages/index.astro', 'utf8');
+  assert.match(css, /\.hero \{[^}]*min-block-size: 100svh/);
+});
 test('home title does not duplicate the brand', () => {
   assert.match(html, /<title>IT, Security &amp; AV Systems in Sharjah, UAE &amp; Canada \| Asquare Technologies<\/title>/);
   const d = html.match(/<meta name="description" content="([^"]+)"/)[1];
@@ -15,7 +21,9 @@ test('home title does not duplicate the brand', () => {
 });
 test('home sections in order', () => {
   const heads = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => m[1].trim());
-  const want = ['Your office is one system', 'How we work', 'Brands we install and support', 'Planning a new office, upgrade or security project?'];
+  // the story right after the hero; the client logos further down, after the work they vouch for
+  assert.equal(heads[0], 'Your office is one system');
+  const want = ['Your office is one system', 'What we do', 'Featured projects', 'Trusted by businesses across the UAE', 'How we work', 'Brands we install and support', 'Planning a new office, upgrade or security project?'];
   const idx = want.map((h) => heads.indexOf(h));
   assert.ok(idx.every((i) => i >= 0), `missing: ${want.filter((_, i) => idx[i] < 0)}`);
   assert.deepEqual([...idx].sort((a, b) => a - b), idx);

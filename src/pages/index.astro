@@ -50,17 +50,18 @@ const featured = (await getProjects()).filter((p) => p.data.featured).map((p, i)
         </div>
       </div>
       <div class="hero__drawing">
+        <div class="hero__scene">
         <OfficeScene tone="dark" mode="hero" />
         {/* the round trip's labels (scene-client.js shows them on their beat); the final frame reads "In +1 · Out +1" */}
         <span class="hero-pill" data-label="count" style="left:18.9%;top:19.1%" aria-hidden="true">In +1<span class="hero-pill__out"> · Out +1</span></span>
         <span class="hero-pill hero-pill--rec" data-label="rec" style="left:30.1%;top:25.6%" aria-hidden="true">Entry recorded</span>
         <span class="hero-pill hero-pill--rec" data-label="exit" style="left:1.5%;top:36%" aria-hidden="true">Exit recorded</span>
+        </div>
       </div>
     </div>
-    <div class="hero__logos"><LogoMarquee items={clients} /></div>
   </section>
-  <Section tone="white"><ServiceGroups /></Section>
   <SystemSection />
+  <Section tone="white"><ServiceGroups /></Section>
   <Section tone="white">
     <div class="sec-head">
       <div>
@@ -71,6 +72,10 @@ const featured = (await getProjects()).filter((p) => p.data.featured).map((p, i)
     </div>
     <div class="featured">{featured.map((p) => <ProjectCard {...p} />)}</div>
   </Section>
+  <Section>
+    <div class="sec-head"><div><h2>Trusted by businesses across the UAE</h2><p>Offices, shops, restaurants and clinics we have wired, secured and equipped.</p></div></div>
+    <LogoMarquee items={clients} label="" tone="light" />
+  </Section>
   <Section><ProcessSteps /></Section>
   <Section tone="white"><Testimonials /></Section>
   <Section><Industries /></Section>
@@ -79,20 +84,27 @@ const featured = (await getProjects()).filter((p) => p.data.featured).map((p, i)
 </Layout>
 
 <style>
-  .hero { position: relative; isolation: isolate; overflow: hidden; background: var(--dusk-base); color: var(--on-dark); }
-  .hero__in {
-    max-inline-size: var(--max); margin-inline: auto;
-    padding: calc(76px + clamp(1.5rem, 4vw, 3rem)) var(--gutter) clamp(2.5rem, 5vw, 3.5rem);
-    display: grid; grid-template-columns: 1fr 1.1fr; gap: 24px; align-items: center;
+  /* the hero is exactly one screen: the header floats over it, the copy and the drawing share what's left */
+  .hero {
+    position: relative; isolation: isolate; overflow: hidden; background: var(--dusk-base); color: var(--on-dark);
+    min-block-size: 100svh; display: flex; flex-direction: column;
   }
-  h1 { margin: 0; font-stretch: 118%; line-height: 1.02; letter-spacing: -0.025em; max-inline-size: 15ch; }
+  .hero__in {
+    flex: 1; inline-size: 100%; box-sizing: border-box; max-inline-size: var(--max); margin-inline: auto;
+    padding: calc(var(--hdr-h) + clamp(1rem, 4vh, 3rem)) var(--gutter) clamp(1.5rem, 5vh, 3.5rem);
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); grid-template-rows: minmax(0, 1fr); gap: 32px; align-items: center;
+  }
+  h1 { margin: 0; font-size: clamp(2.4rem, 4.2vw, 3.75rem); font-stretch: 118%; line-height: 1.02; letter-spacing: -0.025em; max-inline-size: 15ch; text-wrap: balance; }
   .lede { margin: 22px 0 0; font-size: 19px; color: var(--on-dark-muted); max-inline-size: 46ch; }
   .lede strong { color: var(--on-dark); font-weight: 600; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 30px; }
   .proof { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-block-start: 34px; color: var(--on-dark-muted); font-size: 14px; }
   .proof p { margin: 0; }
   .proof strong { display: block; color: var(--on-dark); font: 800 26px / 1.2 var(--font-display); font-stretch: 110%; letter-spacing: -0.02em; }
-  .hero__drawing { position: relative; }
+  /* the drawing fits the space it is given (never taller than the screen allows); the pills sit in .hero__scene,
+     which always has the scene's own proportions, so they stay on their spots */
+  .hero__drawing { position: relative; container-type: size; align-self: stretch; min-block-size: 280px; }
+  .hero__scene { position: absolute; inset: 0; margin: auto; inline-size: min(100cqw, 100cqh * 1016 / 712); aspect-ratio: 1016 / 712; }
   /* in % of the scene's viewBox (-100 40 1016 712), beside the people-counting sensor and the entrance dome */
   .hero-pill {
     position: absolute; pointer-events: none; padding: 0.2em 0.65em; border-radius: 999px; white-space: nowrap;
@@ -100,21 +112,36 @@ const featured = (await getProjects()).filter((p) => p.data.featured).map((p, i)
     font: 600 0.75rem / 1.2 var(--font-body);
   }
   .hero-pill--rec { opacity: 0; }
-  .hero__drawing.is-playing .hero-pill { opacity: 0; transform: translateY(3px); transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
-  .hero__drawing.is-playing .hero-pill.is-on { opacity: 1; transform: none; }
-  .hero__drawing.is-playing .hero-pill:not(.is-out) .hero-pill__out { display: none; }
-  .hero__logos { max-inline-size: var(--max); margin-inline: auto; padding: 20px var(--gutter); border-block-start: 1px solid color-mix(in srgb, var(--on-dark) 12%, transparent); }
+  .hero__scene.is-playing .hero-pill { opacity: 0; transform: translateY(3px); transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+  .hero__scene.is-playing .hero-pill.is-on { opacity: 1; transform: none; }
+  .hero__scene.is-playing .hero-pill:not(.is-out) .hero-pill__out { display: none; }
   .featured { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); }
   @media (min-width: 861px) {
     .featured { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto auto; }
     .featured > :global(:first-child) { grid-row: span 2; }
   }
+  /* phones and tablets held upright: copy on top, the drawing takes the rest of the screen below it */
   @media (max-width: 860px) {
-    .hero__in { grid-template-columns: 1fr; gap: 32px; }
+    /* a definite height (one screen, never less than the copy plus a usable drawing) so the drawing below the copy
+       can size itself to exactly the space that's left */
+    .hero { block-size: max(100svh, 700px); }
+    .hero__in { display: flex; flex-direction: column; gap: 20px; padding-block: calc(var(--hdr-h) + 16px) 20px; }
     .hero__in > * { min-inline-size: 0; }
+    .hero__drawing { flex: 1; min-block-size: 180px; }
+    h1 { font-size: clamp(2rem, 8.4vw, 2.75rem); }
+    .lede { margin-block-start: 14px; font-size: 16.5px; }
+    .actions { margin-block-start: 20px; }
+    .proof { margin-block-start: 20px; gap: 8px 24px; }
+    .proof strong { font-size: 20px; }
+  }
+  /* short phones (SE, small Androids): the copy alone fills most of the screen, so the hero grows past one screen
+     and the drawing gets a fixed, readable height below the copy */
+  @media (max-width: 860px) and (max-height: 760px) {
+    .hero { block-size: auto; }
+    .hero__drawing { flex: none; block-size: min(64vw, 300px); }
   }
   @media (max-width: 480px) {
-    .hero__in, .hero__logos { padding-inline: 16px; }
+    .hero__in { padding-inline: 16px; }
     .hero-pill:not(.hero-pill--rec) { left: 13% !important; top: 12% !important; } /* clear of "Entry recorded" at phone size */
     .hero-pill[data-label="exit"] { left: 0 !important; top: 30% !important; }
   }

@@ -1,6 +1,6 @@
 // Office scene (OfficeScene.astro): scroll-scrubs the "one system" scene, pauses ambient motion off screen and runs
 // the hero's visitor journey, restarting it at beat 1 whenever it comes back into view.
-import { STARTS, STAGES, stageProgress, activeStage, journeySegment, journeyLabels, heroJourney, chase, liveStages, handoff, LIFT, VIEW, LOOP, personAt, personCss, beats, carOut, carSvg, CAR_S, fitCamera, clearArea } from '../lib/scene.js';
+import { STARTS, STAGES, stageProgress, activeStage, journeySegment, journeyLabels, heroJourney, chase, approach, SMOOTH, liveStages, handoff, heroPhaseAt, splitProgress, LIFT, VIEW, LOOP, personAt, personCss, beats, carOut, carSvg, CAR_S, fitCamera, clearArea } from '../lib/scene.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 // One frame of the journey at --j (§9.6): each beat value (scene.js beats()) is written only on the elements that
@@ -76,52 +76,62 @@ if (svg) {
   // (cameraAt -> fitCamera, a transform on .sys__cam), the active caption card and the step dots alike.
   const groups = [...svg.querySelectorAll('.stage')];
   const setJ = journeyOf(svg);
-  const track = sec.querySelector('.sys__track'), frameEl = sec.querySelector('.sys__frame'), cam = sec.querySelector('.sys__cam');
+  const track = sec.querySelector('.sys__track'), frameEl = sec.querySelector('.sys__frame'), stageEl = sec.querySelector('.sys__stage'), cam = sec.querySelector('.sys__cam');
   const cards = [...sec.querySelectorAll('.cap')], dots = [...sec.querySelectorAll('.sys__dot')];
   const [count, rec, exit] = [...cam.querySelectorAll('.sys__count')];
   let cur = null, loop = 0, tPrev = 0, last = null, frame = null, camKey = '', settle = 0, wasVisible = false, pinTop = 0;
 
-  // the frame's size, and which card layout it gets (scene.js clearArea: the card at the bottom or on the left)
-  // the frame's size, which layout the step text gets (scene.js clearArea: at the bottom or on the left), the room
-  // that text takes (the longest step: every step shares one grid cell), and where the frame sticks (under the header)
-  const caps = sec.querySelector('.sys__caps');
-  let text = null;
+  // the stage's size (the story's area, below the header), which layout the step text gets (scene.js clearArea: at
+  // the bottom or on the left), the room that text takes (the longest step: every step shares one grid cell), where
+  // the frame sticks, and the hero phase's share of the scroll (h0)
+  const caps = sec.querySelector('.sys__caps'), run = sec.querySelector('.sys__hero-run');
+  let text = null, h0 = 0;
   const measure = () => {
-    frame = { w: frameEl.clientWidth, h: frameEl.clientHeight }; last = null; camKey = '';
+    frame = { w: stageEl.clientWidth, h: stageEl.clientHeight }; last = null; camKey = '';
     sec.classList.toggle('is-card-low', clearArea(frame).x === 0);
     text = { w: caps.offsetWidth, h: caps.offsetHeight, r: parseFloat(getComputedStyle(caps).paddingInlineStart) || 0 }; // r: the page edge
     pinTop = parseFloat(getComputedStyle(frameEl).top) || 0;
-    measureHandoff();
+    h0 = run ? run.offsetHeight / Math.max(1, track.offsetHeight - innerHeight) : 0;
+    measureHero();
   };
-  // ---- the hero → story handoff (SYSTEM-ANIMATION.md §10.2): the hero's drawing glides from its spot (S, at scroll
-  // 0) to where the story's office sits once the story pins (T, the camera's p = 0 framing), then hands over ----
-  const heroScene = document.querySelector('.hero__scene');
-  let S = null, T = null, Y1 = 1;
-  const measureHandoff = () => {
+  // ---- the hero phase (SYSTEM-ANIMATION.md §10.4): the hero is the first screen of the pinned frame. Its text fades
+  // up while the story's intro fades in, its drawing glides from its spot (S) to the story's office (T, both in the
+  // frame's coordinates), the dusk background fades to paper, then the dark office cross-fades into the light one ----
+  const heroEl = sec.querySelector('.hero'), heroCopy = heroEl?.querySelector('.hero__copy'), heroScene = heroEl?.querySelector('.hero__scene');
+  const heroBg = heroEl?.querySelector('.hero__bg'), heroNext = heroEl?.querySelector('.hero__next'), intro = sec.querySelector('.cap--intro');
+  let S = null, T = null;
+  const measureHero = () => {
     if (!heroScene) return;
     const keep = heroScene.style.transform; heroScene.style.transform = '';
-    const r = heroScene.getBoundingClientRect(); S = { x: r.left, y: r.top + scrollY, w: r.width, h: r.height };
+    const r = heroScene.getBoundingClientRect(), f = frameEl.getBoundingClientRect();
+    S = { x: r.left - f.left, y: r.top - f.top, w: r.width, h: r.height };
     heroScene.style.transform = keep;
-    const { s, tx, ty } = fitCamera(VIEW, frame, clearArea(frame, text)), fl = frameEl.getBoundingClientRect().left;
-    T = { x: fl + tx, y: pinTop + ty, w: 1016 * s, h: 712 * s };
-    Y1 = Math.max(1, track.getBoundingClientRect().top + scrollY - pinTop); // the scroll at which the story pins
+    const { s, tx, ty } = fitCamera(VIEW, frame, clearArea(frame, text));
+    T = { x: stageEl.offsetLeft + tx, y: stageEl.offsetTop + ty, w: 1016 * s, h: 712 * s };
   };
-  const travel = () => {
-    if (!S || S.w === 0) return;
-    const u = Math.min(1.2, Math.max(0, scrollY / Y1)), h = handoff(S, T, u, scrollY), over = h.hero === 0;
-    const moving = u > 0.001 && !over;
-    heroScene.style.transform = u > 0.001 ? `translate(${h.x.toFixed(1)}px, ${h.y.toFixed(1)}px) scale(${h.k.toFixed(4)})` : '';
+  const heroPhase = (q) => {
+    if (!heroEl || !S || S.w === 0) return;
+    const h = heroPhaseAt(q), g = handoff(S, T, h.glide), over = h.hero === 0;
+    heroCopy.style.opacity = h.copy < 1 ? h.copy.toFixed(3) : '';
+    heroCopy.style.transform = h.copyY ? `translateY(${h.copyY.toFixed(1)}px)` : '';
+    heroCopy.style.visibility = h.copy === 0 ? 'hidden' : '';
+    heroCopy.style.pointerEvents = h.copy < 0.5 ? 'none' : '';
+    if (q < 1) { intro.style.transition = 'none'; intro.style.opacity = h.intro.toFixed(3); intro.style.transform = `translateY(${h.introY.toFixed(1)}px)`; }
+    else intro.style.transition = intro.style.opacity = intro.style.transform = '';
+    heroBg.style.opacity = h.dusk < 1 ? h.dusk.toFixed(3) : '';
+    sec.style.setProperty('--dusk', h.dusk.toFixed(3)); // the story's text and background come up from dusk to paper
+    heroScene.style.transform = h.glide ? `translate(${g.x.toFixed(1)}px, ${g.y.toFixed(1)}px) scale(${g.k.toFixed(4)})` : '';
     heroScene.style.opacity = h.hero < 1 ? h.hero.toFixed(3) : '';
     heroScene.style.visibility = over ? 'hidden' : '';
-    heroScene.classList.toggle('is-travelling', u > 0.001);
-    heroScene.style.willChange = moving ? 'transform, opacity' : '';
+    heroScene.classList.toggle('is-travelling', h.glide > 0);
     cam.style.opacity = h.story < 1 ? h.story.toFixed(3) : '';
-    sec.style.setProperty('--dusk', h.dusk.toFixed(3)); // the story starts in the hero's dusk; the lights come up
+    if (heroNext) heroNext.style.opacity = q > 0.02 ? '0' : '';
+    document.documentElement.classList.toggle('cta-away', h.copy < 0.5); // the header button and WhatsApp take over
     if (over !== heroHanded) { heroHanded = over; heroHanded ? heroStop(false) : heroStart(); }
   };
-  const travelReset = () => {
-    if (!heroScene) return;
-    heroScene.style.transform = heroScene.style.opacity = heroScene.style.visibility = heroScene.style.willChange = '';
+  const heroReset = () => {
+    if (!heroEl) return;
+    for (const el of [heroCopy, heroScene, heroBg, heroNext, intro]) if (el) el.removeAttribute('style');
     heroScene.classList.remove('is-travelling'); cam.style.opacity = ''; sec.style.removeProperty('--dusk');
     if (heroHanded) { heroHanded = false; heroStart(); }
   };
@@ -135,9 +145,11 @@ if (svg) {
     cam.style.setProperty('--cam-s', s.toFixed(4));
     clearTimeout(settle); settle = setTimeout(() => { cam.style.willChange = ''; }, 150);
   };
-  const render = (p) => {
-    if (p === last) return;
-    last = p;
+  const render = (P) => {
+    if (P === last) return;
+    last = P;
+    const { q, p } = splitProgress(P, h0);
+    heroPhase(q);
     // the dissect: the complete office lifts apart in the intro, then each step's layer drops back (scene.js liveStages)
     const { lift, ghost, crew } = liveStages(p), a = activeStage(p), j = journeySegment(p);
     for (const st in LIFT) {
@@ -170,7 +182,7 @@ if (svg) {
     [...groups, ...cards, count, rec, exit].forEach((el) => el.classList.remove('is-live', 'is-on', 'is-off', 'is-out'));
     dots.forEach((el) => el.removeAttribute('aria-current'));
     cam.style.transform = cam.style.willChange = ''; cam.style.removeProperty('--cam-s'); camKey = '';
-    travelReset();
+    heroReset();
     last = cur = null;
   };
   const progress = () => { const r = track.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); };
@@ -178,32 +190,44 @@ if (svg) {
     loop = 0;
     if (still.matches) return;
     if (!frame) measure();
-    travel();
     const r = track.getBoundingClientRect(), target = progress();
     sec.classList.toggle('is-pinned', r.top <= pinTop && r.bottom >= innerHeight); // the frame has stuck under the header
     // first frame, or off screen: jump straight to the target (and stop) instead of replaying the story unseen
     const visible = r.bottom > 0 && r.top < innerHeight;
-    cur = chase(cur, target, now - tPrev, { visible, wasVisible });
+    cur = follow(cur, target, now - tPrev, { visible, wasVisible });
     wasVisible = visible;
     tPrev = now;
     render(cur);
     if (cur !== target) loop = requestAnimationFrame(tick); // idles once it has caught up
   };
+  // the displayed P follows the scroll: plainly eased through the hero phase, paced by the story's own rules (chase,
+  // in story p) once the story runs
+  const follow = (c, t, dt, vis) => {
+    if (c == null || !vis.visible || !vis.wasVisible) return t;
+    if (c < h0 || t < h0) { const n = approach(c, t, Math.min(Math.max(dt, 0), 64), { tau: SMOOTH.tau }); return Math.abs(t - n) < 1e-4 ? t : n; }
+    return h0 + chase((c - h0) / (1 - h0), (t - h0) / (1 - h0), dt, vis) * (1 - h0);
+  };
   const kick = () => { if (!loop) { tPrev = performance.now(); loop = requestAnimationFrame(tick); } };
   // a step's hold: the scroll position whose p is the middle of its window
   const goTo = (i, behavior = 'smooth') => {
-    const top = track.getBoundingClientRect().top + scrollY, p = STARTS[i] + (STARTS[i + 1] - STARTS[i]) / 2;
+    const top = track.getBoundingClientRect().top + scrollY, p = h0 + (STARTS[i] + (STARTS[i + 1] - STARTS[i]) / 2) * (1 - h0);
     if (behavior === 'auto' || still.matches) cur = null; // an instant jump lands, it doesn't replay the steps between
     scrollTo({ top: top + p * (track.offsetHeight - innerHeight), behavior: still.matches ? 'auto' : behavior });
   };
   dots.forEach((el) => el.addEventListener('click', () => goTo(+el.dataset.i)));
+  // the hero's "See how it fits together": to the end of the hero phase (the story's opening), not the anchor
+  heroNext?.addEventListener('click', (e) => {
+    if (still.matches) return;
+    e.preventDefault();
+    scrollTo({ top: track.getBoundingClientRect().top + scrollY + h0 * (track.offsetHeight - innerHeight), behavior: 'smooth' });
+  });
   // keyboard: focus moving into a card's links (or onto a dot) brings that step into its hold
   // keyboard: focus moving into a card's links (or onto a dot) brings that step into its hold. Not for a mouse
   // click on a dot (it focuses the button too): that one scrolls smoothly from its click handler.
   sec.addEventListener('focusin', (e) => {
     if (still.matches || !e.target.matches(':focus-visible')) return;
     const i = +(e.target.closest('.cap, .sys__dot')?.dataset.i ?? NaN);
-    if (i >= 0 && activeStage(progress()) !== i) goTo(i, 'auto');
+    if (i >= 0 && activeStage(splitProgress(progress(), h0).p) !== i) goTo(i, 'auto');
   });
   // a resize or a motion setting change only marks the frame stale: the next tick measures it in its real layout
   still.addEventListener('change', () => { frame = null; still.matches ? reset() : kick(); });

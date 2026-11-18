@@ -55,6 +55,8 @@ const steps = [
 <section class="sys" aria-labelledby="sys-h">
   <div class="sys__track">
     <div class="sys__frame">
+      <slot />{/* the hero (index.astro): the first screen of this pinned frame */}
+      <div class="sys__stage">
       <div class="sys__cam">
         <OfficeScene tone="light" mode="scroll" />
         <span class="sys__count" style={`left:${count.x}%;top:${count.y}%`} aria-hidden="true"><span>In +1<span class="sys__out"> · Out +1</span></span></span>
@@ -85,7 +87,9 @@ const steps = [
           {steps.map(({ title }, i) => <button type="button" class="sys__dot" data-i={i} aria-label={`Step ${i + 1}: ${title}`}><span></span></button>)}
         </div>
       </div>
+      </div>
     </div>
+    <span class="sys__hero-run" aria-hidden="true"></span>{/* its height is the hero phase's scroll length */}
   </div>
 </section>
 
@@ -114,8 +118,8 @@ const steps = [
   .sys__dots { display: none; }
 
   /* ---------- static (reduced motion, no JS): the whole office, then the steps as a list ---------- */
-  .sys__track { max-inline-size: var(--max); margin-inline: auto; padding: clamp(3.5rem, 8vw, 7rem) var(--gutter); }
-  .sys__frame { display: flex; flex-direction: column; gap: 2rem; }
+  .sys__stage { max-inline-size: var(--max); margin-inline: auto; padding: clamp(3.5rem, 8vw, 7rem) var(--gutter); display: flex; flex-direction: column; gap: 2rem; }
+  .sys__hero-run { display: none; }
   .sys__cam { position: relative; order: 1; }
   .sys__cam :global(svg.os) { display: block; inline-size: 100%; block-size: auto; }
   .sys__deck { display: grid; gap: 2.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
@@ -130,11 +134,16 @@ const steps = [
   /* ---------- the story: one frame pinned under the header, camera + caption cards (scene-client.js) ---------- */
   @media (prefers-reduced-motion: no-preference) {
     /* the track's height is the scroll length: the frame, ~70svh per step, a little for the intro and the outro */
-    :global(html.js) .sys__track { max-inline-size: none; padding: 0; block-size: calc(100svh + 6 * 70svh + 60svh); }
+    /* the track's height is the scroll length: the frame, the hero phase (110svh), ~70svh per step, the outro */
+    :global(html.js) .sys__track { position: relative; block-size: calc(100svh + 110svh + 6 * 70svh + 60svh); }
+    :global(html.js) .sys__hero-run { display: block; position: absolute; inset-block-start: 0; inline-size: 0; block-size: 110svh; }
+    /* one pinned screen from the top of the page: the hero first (behind the transparent header), then the story in the
+       stage below the header (scene-client.js plays the hand-over between them) */
+    :global(html.js) .sys__stage { position: absolute; inset: var(--hdr-h) 0 0 0; z-index: 1; display: block; max-inline-size: none; margin: 0; padding: 0; }
     :global(html.js) .sys__frame {
-      position: sticky; inset-block-start: var(--hdr-h); block-size: calc(100svh - var(--hdr-h)); overflow: hidden; display: block;
-      /* --dusk (scene-client.js): 1 while the hero's drawing travels in, so the story starts in the hero's own dusk and
-         there is no seam; it falls to 0 as the drawing hands over, and the lights come up to the story's paper */
+      position: sticky; inset-block-start: 0; block-size: 100svh; overflow: hidden; display: block; isolation: isolate;
+      /* --dusk (scene-client.js): 1 on the hero, falling to 0 as the hero hands over to the story: the background,
+         text and dots come up from the hero's dusk to the story's paper */
       --bg: color-mix(in oklab, var(--paper), var(--dusk-base) calc(var(--dusk, 0) * 100%));
       --fg: color-mix(in oklab, var(--ink), var(--on-dark) calc(var(--dusk, 0) * 100%));
       --fg-muted: color-mix(in oklab, var(--muted), var(--on-dark-muted) calc(var(--dusk, 0) * 100%));

@@ -54,19 +54,24 @@ export function fitCamera(rect, frame, clear) {
   return { s, tx: clear.x + (clear.w - rect.w * s) / 2 - (rect.x - VB[0]) * s, ty: clear.y + (clear.h - rect.h * s) / 2 - (rect.y - VB[1]) * s };
 }
 
-// The hero → story handoff (SYSTEM-ANIMATION.md §10.2). u: 0 at the top of the page, 1 when the story pins. S: the
-// hero drawing's viewport rect at scroll 0; T: where the story's office sits once pinned. Returns the transform for
-// the hero drawing (translate x/y px from its natural spot, scale k from its top-left), both opacities and dusk (1:
-// the story's background is still the hero's dusk, 0: its own light paper). The drawing glides over u 0 … 1 and is
-// held on T after that; over u 1 … 1.2 it cross-fades into the story's office (pinned exactly under it) while the
-// lights come up, so there is no seam and never a double office.
-export function handoff(S, T, u, scrolled) {
-  const e = smooth(clamp01(u)), lerp = (a, b) => a + (b - a) * e, f = smooth(clamp01((u - 1) / 0.2));
-  return {
-    x: lerp(S.x, T.x) - S.x, y: lerp(S.y, T.y) - (S.y - scrolled), k: lerp(1, T.w / S.w),
-    hero: 1 - f, story: f, dusk: 1 - f,
-  };
+// One pinned screen (SYSTEM-ANIMATION.md §10.4): the story's frame starts at the top of the page with the hero in it.
+// Overall scroll progress P splits into the hero phase (q, the first h0 of P) and the story (p, the rest).
+export const splitProgress = (P, h0) => ({ q: clamp01(P / h0), p: clamp01((P - h0) / (1 - h0)) });
+// The hero phase, in place: the hero text fades and slides up while "Your office is one system" fades in, overlapping
+// so the screen is never empty; the drawing glides to its story spot (glide 0 … 1); the dusk background fades to the
+// story's paper (dusk 1 … 0); only once the drawing has arrived does it cross-fade into the light office.
+export function heroPhaseAt(q) {
+  const w = (a, b) => smooth(clamp01((q - a) / (b - a)));
+  const copy = 1 - w(0.25, 0.6), intro = w(0.18, 0.5), story = w(0.82, 1);
+  return { copy, copyY: -48 * w(0.25, 0.75), intro, introY: 32 * (1 - intro), dusk: 1 - w(0.35, 0.85), glide: w(0.1, 0.8), story, hero: 1 - story };
 }
+// The glide: translate (x, y px) and scale k (from the top-left) that take the hero drawing's rect S to the story
+// office's rect T, both in the frame's coordinates, at glide e (0 … 1).
+export function handoff(S, T, e) {
+  const lerp = (a, b) => a + (b - a) * e;
+  return { x: lerp(S.x, T.x) - S.x, y: lerp(S.y, T.y) - S.y, k: lerp(1, T.w / S.w) };
+}
+
 // The dissect: the story opens on the complete office (the one that just arrived from the hero). Over the intro the
 // layers disappear in place, top layer first. In each stage's window its layer falls in from above (lift 1 → 0, ×
 // LIFT px) and fades in over the first half of the window, then stays. ghost: the layer's opacity. crew: the staff

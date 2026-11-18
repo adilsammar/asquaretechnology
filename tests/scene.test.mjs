@@ -271,7 +271,7 @@ test('the drive out stays on the road and clear of the parked car', async () => 
 });
 test('built home: intro + six caption cards in order, six step dots, step-6 copy and links, six stills, budget', () => {
   const html = readFileSync('dist/index.html', 'utf8');
-  const sec = html.slice(html.indexOf('class="sys"'), html.indexOf('</section>', html.indexOf('class="sys"')));
+  const sec = html.slice(html.indexOf('class="sys"'), html.indexOf('sys__hero-run', html.indexOf('class="sys"'))); // the hero sits inside it now
   const cards = [...sec.matchAll(/<article class="cap[^"]*" data-i="(-?\d)"/g)].map((m) => +m[1]);
   assert.deepEqual(cards, [-1, 0, 1, 2, 3, 4, 5], 'the intro card, then the six steps, in reading order');
   assert.match(sec, /<article class="cap cap--intro" data-i="-1"[^>]*>\s*<h2[^>]*>Your office is one system<\/h2>/);

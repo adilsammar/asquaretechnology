@@ -478,3 +478,17 @@ so the camera fits the picture into exactly the room the text leaves. Checked at
   first (staggered 0.006 of p), fully visible while rising, then dim to a 0.3 ghost in their lifted spot; each drops
   back over the first half of its step and returns to full strength. Staff and operator follow (`crew`).
 - Undo point: tag `checkpoint/pre-continuous`.
+
+### 10.4 One pinned screen for the hero and the story (2026-11-18)
+
+- The hero now lives inside the story section (`<SystemSection>` slot) and is the first screen of its pinned frame
+  (frame sticky at top 0, 100svh; the story's picture and text sit in `.sys__stage`, below the header). Nothing
+  scrolls past anything: the track adds a 110svh hero phase (`.sys__hero-run` measures it) before the story.
+- Overall progress P splits into the hero phase q and the story p (`scene.js splitProgress`). `heroPhaseAt(q)`:
+  hero text fades and rises (q 0.25 … 0.6) while "Your office is one system" fades in (0.18 … 0.5), overlapping so
+  there is always text on screen; the drawing glides from its hero spot to the story office (0.1 … 0.8); the dusk
+  background fades to paper (0.35 … 0.85); only then the dark office cross-fades into the light one (0.82 … 1).
+- Layers inside the frame: hero background 0, story stage 1, hero text and drawing 2. The hero CTA reveal (header
+  button, WhatsApp) is set by scene-client.js as the hero text fades; the scroll cue jumps to the story's opening.
+- Reduced motion / no JS: the hero is a normal first section, then the static story.
+- Undo point: tag `checkpoint/pre-single-screen`.

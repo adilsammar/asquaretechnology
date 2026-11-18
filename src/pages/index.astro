@@ -34,34 +34,35 @@ const featured = (await getProjects()).filter((p) => p.data.featured).map((p, i)
   schema={localBusiness}
   dark
 >
-  <section class="hero">
-    <div class="hero__bg"><DuskMesh /></div>
-    <div class="hero__in">
-      <div class="hero__copy">
-        <h1>Your office runs on systems. We make them work as one.</h1>
-        <p class="lede">Networks, cameras, door access, meeting rooms and screens for businesses in the UAE and Canada: <strong>designed, installed and supported by one team.</strong></p>
-        <div class="actions" data-hero-cta>
-          <Button href="/contact/">Request a site survey</Button>
-          <Button href={`https://wa.me/${contact.whatsapp}`} variant="ghost-dark" rel="noopener">WhatsApp us</Button>
+  <SystemSection>
+    <section class="hero">
+      <div class="hero__bg"><DuskMesh /></div>
+      <div class="hero__in">
+        <div class="hero__copy">
+          <h1>Your office runs on systems. We make them work as one.</h1>
+          <p class="lede">Networks, cameras, door access, meeting rooms and screens for businesses in the UAE and Canada: <strong>designed, installed and supported by one team.</strong></p>
+          <div class="actions" data-hero-cta>
+            <Button href="/contact/">Request a site survey</Button>
+            <Button href={`https://wa.me/${contact.whatsapp}`} variant="ghost-dark" rel="noopener">WhatsApp us</Button>
+          </div>
+          <div class="proof">
+            <p><strong>{projects.value}{projects.suffix}</strong> {projects.label}</p>
+            <p><strong>Sharjah · Regina</strong> two offices</p>
+          </div>
         </div>
-        <div class="proof">
-          <p><strong>{projects.value}{projects.suffix}</strong> {projects.label}</p>
-          <p><strong>Sharjah · Regina</strong> two offices</p>
+        <div class="hero__drawing">
+          <div class="hero__scene">
+          <OfficeScene tone="dark" mode="hero" />
+          {/* the round trip's labels (scene-client.js shows them on their beat); the final frame reads "In +1 · Out +1" */}
+          <span class="hero-pill" data-label="count" style="left:18.9%;top:19.1%" aria-hidden="true">In +1<span class="hero-pill__out"> · Out +1</span></span>
+          <span class="hero-pill hero-pill--rec" data-label="rec" style="left:30.1%;top:25.6%" aria-hidden="true">Entry recorded</span>
+          <span class="hero-pill hero-pill--rec" data-label="exit" style="left:1.5%;top:36%" aria-hidden="true">Exit recorded</span>
+          </div>
         </div>
       </div>
-      <div class="hero__drawing">
-        <div class="hero__scene">
-        <OfficeScene tone="dark" mode="hero" />
-        {/* the round trip's labels (scene-client.js shows them on their beat); the final frame reads "In +1 · Out +1" */}
-        <span class="hero-pill" data-label="count" style="left:18.9%;top:19.1%" aria-hidden="true">In +1<span class="hero-pill__out"> · Out +1</span></span>
-        <span class="hero-pill hero-pill--rec" data-label="rec" style="left:30.1%;top:25.6%" aria-hidden="true">Entry recorded</span>
-        <span class="hero-pill hero-pill--rec" data-label="exit" style="left:1.5%;top:36%" aria-hidden="true">Exit recorded</span>
-        </div>
-      </div>
-    </div>
-    <a class="hero__next" href="#sys-h"><span>See how it fits together</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
-  </section>
-  <SystemSection />
+      <a class="hero__next" href="#sys-h"><span>See how it fits together</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
+    </section>
+  </SystemSection>
   <Section tone="white"><ServiceGroups /></Section>
   <Section tone="white">
     <div class="sec-head">
@@ -89,6 +90,16 @@ const featured = (await getProjects()).filter((p) => p.data.featured).map((p, i)
   .hero {
     position: relative; z-index: 2; isolation: isolate; overflow-x: clip; background: var(--dusk-base); color: var(--on-dark); /* clip x only: the drawing may travel down, never sideways off the page */
     min-block-size: 100svh; display: flex; flex-direction: column;
+  }
+  /* one pinned screen (SystemSection, scene-client.js): the hero fills the story's pinned frame and hands over to the
+     story in place. Its layers interleave with the story's stage: background (0), story (1), hero text and drawing (2) */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .hero { position: absolute; inset: 0; z-index: auto; isolation: auto; overflow: hidden; block-size: auto; min-block-size: 0; background: none; }
+    :global(html.js) .hero__bg { z-index: 0; background: var(--dusk-base); }
+    :global(html.js) .hero__in { position: relative; z-index: 2; block-size: 100%; pointer-events: none; }
+    :global(html.js) .hero__copy, :global(html.js) .hero__next { pointer-events: auto; }
+    :global(html.js) .hero__next { z-index: 3; }
+    :global(html.js) .hero::after { display: none; }
   }
   /* the background stays clipped to the hero; the drawing may travel out of it into the story (scene-client.js) */
   .hero__bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; isolation: isolate; }

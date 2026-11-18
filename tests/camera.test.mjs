@@ -81,25 +81,32 @@ test('the story counts as pinned from the moment the frame sticks under the head
 });
 
 // ---------- the hero → story handoff and the dissect (docs/site/SYSTEM-ANIMATION.md §10.2) ----------
-test('handoff: the hero drawing starts where it is, lands exactly on the story office, cross-fades at the end', async () => {
+test('one pinned screen: scroll splits into the hero phase (q) and the story (p)', async () => {
+  const { splitProgress } = await import('../src/lib/scene.js');
+  assert.deepEqual(splitProgress(0, 0.2), { q: 0, p: 0 });
+  assert.deepEqual(splitProgress(0.1, 0.2), { q: 0.5, p: 0 });
+  assert.deepEqual(splitProgress(0.2, 0.2), { q: 1, p: 0 });
+  const m = splitProgress(0.6, 0.2); assert.ok(m.q === 1 && Math.abs(m.p - 0.5) < 1e-9);
+  assert.deepEqual(splitProgress(1, 0.2), { q: 1, p: 1 });
+});
+test('hero phase: the hero becomes the story in place, never an empty screen', async () => {
+  const { heroPhaseAt } = await import('../src/lib/scene.js');
+  const a = heroPhaseAt(0), z = heroPhaseAt(1);
+  assert.deepEqual([a.copy, a.intro, a.dusk, a.glide, a.story, a.hero], [1, 0, 1, 0, 0, 1]);
+  assert.deepEqual([z.copy, z.intro, z.dusk, z.glide, z.story, z.hero], [0, 1, 0, 1, 1, 0]);
+  for (let q = 0; q <= 1.0001; q += 0.01) {
+    const h = heroPhaseAt(q);
+    assert.ok(h.copy + h.intro >= 0.6, `text on screen at q ${q.toFixed(2)} (${h.copy.toFixed(2)} + ${h.intro.toFixed(2)})`);
+    assert.ok(h.hero + h.story >= 0.99, `an office on screen at q ${q.toFixed(2)}`);
+    assert.ok(h.story === 0 || h.glide === 1, `the light office shows only once the drawing has arrived (q ${q.toFixed(2)})`);
+  }
+});
+test('glide: the hero drawing moves from its hero spot to the story office (frame coordinates)', async () => {
   const { handoff } = await import('../src/lib/scene.js');
-  const S = { x: 760, y: 200, w: 730, h: 511 }, T = { x: 520, y: 140, w: 820, h: 575 }, Y1 = 900;
-  const a = handoff(S, T, 0, 0);
-  assert.deepEqual([a.x, a.y, a.k, a.hero, a.story], [0, 0, 1, 1, 0]);
-  const b = handoff(S, T, 1, Y1); // pinned: the natural spot has scrolled up by Y1, the drawing sits on T
-  assert.ok(Math.abs(S.x + b.x - T.x) < 1e-9 && Math.abs(S.y - Y1 + b.y - T.y) < 1e-9 && Math.abs(S.w * b.k - T.w) < 1e-9, 'lands on T');
-  assert.equal(b.hero, 1); assert.equal(b.story, 0); // still the hero's drawing: the story's office is exactly under it now
-  const after = handoff(S, T, 1.1, Y1 * 1.1); // the cross-fade runs only once both sit on T (after the pin)
-  assert.ok(after.hero > 0 && after.hero < 1 && after.story > 0 && after.story < 1);
-  assert.ok(Math.abs(S.y - Y1 * 1.1 + after.y - T.y) < 1e-9, 'held on T while it fades');
-  assert.ok(Math.abs(after.dusk - after.hero) < 1e-9, 'the background brightens in step with the cross-fade');
-  const done = handoff(S, T, 1.2, Y1 * 1.2); assert.equal(done.hero, 0); assert.equal(done.story, 1); assert.equal(done.dusk, 0);
-  assert.equal(handoff(S, T, 0.5, Y1 / 2).dusk, 1, 'the story starts in the hero\'s dusk');
-  for (const u of [0.5, 0.8, 0.95, 0.999]) { const m = handoff(S, T, u, u * Y1); assert.ok(m.hero === 1 && m.story === 0, `no fade before the pin (${u})`); }
-  const mid = handoff(S, T, 0.5, Y1 / 2);
-  assert.ok(mid.hero === 1 && mid.story === 0, 'no double office mid-way');
-  let prev = handoff(S, T, 0, 0);
-  for (let u = 0.01; u <= 1.0001; u += 0.01) { const c = handoff(S, T, u, u * Y1); assert.ok(Math.abs(c.k - prev.k) < 0.05, `scale jumps at ${u}`); prev = c; }
+  const S = { x: 760, y: 200, w: 730, h: 511 }, T = { x: 520, y: 220, w: 820, h: 575 };
+  const a = handoff(S, T, 0), b = handoff(S, T, 1);
+  assert.deepEqual([a.x, a.y, a.k], [0, 0, 1]);
+  assert.ok(Math.abs(S.x + b.x - T.x) < 1e-9 && Math.abs(S.y + b.y - T.y) < 1e-9 && Math.abs(S.w * b.k - T.w) < 1e-9);
 });
 test('dissect: complete office first; the layers disappear in place (top first), then each drops in from above as its step plays', async () => {
   const { liveStages } = await import('../src/lib/scene.js');

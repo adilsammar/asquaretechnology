@@ -57,13 +57,15 @@ export function fitCamera(rect, frame, clear) {
 // One pinned screen (SYSTEM-ANIMATION.md §10.4): the story's frame starts at the top of the page with the hero in it.
 // Overall scroll progress P splits into the hero phase (q, the first h0 of P) and the story (p, the rest).
 export const splitProgress = (P, h0) => ({ q: clamp01(P / h0), p: clamp01((P - h0) / (1 - h0)) });
-// The hero phase, in place: the hero text fades and slides up while "Your office is one system" fades in, overlapping
-// so the screen is never empty; the drawing glides to its story spot (glide 0 … 1); the dusk background fades to the
+// The hero phase, in place: the hero text rises out while "Your office is one system" rises in from below (they pass
+// each other; there is always some text on screen); the drawing glides to its story spot (glide 0 … 1); the dusk background fades to the
 // story's paper (dusk 1 … 0); only once the drawing has arrived does it cross-fade into the light office.
 export function heroPhaseAt(q) {
   const w = (a, b) => smooth(clamp01((q - a) / (b - a)));
-  const copy = 1 - w(0.25, 0.6), intro = w(0.18, 0.5), story = w(0.82, 1);
-  return { copy, copyY: -48 * w(0.25, 0.75), intro, introY: 32 * (1 - intro), dusk: 1 - w(0.35, 0.85), glide: w(0.1, 0.8), story, hero: 1 - story };
+  // the two texts pass each other: the hero text rises out (up 180px) as the intro rises in (from 180px below), with
+  // only a brief, faint overlap, so they never sit stacked on top of each other
+  const copy = 1 - w(0.12, 0.45), intro = w(0.32, 0.62), story = w(0.82, 1);
+  return { copy, copyY: -180 * w(0.1, 0.46), intro, introY: 180 * (1 - w(0.3, 0.66)), dusk: 1 - w(0.35, 0.85), glide: w(0.1, 0.8), story, hero: 1 - story };
 }
 // The glide: translate (x, y px) and scale k (from the top-left) that take the hero drawing's rect S to the story
 // office's rect T, both in the frame's coordinates, at glide e (0 … 1).
@@ -160,7 +162,8 @@ export function carOut(t) {
 // Scroll smoothing (scroll mode): the displayed progress chases the scroll position, easing out (time constant tau, ms)
 // and never faster than maxRate (per s). Frame-rate independent; never overshoots; works both ways.
 export function approach(current, target, dt, { tau = 120, maxRate = Infinity } = {}) {
-  const step = (target - current) * (1 - Math.exp(-dt / tau)), cap = (maxRate * dt) / 1000;
+  // no limit means no limit: Infinity × a zero-length frame would be NaN, and a NaN p never recovers
+  const step = (target - current) * (1 - Math.exp(-dt / tau)), cap = Number.isFinite(maxRate) ? (maxRate * dt) / 1000 : Infinity;
   return current + Math.sign(step) * Math.min(Math.abs(step), cap);
 }
 // one displayed p drives the stages, --j and the text, so they stay in sync. Its natural pace: a stage takes >= 1.2 s

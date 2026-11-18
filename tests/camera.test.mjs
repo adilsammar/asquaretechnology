@@ -96,7 +96,8 @@ test('hero phase: the hero becomes the story in place, never an empty screen', a
   assert.deepEqual([z.copy, z.intro, z.dusk, z.glide, z.story, z.hero], [0, 1, 0, 1, 1, 0]);
   for (let q = 0; q <= 1.0001; q += 0.01) {
     const h = heroPhaseAt(q);
-    assert.ok(h.copy + h.intro >= 0.6, `text on screen at q ${q.toFixed(2)} (${h.copy.toFixed(2)} + ${h.intro.toFixed(2)})`);
+    assert.ok(h.copy + h.intro >= 0.2, `some text on screen at q ${q.toFixed(2)} (${h.copy.toFixed(2)} + ${h.intro.toFixed(2)})`);
+    if (h.copy > 0.1 && h.intro > 0.1) assert.ok(h.introY - h.copyY >= 150, `the two texts pass each other, never stacked (q ${q.toFixed(2)})`);
     assert.ok(h.hero + h.story >= 0.99, `an office on screen at q ${q.toFixed(2)}`);
     assert.ok(h.story === 0 || h.glide === 1, `the light office shows only once the drawing has arrived (q ${q.toFixed(2)})`);
   }
@@ -126,4 +127,9 @@ test('dissect: complete office first; the layers disappear in place (top first),
   assert.equal(liveStages(STARTS[2] + 0.075).lift.perimeter, 0, 'landed by mid-window');
   assert.equal(at0.crew.staff, 1); assert.equal(gone.crew.staff, 0); assert.equal(liveStages(STARTS[4] + 0.1).crew.staff, 1);
   assert.equal(gone.crew.operator, 0); assert.equal(liveStages(STARTS[2] + 0.1).crew.operator, 1);
+});
+test('approach never yields NaN: an unlimited speed on a zero-length frame (dt 0) just holds', async () => {
+  const { approach } = await import('../src/lib/scene.js');
+  assert.equal(approach(0, 1, 0, { tau: 120 }), 0);
+  assert.ok(Number.isFinite(approach(0.2, 0.5, 16, { tau: 120 })));
 });

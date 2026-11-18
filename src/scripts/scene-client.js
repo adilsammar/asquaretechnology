@@ -98,7 +98,7 @@ if (svg) {
   // up while the story's intro fades in, its drawing glides from its spot (S) to the story's office (T, both in the
   // frame's coordinates), the dusk background fades to paper, then the dark office cross-fades into the light one ----
   const heroEl = sec.querySelector('.hero'), heroCopy = heroEl?.querySelector('.hero__copy'), heroScene = heroEl?.querySelector('.hero__scene');
-  const heroBg = heroEl?.querySelector('.hero__bg'), heroNext = heroEl?.querySelector('.hero__next'), intro = sec.querySelector('.cap--intro');
+  const heroBg = heroEl?.querySelector('.hero__bg'), heroNext = heroEl?.querySelector('.hero__next'), intro = sec.querySelector('.cap--intro'), dotsEl = sec.querySelector('.sys__dots');
   let S = null, T = null;
   const measureHero = () => {
     if (!heroScene) return;
@@ -116,8 +116,11 @@ if (svg) {
     heroCopy.style.transform = h.copyY ? `translateY(${h.copyY.toFixed(1)}px)` : '';
     heroCopy.style.visibility = h.copy === 0 ? 'hidden' : '';
     heroCopy.style.pointerEvents = h.copy < 0.5 ? 'none' : '';
-    if (q < 1) { intro.style.transition = 'none'; intro.style.opacity = h.intro.toFixed(3); intro.style.transform = `translateY(${h.introY.toFixed(1)}px)`; }
+    const rise = h.introY * (sec.classList.contains('is-card-low') ? 0.35 : 1); // the bottom band rises a shorter way, never off screen
+    if (q < 1) { intro.style.transition = 'none'; intro.style.opacity = h.intro.toFixed(3); intro.style.transform = `translateY(${rise.toFixed(1)}px)`; }
     else intro.style.transition = intro.style.opacity = intro.style.transform = '';
+    dotsEl.style.opacity = q < 1 ? h.intro.toFixed(3) : ''; // the step dots arrive with (and move with) the story's intro
+    dotsEl.style.transform = q < 1 ? `translateY(${rise.toFixed(1)}px)` : '';
     heroBg.style.opacity = h.dusk < 1 ? h.dusk.toFixed(3) : '';
     sec.style.setProperty('--dusk', h.dusk.toFixed(3)); // the story's text and background come up from dusk to paper
     heroScene.style.transform = h.glide ? `translate(${g.x.toFixed(1)}px, ${g.y.toFixed(1)}px) scale(${g.k.toFixed(4)})` : '';
@@ -131,7 +134,7 @@ if (svg) {
   };
   const heroReset = () => {
     if (!heroEl) return;
-    for (const el of [heroCopy, heroScene, heroBg, heroNext, intro]) if (el) el.removeAttribute('style');
+    for (const el of [heroCopy, heroScene, heroBg, heroNext, intro, dotsEl]) if (el) el.removeAttribute('style');
     heroScene.classList.remove('is-travelling'); cam.style.opacity = ''; sec.style.removeProperty('--dusk');
     if (heroHanded) { heroHanded = false; heroStart(); }
   };

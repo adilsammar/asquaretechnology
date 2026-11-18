@@ -31,27 +31,26 @@ export function journeySegment(p) {
   return JOURNEY.reduce((j, [s, a, b, j0, j1]) => { const t = clamp01((v[s] - a) / (b - a)); return t > 0 ? j0 + (j1 - j0) * t : j; }, 0);
 }
 // ---------- the scroll story's camera (docs/superpowers/specs/2026-11-16-scroll-story-camera-design.md) ----------
-// No zoom (user feedback 2026-11-18): one fixed view, the whole office plus headroom above it for the lifted layers
-// of the dissect (LIFT, scene px). fitCamera fits the view into the part of the frame the step text leaves clear.
+// No zoom (user feedback 2026-11-18): one fixed view, the whole office plus a little air above it; the dissect's
+// layers fall in from above it (LIFT, scene px). fitCamera fits the whole view, never cropped, into the part of the
+// frame the step text leaves clear.
 export const VB = [-100, 40, 1016, 712];
 export const CAM = { maxZoom: 3 };
 export const LIFT = { cabling: 260, av: 210, security: 170, network: 120, perimeter: 50 };
-const HEAD = 240;
+const HEAD = 80;
 export const VIEW = { x: VB[0], y: VB[1] - HEAD, w: VB[2], h: VB[3] + HEAD };
 
-// the part of the frame the step text leaves clear: text on the left (wide or landscape frames), else at the bottom.
+// the part of the frame the step text leaves clear: text on the left on landscape frames, below the picture on upright
+// ones (any width: a tall tablet or monitor gets the big picture too).
 // text: the room the text column or band really takes (measured by scene-client.js); default 38% / 42%. r: the
 // page's right content edge, so the picture stops where every other section stops (upright phones keep full width)
 export const clearArea = ({ w, h }, text) => {
-  if (w > 768 || w > h) { const tw = text?.w ?? w * 0.38; return { x: tw, y: 0, w: w - tw - (text?.r ?? 0), h }; }
+  if (w > h) { const tw = text?.w ?? w * 0.38; return { x: tw, y: 0, w: w - tw - (text?.r ?? 0), h }; }
   const th = text?.h ?? h * 0.42; return { x: 0, y: 0, w, h: h - th };
 };
 const fitScale = (r, c) => Math.min(c.w / r.w, c.h / r.h);
-// Upright frames (text band at the bottom, clear.x 0): the picture may grow up to 1.3x past the fit to fill the
-// clear height, cropping its far left and right edges, instead of leaving blank bands above and below it.
 export function fitCamera(rect, frame, clear) {
-  const fit = fitScale(rect, clear), fill = clear.x === 0 ? Math.min(clear.h / rect.h, fit * 1.3) : fit;
-  const s = Math.min(Math.max(fit, fill), CAM.maxZoom * fitScale(VIEW, clear) * (clear.x === 0 ? 1.3 : 1));
+  const s = Math.min(fitScale(rect, clear), CAM.maxZoom * fitScale(VIEW, clear));
   return { s, tx: clear.x + (clear.w - rect.w * s) / 2 - (rect.x - VB[0]) * s, ty: clear.y + (clear.h - rect.h * s) / 2 - (rect.y - VB[1]) * s };
 }
 
@@ -69,18 +68,19 @@ export function handoff(S, T, u, scrolled) {
   };
 }
 // The dissect: the story opens on the complete office (the one that just arrived from the hero). Over the intro the
-// layers lift apart, highest first, fully visible while they rise, then dim to a ghost (0.3) in their lifted spot.
-// In each stage's window its layer drops back into place (over the first half) and comes back to full strength.
-// lift 0 … 1 (× LIFT px), ghost: the layer's opacity, crew: the staff (gone until AV is in) and the operator (until
-// the perimeter is in), all in the finished office at first.
+// layers disappear in place, top layer first. In each stage's window its layer falls in from above (lift 1 → 0, ×
+// LIFT px) and fades in over the first half of the window, then stays. ghost: the layer's opacity. crew: the staff
+// (gone until AV is in) and the operator (until the perimeter is in), all in the finished office at first.
 const RANK = { cabling: 0, av: 1, security: 2, network: 3, perimeter: 4 };
 export function liveStages(p) {
-  const v = stageProgress(p), lift = {}, ghost = {}, x = {};
+  const v = stageProgress(p), lift = {}, ghost = {}, out = {};
   for (const st of STAGES) {
-    const a = 0.03 + (RANK[st] ?? 4) * 0.006, xs = smooth(clamp01((p - a) / 0.04)), d = smooth(clamp01(v[st] / 0.5));
-    x[st] = xs; lift[st] = xs * (1 - d); ghost[st] = 1 - 0.7 * smooth(clamp01((xs - 0.6) / 0.4)) * (1 - d);
+    const a = 0.03 + (RANK[st] ?? 4) * 0.008, gone = smooth(clamp01((p - a) / 0.025)), d = smooth(clamp01(v[st] / 0.5));
+    out[st] = gone;
+    lift[st] = v[st] > 0 ? 1 - d : 0; // parked above only while it comes in
+    ghost[st] = v[st] > 0 ? d : 1 - gone;
   }
-  const crew = { staff: Math.max(clamp01((v.av - 0.1) / 0.15), 1 - x.av), operator: Math.max(clamp01((v.perimeter - 0.15) / 0.2), 1 - x.perimeter) };
+  const crew = { staff: Math.max(clamp01((v.av - 0.1) / 0.15), 1 - out.av), operator: Math.max(clamp01((v.perimeter - 0.15) / 0.2), 1 - out.perimeter) };
   return { lift, ghost, crew };
 }
 

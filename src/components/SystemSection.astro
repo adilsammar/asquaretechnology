@@ -90,7 +90,7 @@ const steps = [
 </section>
 
 <style>
-  .sys { background: var(--paper); color: var(--ink); }
+  .sys { background: var(--paper); color: var(--ink); overflow-x: clip; } /* nothing in the story may widen the page */
   h2 { margin: 0; max-inline-size: 14ch; }
   .cap--intro p { margin: 0; margin-block-start: 16px; max-inline-size: 40ch; font-size: 19px; color: var(--muted); }
   h3 { margin: 0; font-size: 1.6rem; }
@@ -191,7 +191,7 @@ const steps = [
     :global(html.js) .cap__links { gap: 0 16px; margin-block-start: 0; }
     :global(html.js) .sys__dot { block-size: 32px; }
   }
-  /* upright frames up to 768px wide: the text at the bottom, the picture above it (scene-client.js sets .is-card-low
+  /* upright frames (any width): the text at the bottom, the picture above it (scene-client.js sets .is-card-low
      from scene.js clearArea and measures this band, so the CSS and the camera always agree) */
   @media (prefers-reduced-motion: no-preference) {
     :global(html.js) .sys.is-card-low .sys__caps {

@@ -6,9 +6,10 @@ const FRAMES_PX = [{ w: 1440, h: 828 }, { w: 768, h: 947 }, { w: 375, h: 735 }, 
 
 test('no zoom: the camera shows one fixed view, the whole office plus headroom for the lifted layers', () => {
   assert.ok(VIEW.x <= VB[0] && VIEW.x + VIEW.w >= VB[0] + VB[2] && VIEW.y + VIEW.h >= VB[1] + VB[3], 'the whole office');
-  assert.ok(VB[1] - VIEW.y >= Math.max(...Object.values(LIFT)) * 0.9, 'room above the building for the highest lift');
+  assert.ok(VB[1] - VIEW.y >= 40 && VB[1] - VIEW.y <= 120, 'a little air above the building (layers fall in from above the frame)');
 });
-test('clearArea: the card on the left on wide or short frames, at the bottom on narrow ones', () => {
+test('clearArea: the text on the left on landscape frames, below the picture on upright ones (any width)', () => {
+  same(clearArea({ w: 820, h: 1000 }), { x: 0, y: 0, w: 820, h: 1000 * 0.58 }); // a tall tablet: text below
   same(clearArea({ w: 1440, h: 828 }), { x: 1440 * 0.38, y: 0, w: 1440 * 0.62, h: 828 });
   same(clearArea({ w: 375, h: 735 }), { x: 0, y: 0, w: 375, h: 735 * 0.58 });
   same(clearArea({ w: 812, h: 298 }), { x: 812 * 0.38, y: 0, w: 812 * 0.62, h: 298 });
@@ -19,25 +20,18 @@ test('fitCamera places the view inside the clear area, centred, within the zoom 
     for (const [name, r] of Object.entries({ view: VIEW })) {
       const { s, tx, ty } = fitCamera(r, frame, clear), X = (v) => tx + (v - VB[0]) * s, Y = (v) => ty + (v - VB[1]) * s;
       const [x0, x1, y0, y1] = [X(r.x), X(r.x + r.w), Y(r.y), Y(r.y + r.h)], at = `${name} @ ${frame.w}x${frame.h}`;
-      const cropsSides = clear.x === 0; // upright frames may crop the far left/right edges to fill the height
-      assert.ok((cropsSides || (x0 >= clear.x - 0.5 && x1 <= clear.x + clear.w + 0.5)) && y0 >= clear.y - 0.5 && y1 <= clear.y + clear.h + 0.5, `${at} outside the clear area`);
+      assert.ok(x0 >= clear.x - 0.5 && x1 <= clear.x + clear.w + 0.5 && y0 >= clear.y - 0.5 && y1 <= clear.y + clear.h + 0.5, `${at} outside the clear area`);
       assert.ok(Math.abs((x0 + x1) / 2 - (clear.x + clear.w / 2)) < 0.5 && Math.abs((y0 + y1) / 2 - (clear.y + clear.h / 2)) < 0.5, `${at} not centred`);
-      assert.ok(s <= cap * 1.3 + 1e-9, `${at} zoom ${s} over the cap ${cap}`);
+      assert.ok(s <= cap + 1e-9, `${at} zoom ${s} over the cap ${cap}`);
     }
   }
 });
-test('tall narrow frames: the picture fills the clear height (cropping its far edges, at most 1.3x the fit) instead of leaving blank bands', () => {
-  const frame = { w: 630, h: 940 }, clear = clearArea(frame, { h: 300 });
-  for (const [name, r] of Object.entries({ view: VIEW })) {
-    const fit = Math.min(clear.w / r.w, clear.h / r.h), { s, ty } = fitCamera(r, frame, clear);
-    assert.ok(s > fit - 1e-9 && s <= fit * 1.3 + 1e-9, `${name}: ${s} vs fit ${fit}`);
-    const top = ty + (r.y - VB[1]) * s, bottom = top + r.h * s;
-    assert.ok(top >= clear.y - 0.5 && bottom <= clear.y + clear.h + 0.5, `${name} stays inside the picture area vertically`);
+test('no crop on any screen: the whole view always fits inside its area (upright phones and tablets too)', () => {
+  for (const frame of [{ w: 390, h: 760 }, { w: 540, h: 900 }, { w: 630, h: 940 }, { w: 768, h: 950 }]) {
+    const clear = clearArea(frame, { h: 280 }), { s, tx } = fitCamera(VIEW, frame, clear);
+    assert.ok(tx >= clear.x - 0.5 && tx + VIEW.w * s <= clear.x + clear.w + 0.5, `${frame.w}x${frame.h}: sides inside`);
   }
-  const whole = fitCamera(VIEW, frame, clear);
-  assert.ok(VIEW.h * whole.s > clear.h * 0.85, 'the view fills most of the picture height');
 });
-
 test('clearArea: short upright phones (iPhone SE, 375x476 frame) keep the card at the bottom; only landscape frames move it left', () => {
   same(clearArea({ w: 375, h: 476 }), { x: 0, y: 0, w: 375, h: 476 * 0.58 });
   same(clearArea({ w: 360, h: 483 }), { x: 0, y: 0, w: 360, h: 483 * 0.58 });
@@ -107,22 +101,22 @@ test('handoff: the hero drawing starts where it is, lands exactly on the story o
   let prev = handoff(S, T, 0, 0);
   for (let u = 0.01; u <= 1.0001; u += 0.01) { const c = handoff(S, T, u, u * Y1); assert.ok(Math.abs(c.k - prev.k) < 0.05, `scale jumps at ${u}`); prev = c; }
 });
-test('dissect: complete office first; the layers lift apart (highest first), stay visible, dim to a ghost, then drop back one step at a time', async () => {
+test('dissect: complete office first; the layers disappear in place (top first), then each drops in from above as its step plays', async () => {
   const { liveStages } = await import('../src/lib/scene.js');
-  const at0 = liveStages(0), apart = liveStages(STARTS[0] - 0.001), end = liveStages(1);
+  const at0 = liveStages(0), gone = liveStages(STARTS[0] - 0.001), end = liveStages(1);
   for (const s of STAGES) {
     assert.equal(at0.lift[s], 0); assert.equal(at0.ghost[s], 1);
-    assert.ok(apart.lift[s] > 0.99 && Math.abs(apart.ghost[s] - 0.3) < 0.02, `${s} fully apart and ghosted`);
+    assert.equal(gone.ghost[s], 0, `${s} gone before the steps`);
     assert.equal(end.lift[s], 0); assert.equal(end.ghost[s], 1);
   }
-  const early = liveStages(0.045); // the stagger: the ceiling cabling is already higher than the floor-level perimeter
-  assert.ok(early.lift.cabling > early.lift.perimeter);
-  const rising = liveStages(0.045); // still clearly visible while it rises
-  assert.ok(rising.lift.cabling > 0.3 && rising.ghost.cabling > 0.8);
-  const mid = liveStages(STARTS[2] + 0.075); // perimeter mid-window: cabling and network back in place, perimeter dropping
-  assert.equal(mid.lift.cabling, 0); assert.equal(mid.lift.network, 0); assert.ok(mid.lift.perimeter < 1 && mid.lift.perimeter > 0 || mid.lift.perimeter === 0);
-  assert.equal(mid.lift.av, 1);
-  // the people: everyone is in the finished office at first, then the staff leave until AV is in, the operator until the perimeter
-  assert.equal(at0.crew.staff, 1); assert.equal(apart.crew.staff, 0); assert.equal(liveStages(STARTS[4] + 0.1).crew.staff, 1);
-  assert.equal(apart.crew.operator, 0); assert.equal(liveStages(STARTS[2] + 0.1).crew.operator, 1);
+  const fading = liveStages(0.045); // disappearing in place: no lift while it fades, the top layer ahead of the floor
+  for (const s of STAGES) assert.equal(fading.lift[s], 0, `${s} fades where it is`);
+  assert.ok(fading.ghost.cabling < fading.ghost.perimeter);
+  const dropping = liveStages(STARTS[2] + 0.03); // perimeter falling in from above, still partly transparent
+  assert.ok(dropping.lift.perimeter > 0 && dropping.lift.perimeter < 1 && dropping.ghost.perimeter > 0 && dropping.ghost.perimeter < 1);
+  assert.equal(dropping.lift.cabling, 0); assert.equal(dropping.ghost.cabling, 1); // earlier steps stay in place
+  assert.equal(dropping.ghost.av, 0); // later steps not yet shown
+  assert.equal(liveStages(STARTS[2] + 0.075).lift.perimeter, 0, 'landed by mid-window');
+  assert.equal(at0.crew.staff, 1); assert.equal(gone.crew.staff, 0); assert.equal(liveStages(STARTS[4] + 0.1).crew.staff, 1);
+  assert.equal(gone.crew.operator, 0); assert.equal(liveStages(STARTS[2] + 0.1).crew.operator, 1);
 });

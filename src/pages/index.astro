@@ -87,7 +87,7 @@ const featured = (await getProjects()).filter((p) => p.data.featured).map((p, i)
 <style>
   /* the hero is exactly one screen: the header floats over it, the copy and the drawing share what's left */
   .hero {
-    position: relative; z-index: 2; isolation: isolate; background: var(--dusk-base); color: var(--on-dark);
+    position: relative; z-index: 2; isolation: isolate; overflow-x: clip; background: var(--dusk-base); color: var(--on-dark); /* clip x only: the drawing may travel down, never sideways off the page */
     min-block-size: 100svh; display: flex; flex-direction: column;
   }
   /* the background stays clipped to the hero; the drawing may travel out of it into the story (scene-client.js) */

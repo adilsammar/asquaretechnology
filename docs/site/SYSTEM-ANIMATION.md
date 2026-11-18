@@ -464,3 +464,17 @@ so the camera fits the picture into exactly the room the text leaves. Checked at
 - Measured at 1440×900 and 375×812: the drawing lands on the story office to the pixel (504,191 · 856w;
   −56,135 · 487w on the phone), no sideways scroll. Reduced motion: no travel, no dissect (complete, still).
 - Undo point: tag `checkpoint/pre-handoff`.
+
+### 10.3 Continuous dusk-to-light handoff, no zoom, dramatic dissect (2026-11-18)
+
+- **No zoom:** the camera shows one fixed view (`scene.js VIEW`: the whole office plus 240 units of headroom for
+  the lifted layers). Steps are told by the step text, the live layer and the close-up loupes. The stage framings,
+  the glide and `cameraAt` were removed.
+- **Continuous handoff:** the story frame starts in the hero's dusk (`--dusk` 1, set by `travel()`), the hero's
+  lower 32% settles into plain dusk, so there is no seam. "Your office is one system" rises in light text as the
+  drawing lands; over u 1 … 1.2 the drawing cross-fades into the light office while the frame's background, text and
+  dots blend from dusk to paper (`--bg`, `--fg`, `--fg-muted` colour-mixed on `--dusk`).
+- **Dissect:** layers lift 260 / 210 / 170 / 120 / 50 scene px (cabling, AV, security, network, perimeter), highest
+  first (staggered 0.006 of p), fully visible while rising, then dim to a 0.3 ghost in their lifted spot; each drops
+  back over the first half of its step and returns to full strength. Staff and operator follow (`crew`).
+- Undo point: tag `checkpoint/pre-continuous`.

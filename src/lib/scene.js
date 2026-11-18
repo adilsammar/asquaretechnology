@@ -31,37 +31,14 @@ export function journeySegment(p) {
   return JOURNEY.reduce((j, [s, a, b, j0, j1]) => { const t = clamp01((v[s] - a) / (b - a)); return t > 0 ? j0 + (j1 - j0) * t : j; }, 0);
 }
 // ---------- the scroll story's camera (docs/superpowers/specs/2026-11-16-scroll-story-camera-design.md) ----------
-// The scene viewBox; framings are rectangles in it. The camera holds each stage's framing for most of its window and
-// glides (smoothstep; centre linear, size geometric) across CAM.glide either side of each boundary, from and back to
-// the whole office at the ends. fitCamera maps a framing into the part of the frame the caption card leaves clear.
+// No zoom (user feedback 2026-11-18): one fixed view, the whole office plus headroom above it for the lifted layers
+// of the dissect (LIFT, scene px). fitCamera fits the view into the part of the frame the step text leaves clear.
 export const VB = [-100, 40, 1016, 712];
-export const CAM = { glide: 0.025, maxZoom: 3 };
-const vp = (x, y, z = 0) => [410 + (x - y) * 34.64, 196 + (x + y) * 20 - z * 40]; // OfficeScene's projection
-const frameOf = (x0, y0, x1, y1, top, pad = 16) => { // a floor area up to height top, projected, padded, in the viewBox
-  const pts = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].flatMap(([x, y]) => [vp(x, y, 0), vp(x, y, top)]);
-  const l = Math.max(VB[0], Math.min(...pts.map((q) => q[0])) - pad), t = Math.max(VB[1], Math.min(...pts.map((q) => q[1])) - pad);
-  const r = Math.min(VB[0] + VB[2], Math.max(...pts.map((q) => q[0])) + pad), b = Math.min(VB[1] + VB[3], Math.max(...pts.map((q) => q[1])) + pad);
-  return { x: l, y: t, w: r - l, h: b - t };
-};
-export const FRAMES = {
-  whole: { x: VB[0], y: VB[1], w: VB[2], h: VB[3] },
-  cabling: frameOf(0, 0, 14, 10, 3.6), // the ceiling trays across the office
-  network: frameOf(0, 0, 10, 6.5, 3.6), // the comms room rack and the bench
-  perimeter: frameOf(-0.7, 10, 12.4, 14.3, 2.7), // road, barrier, car park
-  security: frameOf(-0.6, 6.5, 7, 12.2, 3.3), // from the car to the entrance: reader, doors, counting line
-  av: frameOf(9.6, -0.2, 14, 4.2, 3.4, 24), // the meeting room, with a little of the office round it
-  out: frameOf(-0.7, 8, 12.4, 14.3, 3.3), // exit reader and the car park
-};
-const KEYS = [[STARTS[0] - CAM.glide, 'whole'], ...STAGES.flatMap((st, i) => [[STARTS[i] + CAM.glide, st], [STARTS[i + 1] - CAM.glide * (i === STAGES.length - 1 ? 2 : 1), st]]), [1, 'whole']];
-export function cameraAt(p) {
-  const n = KEYS.findIndex(([k]) => k > p);
-  if (n === 0) return FRAMES.whole; if (n < 0) return FRAMES.whole;
-  const [[p0, a], [p1, b]] = [KEYS[n - 1], KEYS[n]], A = FRAMES[a], B = FRAMES[b];
-  if (a === b) return A;
-  const u = smooth(clamp01((p - p0) / (p1 - p0))), w = A.w * (B.w / A.w) ** u, h = A.h * (B.h / A.h) ** u;
-  const cx = A.x + A.w / 2 + (B.x + B.w / 2 - A.x - A.w / 2) * u, cy = A.y + A.h / 2 + (B.y + B.h / 2 - A.y - A.h / 2) * u;
-  return { x: cx - w / 2, y: cy - h / 2, w, h };
-}
+export const CAM = { maxZoom: 3 };
+export const LIFT = { cabling: 260, av: 210, security: 170, network: 120, perimeter: 50 };
+const HEAD = 240;
+export const VIEW = { x: VB[0], y: VB[1] - HEAD, w: VB[2], h: VB[3] + HEAD };
+
 // the part of the frame the step text leaves clear: text on the left (wide or landscape frames), else at the bottom.
 // text: the room the text column or band really takes (measured by scene-client.js); default 38% / 42%. r: the
 // page's right content edge, so the picture stops where every other section stops (upright phones keep full width)
@@ -74,31 +51,37 @@ const fitScale = (r, c) => Math.min(c.w / r.w, c.h / r.h);
 // clear height, cropping its far left and right edges, instead of leaving blank bands above and below it.
 export function fitCamera(rect, frame, clear) {
   const fit = fitScale(rect, clear), fill = clear.x === 0 ? Math.min(clear.h / rect.h, fit * 1.3) : fit;
-  const s = Math.min(Math.max(fit, fill), CAM.maxZoom * fitScale(FRAMES.whole, clear) * (clear.x === 0 ? 1.3 : 1));
+  const s = Math.min(Math.max(fit, fill), CAM.maxZoom * fitScale(VIEW, clear) * (clear.x === 0 ? 1.3 : 1));
   return { s, tx: clear.x + (clear.w - rect.w * s) / 2 - (rect.x - VB[0]) * s, ty: clear.y + (clear.h - rect.h * s) / 2 - (rect.y - VB[1]) * s };
 }
 
 // The hero → story handoff (SYSTEM-ANIMATION.md §10.2). u: 0 at the top of the page, 1 when the story pins. S: the
 // hero drawing's viewport rect at scroll 0; T: where the story's office sits once pinned. Returns the transform for
-// the hero drawing (translate x/y px from its natural spot, scale k from its top-left) and both opacities. The drawing
-// glides over u 0 … 1 and is held on T after that; the cross-fade runs over u 1 … 1.12, when the story's office is
-// pinned exactly under it, so the two never show apart.
+// the hero drawing (translate x/y px from its natural spot, scale k from its top-left), both opacities and dusk (1:
+// the story's background is still the hero's dusk, 0: its own light paper). The drawing glides over u 0 … 1 and is
+// held on T after that; over u 1 … 1.2 it cross-fades into the story's office (pinned exactly under it) while the
+// lights come up, so there is no seam and never a double office.
 export function handoff(S, T, u, scrolled) {
-  const e = smooth(clamp01(u)), lerp = (a, b) => a + (b - a) * e, f = smooth(clamp01((u - 1) / 0.12));
+  const e = smooth(clamp01(u)), lerp = (a, b) => a + (b - a) * e, f = smooth(clamp01((u - 1) / 0.2));
   return {
     x: lerp(S.x, T.x) - S.x, y: lerp(S.y, T.y) - (S.y - scrolled), k: lerp(1, T.w / S.w),
-    hero: 1 - f, story: f,
+    hero: 1 - f, story: f, dusk: 1 - f,
   };
 }
-// The dissect: the story opens on the complete office (the one that just arrived from the hero); over the intro the
-// layers lift apart and fade (explode), then each stage's layer drops back into place as its window plays.
-// shown: the --p-<stage> value the scene draws; lift: 0 in place … 1 fully lifted.
-const EXPLODE = [0.035, STARTS[0] - 0.012]; // starts after the hand-over cross-fade
+// The dissect: the story opens on the complete office (the one that just arrived from the hero). Over the intro the
+// layers lift apart, highest first, fully visible while they rise, then dim to a ghost (0.3) in their lifted spot.
+// In each stage's window its layer drops back into place (over the first half) and comes back to full strength.
+// lift 0 … 1 (× LIFT px), ghost: the layer's opacity, crew: the staff (gone until AV is in) and the operator (until
+// the perimeter is in), all in the finished office at first.
+const RANK = { cabling: 0, av: 1, security: 2, network: 3, perimeter: 4 };
 export function liveStages(p) {
-  const v = stageProgress(p), x = smooth(clamp01((p - EXPLODE[0]) / (EXPLODE[1] - EXPLODE[0])));
-  const shown = {}, lift = {};
-  for (const st of STAGES) { shown[st] = Math.max(v[st], 1 - x); lift[st] = x * (1 - v[st]); }
-  return { shown, lift };
+  const v = stageProgress(p), lift = {}, ghost = {}, x = {};
+  for (const st of STAGES) {
+    const a = 0.03 + (RANK[st] ?? 4) * 0.006, xs = smooth(clamp01((p - a) / 0.04)), d = smooth(clamp01(v[st] / 0.5));
+    x[st] = xs; lift[st] = xs * (1 - d); ghost[st] = 1 - 0.7 * smooth(clamp01((xs - 0.6) / 0.4)) * (1 - d);
+  }
+  const crew = { staff: Math.max(clamp01((v.av - 0.1) / 0.15), 1 - x.av), operator: Math.max(clamp01((v.perimeter - 0.15) / 0.2), 1 - x.perimeter) };
+  return { lift, ghost, crew };
 }
 
 // One frame of the displayed p chasing the scroll target. A first frame, or the section only now coming on screen

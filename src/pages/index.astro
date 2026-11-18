@@ -92,6 +92,8 @@ const featured = (await getProjects()).filter((p) => p.data.featured).map((p, i)
   }
   /* the background stays clipped to the hero; the drawing may travel out of it into the story (scene-client.js) */
   .hero__bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; isolation: isolate; }
+  /* the hero's lower edge settles into plain dusk, the colour the story starts in: no seam between the two screens */
+  .hero::after { content: ''; position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 32%; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, transparent, var(--dusk-base)); }
   .hero__scene { transform-origin: 0 0; }
   .hero__scene.is-travelling { pointer-events: none; }
   .hero__scene.is-travelling .hero-pill { opacity: 0 !important; }

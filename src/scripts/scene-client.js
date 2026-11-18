@@ -1,6 +1,6 @@
 // Office scene (OfficeScene.astro): scroll-scrubs the "one system" scene, pauses ambient motion off screen and runs
 // the hero's visitor journey, restarting it at beat 1 whenever it comes back into view.
-import { STARTS, STAGES, stageProgress, activeStage, journeySegment, journeyLabels, heroJourney, chase, liveStages, handoff, LOOP, personAt, personCss, beats, carOut, carSvg, CAR_S, cameraAt, fitCamera, clearArea } from '../lib/scene.js';
+import { STARTS, STAGES, stageProgress, activeStage, journeySegment, journeyLabels, heroJourney, chase, liveStages, handoff, LIFT, VIEW, LOOP, personAt, personCss, beats, carOut, carSvg, CAR_S, fitCamera, clearArea } from '../lib/scene.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 // One frame of the journey at --j (§9.6): each beat value (scene.js beats()) is written only on the elements that
@@ -102,7 +102,7 @@ if (svg) {
     const keep = heroScene.style.transform; heroScene.style.transform = '';
     const r = heroScene.getBoundingClientRect(); S = { x: r.left, y: r.top + scrollY, w: r.width, h: r.height };
     heroScene.style.transform = keep;
-    const { s, tx, ty } = fitCamera(cameraAt(0), frame, clearArea(frame, text)), fl = frameEl.getBoundingClientRect().left;
+    const { s, tx, ty } = fitCamera(VIEW, frame, clearArea(frame, text)), fl = frameEl.getBoundingClientRect().left;
     T = { x: fl + tx, y: pinTop + ty, w: 1016 * s, h: 712 * s };
     Y1 = Math.max(1, track.getBoundingClientRect().top + scrollY - pinTop); // the scroll at which the story pins
   };
@@ -116,16 +116,17 @@ if (svg) {
     heroScene.classList.toggle('is-travelling', u > 0.001);
     heroScene.style.willChange = moving ? 'transform, opacity' : '';
     cam.style.opacity = h.story < 1 ? h.story.toFixed(3) : '';
+    sec.style.setProperty('--dusk', h.dusk.toFixed(3)); // the story starts in the hero's dusk; the lights come up
     if (over !== heroHanded) { heroHanded = over; heroHanded ? heroStop(false) : heroStart(); }
   };
   const travelReset = () => {
     if (!heroScene) return;
     heroScene.style.transform = heroScene.style.opacity = heroScene.style.visibility = heroScene.style.willChange = '';
-    heroScene.classList.remove('is-travelling'); cam.style.opacity = '';
+    heroScene.classList.remove('is-travelling'); cam.style.opacity = ''; sec.style.removeProperty('--dusk');
     if (heroHanded) { heroHanded = false; heroStart(); }
   };
   const moveCamera = (p) => {
-    const { s, tx, ty } = fitCamera(cameraAt(p), frame, clearArea(frame, text));
+    const { s, tx, ty } = fitCamera(VIEW, frame, clearArea(frame, text)); // no zoom: one fixed view (scene.js VIEW)
     const key = `${tx.toFixed(2)},${ty.toFixed(2)},${s.toFixed(4)}`;
     if (key === camKey) return;
     camKey = key;
@@ -138,13 +139,17 @@ if (svg) {
     if (p === last) return;
     last = p;
     // the dissect: the complete office lifts apart in the intro, then each step's layer drops back (scene.js liveStages)
-    const { shown: v, lift } = liveStages(p), a = activeStage(p), j = journeySegment(p);
-    STAGES.forEach((st) => { svg.style.setProperty(`--p-${st}`, v[st].toFixed(4)); svg.style.setProperty(`--lift-${st}`, lift[st].toFixed(4)); });
+    const { lift, ghost, crew } = liveStages(p), a = activeStage(p), j = journeySegment(p);
+    for (const st in LIFT) {
+      svg.style.setProperty(`--lift-${st}`, `${(-LIFT[st] * lift[st]).toFixed(1)}px`);
+      svg.style.setProperty(`--ghost-${st}`, ghost[st].toFixed(3));
+    }
+    svg.style.setProperty('--crew-staff', crew.staff.toFixed(3)); svg.style.setProperty('--crew-op', crew.operator.toFixed(3));
     setJ(j.toFixed(4));
     svg.dataset.active = a;
     if (!sec.classList.contains('is-scrubbing')) sec.classList.add('is-scrubbing');
     // stage groups paint security under the site, so they are matched by name, not DOM order
-    groups.forEach((g) => { g.classList.toggle('is-live', STAGES.indexOf(g.dataset.stage) === a); g.classList.toggle('is-off', v[g.dataset.stage] === 0); });
+    groups.forEach((g) => g.classList.toggle('is-live', STAGES.indexOf(g.dataset.stage) === a));
     cards.forEach((el) => el.classList.toggle('is-on', +el.dataset.i === a));
     dots.forEach((el) => (+el.dataset.i === a ? el.setAttribute('aria-current', 'step') : el.removeAttribute('aria-current')));
     // the counter reads from cameras & access on ("In +1", then "· Out +1"); each recorded tag shows on its own step
@@ -157,7 +162,8 @@ if (svg) {
   };
   // back to the static layout (reduced motion switched on mid-visit)
   const reset = () => {
-    STAGES.forEach((st) => { svg.style.setProperty(`--p-${st}`, '1'); svg.style.removeProperty(`--lift-${st}`); });
+    for (const st in LIFT) { svg.style.removeProperty(`--lift-${st}`); svg.style.removeProperty(`--ghost-${st}`); }
+    svg.style.removeProperty('--crew-staff'); svg.style.removeProperty('--crew-op');
     setJ(null);
     delete svg.dataset.active;
     sec.classList.remove('is-scrubbing', 'is-pinned');

@@ -712,13 +712,13 @@ const style = `${STAGES.map((s) => `--p-${s}:${v[s]}`).join(';')};--acc:${url('a
   .os .is-live { --edge: var(--acc); --edge-s: var(--acc); --pulse: var(--acc-b); --ripple: var(--cta-to); --cone: var(--cone-a); --amb: var(--cta-from); --hi: var(--acc); }
   /* scene-client.js: a stage at p = 0 is fully invisible anyway, so drop it (no hidden repaints) */
   .os .stage.is-off { display: none; }
-  /* the dissect (scroll story intro): each layer lifts by its own height, highest layer most, like an exploded
-     drawing, and drops back as its step plays (scene-client.js writes --lift-<stage>, 0 … 1) */
-  .os .stage[data-stage="cabling"] { transform: translateY(calc(var(--lift-cabling, 0) * -140px)); }
-  .os .stage[data-stage="av"] { transform: translateY(calc(var(--lift-av, 0) * -110px)); }
-  .os .stage[data-stage="security"] { transform: translateY(calc(var(--lift-security, 0) * -90px)); }
-  .os .stage[data-stage="network"] { transform: translateY(calc(var(--lift-network, 0) * -60px)); }
-  .os .stage[data-stage="perimeter"] { transform: translateY(calc(var(--lift-perimeter, 0) * -30px)); }
+  /* the dissect (scroll story): each layer lifts by its own height (scene.js LIFT, written in px by scene-client.js)
+     and dims to a ghost while it is apart; it drops back into place and full strength as its step plays */
+  .os .stage[data-stage="cabling"] { transform: translateY(var(--lift-cabling, 0px)); opacity: var(--ghost-cabling, 1); }
+  .os .stage[data-stage="av"] { transform: translateY(var(--lift-av, 0px)); opacity: var(--ghost-av, 1); }
+  .os .stage[data-stage="security"] { transform: translateY(var(--lift-security, 0px)); opacity: var(--ghost-security, 1); }
+  .os .stage[data-stage="network"] { transform: translateY(var(--lift-network, 0px)); opacity: var(--ghost-network, 1); }
+  .os .stage[data-stage="perimeter"] { transform: translateY(var(--lift-perimeter, 0px)); opacity: var(--ghost-perimeter, 1); }
   .os .stage.is-off * { animation: none; } /* SVG keeps style (and animations) under display:none */
 
   /* ---------- stage progress (scroll) ---------- */
@@ -781,8 +781,8 @@ const style = `${STAGES.map((s) => `--p-${s}:${v[s]}`).join(';')};--acc:${url('a
      --mir, --back, head and hand nudges); the other slots are visibility:hidden */
   /* scroll story: nobody works in a site still being fitted out. The staff come in once the AV devices are in (the
      last install), the operator with the video wall; the hero and the complete scene have every --p-* at 1 */
-  .os .who:is([data-who='B'], [data-who='C'], [data-who='D'], [data-who='E']) > * { opacity: clamp(0, (var(--p-av, 1) - 0.1) / 0.15, 1); }
-  .os .who[data-who='O'] > * { opacity: clamp(0, (var(--p-perimeter, 1) - 0.15) / 0.2, 1); }
+  .os .who:is([data-who='B'], [data-who='C'], [data-who='D'], [data-who='E']) > * { opacity: var(--crew-staff, 1); }
+  .os .who[data-who='O'] > * { opacity: var(--crew-op, 1); } /* scene.js liveStages crew */
   .os .who { --edge-s: var(--line); } /* the same outline in every layer, live stage or not */
   .os .fig {
     transform-origin: 410px 0; transform: scaleX(calc(1 - 2 * var(--mir)));

@@ -78,6 +78,29 @@ export function fitCamera(rect, frame, clear) {
   return { s, tx: clear.x + (clear.w - rect.w * s) / 2 - (rect.x - VB[0]) * s, ty: clear.y + (clear.h - rect.h * s) / 2 - (rect.y - VB[1]) * s };
 }
 
+// The hero → story handoff (SYSTEM-ANIMATION.md §10.2). u: 0 at the top of the page, 1 when the story pins. S: the
+// hero drawing's viewport rect at scroll 0; T: where the story's office sits once pinned. Returns the transform for
+// the hero drawing (translate x/y px from its natural spot, scale k from its top-left) and both opacities. The drawing
+// glides over u 0 … 1 and is held on T after that; the cross-fade runs over u 1 … 1.12, when the story's office is
+// pinned exactly under it, so the two never show apart.
+export function handoff(S, T, u, scrolled) {
+  const e = smooth(clamp01(u)), lerp = (a, b) => a + (b - a) * e, f = smooth(clamp01((u - 1) / 0.12));
+  return {
+    x: lerp(S.x, T.x) - S.x, y: lerp(S.y, T.y) - (S.y - scrolled), k: lerp(1, T.w / S.w),
+    hero: 1 - f, story: f,
+  };
+}
+// The dissect: the story opens on the complete office (the one that just arrived from the hero); over the intro the
+// layers lift apart and fade (explode), then each stage's layer drops back into place as its window plays.
+// shown: the --p-<stage> value the scene draws; lift: 0 in place … 1 fully lifted.
+const EXPLODE = [0.035, STARTS[0] - 0.012]; // starts after the hand-over cross-fade
+export function liveStages(p) {
+  const v = stageProgress(p), x = smooth(clamp01((p - EXPLODE[0]) / (EXPLODE[1] - EXPLODE[0])));
+  const shown = {}, lift = {};
+  for (const st of STAGES) { shown[st] = Math.max(v[st], 1 - x); lift[st] = x * (1 - v[st]); }
+  return { shown, lift };
+}
+
 // One frame of the displayed p chasing the scroll target. A first frame, or the section only now coming on screen
 // (a jump, a dot, a restored scroll), lands straight on the target instead of replaying the steps in between.
 export function chase(cur, target, dt, { visible, wasVisible }) {

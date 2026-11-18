@@ -449,3 +449,18 @@ phones). Nothing scrolls inside: every step shares one grid cell, so the text bl
 and `scene-client.js` measures that column or band (after web fonts load) and passes it to `clearArea(frame, text)`,
 so the camera fits the picture into exactly the room the text leaves. Checked at 1440x900, 375x812, 375x553 and
 812x375: no step's text leaves the frame.
+
+### 10.2 Hero → story handoff and the dissect (2026-11-18)
+
+- **Travel** (`scene.js handoff`, `scene-client.js travel`): u = scroll / (scroll at which the story pins). Over u 0 … 1
+  the hero's drawing (`.hero__scene`) glides, scroll-linked, from its hero spot S to the story's p = 0 framing T
+  (the camera's whole-office fit), scaling from its top-left; the hero text scrolls away normally. It is held on T
+  for u 1 … 1.12 while it cross-fades into the story's light office, which sits exactly under it, so there is never a
+  double office. After that the hero drawing is hidden and its animation loop paused; scrolling back reverses it all.
+  The hero's mesh background is clipped in `.hero__bg`, so only the drawing leaves the hero (hero z-index 2).
+- **Dissect** (`scene.js liveStages`): the story opens on the complete office. Over p 0.035 … 0.088 the layers lift
+  apart and fade (cabling 140px, AV 110, security 90, network 60, perimeter 30, in scene units), then each stage's
+  layer drops back into place as its window plays; by the last step the office is whole again.
+- Measured at 1440×900 and 375×812: the drawing lands on the story office to the pixel (504,191 · 856w;
+  −56,135 · 487w on the phone), no sideways scroll. Reduced motion: no travel, no dissect (complete, still).
+- Undo point: tag `checkpoint/pre-handoff`.

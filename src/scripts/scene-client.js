@@ -1,6 +1,6 @@
 // Office scene (OfficeScene.astro): scroll-scrubs the "one system" scene, pauses ambient motion off screen and runs
 // the hero's visitor journey, restarting it at beat 1 whenever it comes back into view.
-import { STARTS, STAGES, stageProgress, activeStage, journeySegment, journeyLabels, heroJourney, chase, LOOP, personAt, personCss, beats, carOut, carSvg, CAR_S, cameraAt, fitCamera, clearArea } from '../lib/scene.js';
+import { STARTS, STAGES, stageProgress, activeStage, journeySegment, journeyLabels, heroJourney, chase, liveStages, handoff, LOOP, personAt, personCss, beats, carOut, carSvg, CAR_S, cameraAt, fitCamera, clearArea } from '../lib/scene.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 // One frame of the journey at --j (§9.6): each beat value (scene.js beats()) is written only on the elements that
@@ -42,7 +42,7 @@ const hero = document.querySelector('svg.os--hero');
 const heroJ = hero && journeyOf(hero);
 const heroBox = hero?.parentElement;
 const heroPills = heroBox ? [...heroBox.querySelectorAll('.hero-pill')] : [];
-let t0 = 0, raf = 0, heroIn = false;
+let t0 = 0, raf = 0, heroIn = false, heroHanded = false; // heroHanded: the drawing has travelled into the story
 const frame = (now) => {
   const j = heroJourney(now - t0), l = journeyLabels(j);
   heroJ(j.toFixed(4));
@@ -50,7 +50,7 @@ const frame = (now) => {
   raf = requestAnimationFrame(frame);
 };
 const heroStart = () => {
-  if (raf || still.matches || !heroIn) return;
+  if (raf || still.matches || !heroIn || heroHanded) return;
   t0 = performance.now(); // every entry starts over from the empty car park
   heroBox.classList.add('is-playing');
   raf = requestAnimationFrame(frame);
@@ -91,6 +91,38 @@ if (svg) {
     sec.classList.toggle('is-card-low', clearArea(frame).x === 0);
     text = { w: caps.offsetWidth, h: caps.offsetHeight, r: parseFloat(getComputedStyle(caps).paddingInlineStart) || 0 }; // r: the page edge
     pinTop = parseFloat(getComputedStyle(frameEl).top) || 0;
+    measureHandoff();
+  };
+  // ---- the hero → story handoff (SYSTEM-ANIMATION.md §10.2): the hero's drawing glides from its spot (S, at scroll
+  // 0) to where the story's office sits once the story pins (T, the camera's p = 0 framing), then hands over ----
+  const heroScene = document.querySelector('.hero__scene');
+  let S = null, T = null, Y1 = 1;
+  const measureHandoff = () => {
+    if (!heroScene) return;
+    const keep = heroScene.style.transform; heroScene.style.transform = '';
+    const r = heroScene.getBoundingClientRect(); S = { x: r.left, y: r.top + scrollY, w: r.width, h: r.height };
+    heroScene.style.transform = keep;
+    const { s, tx, ty } = fitCamera(cameraAt(0), frame, clearArea(frame, text)), fl = frameEl.getBoundingClientRect().left;
+    T = { x: fl + tx, y: pinTop + ty, w: 1016 * s, h: 712 * s };
+    Y1 = Math.max(1, track.getBoundingClientRect().top + scrollY - pinTop); // the scroll at which the story pins
+  };
+  const travel = () => {
+    if (!S || S.w === 0) return;
+    const u = Math.min(1.2, Math.max(0, scrollY / Y1)), h = handoff(S, T, u, scrollY), over = h.hero === 0;
+    const moving = u > 0.001 && !over;
+    heroScene.style.transform = u > 0.001 ? `translate(${h.x.toFixed(1)}px, ${h.y.toFixed(1)}px) scale(${h.k.toFixed(4)})` : '';
+    heroScene.style.opacity = h.hero < 1 ? h.hero.toFixed(3) : '';
+    heroScene.style.visibility = over ? 'hidden' : '';
+    heroScene.classList.toggle('is-travelling', u > 0.001);
+    heroScene.style.willChange = moving ? 'transform, opacity' : '';
+    cam.style.opacity = h.story < 1 ? h.story.toFixed(3) : '';
+    if (over !== heroHanded) { heroHanded = over; heroHanded ? heroStop(false) : heroStart(); }
+  };
+  const travelReset = () => {
+    if (!heroScene) return;
+    heroScene.style.transform = heroScene.style.opacity = heroScene.style.visibility = heroScene.style.willChange = '';
+    heroScene.classList.remove('is-travelling'); cam.style.opacity = '';
+    if (heroHanded) { heroHanded = false; heroStart(); }
   };
   const moveCamera = (p) => {
     const { s, tx, ty } = fitCamera(cameraAt(p), frame, clearArea(frame, text));
@@ -105,8 +137,9 @@ if (svg) {
   const render = (p) => {
     if (p === last) return;
     last = p;
-    const v = stageProgress(p), a = activeStage(p), j = journeySegment(p);
-    STAGES.forEach((st) => svg.style.setProperty(`--p-${st}`, v[st].toFixed(4)));
+    // the dissect: the complete office lifts apart in the intro, then each step's layer drops back (scene.js liveStages)
+    const { shown: v, lift } = liveStages(p), a = activeStage(p), j = journeySegment(p);
+    STAGES.forEach((st) => { svg.style.setProperty(`--p-${st}`, v[st].toFixed(4)); svg.style.setProperty(`--lift-${st}`, lift[st].toFixed(4)); });
     setJ(j.toFixed(4));
     svg.dataset.active = a;
     if (!sec.classList.contains('is-scrubbing')) sec.classList.add('is-scrubbing');
@@ -124,13 +157,14 @@ if (svg) {
   };
   // back to the static layout (reduced motion switched on mid-visit)
   const reset = () => {
-    STAGES.forEach((st) => svg.style.setProperty(`--p-${st}`, '1'));
+    STAGES.forEach((st) => { svg.style.setProperty(`--p-${st}`, '1'); svg.style.removeProperty(`--lift-${st}`); });
     setJ(null);
     delete svg.dataset.active;
     sec.classList.remove('is-scrubbing', 'is-pinned');
     [...groups, ...cards, count, rec, exit].forEach((el) => el.classList.remove('is-live', 'is-on', 'is-off', 'is-out'));
     dots.forEach((el) => el.removeAttribute('aria-current'));
     cam.style.transform = cam.style.willChange = ''; cam.style.removeProperty('--cam-s'); camKey = '';
+    travelReset();
     last = cur = null;
   };
   const progress = () => { const r = track.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); };
@@ -138,6 +172,7 @@ if (svg) {
     loop = 0;
     if (still.matches) return;
     if (!frame) measure();
+    travel();
     const r = track.getBoundingClientRect(), target = progress();
     sec.classList.toggle('is-pinned', r.top <= pinTop && r.bottom >= innerHeight); // the frame has stuck under the header
     // first frame, or off screen: jump straight to the target (and stop) instead of replaying the story unseen

@@ -712,6 +712,13 @@ const style = `${STAGES.map((s) => `--p-${s}:${v[s]}`).join(';')};--acc:${url('a
   .os .is-live { --edge: var(--acc); --edge-s: var(--acc); --pulse: var(--acc-b); --ripple: var(--cta-to); --cone: var(--cone-a); --amb: var(--cta-from); --hi: var(--acc); }
   /* scene-client.js: a stage at p = 0 is fully invisible anyway, so drop it (no hidden repaints) */
   .os .stage.is-off { display: none; }
+  /* the dissect (scroll story intro): each layer lifts by its own height, highest layer most, like an exploded
+     drawing, and drops back as its step plays (scene-client.js writes --lift-<stage>, 0 … 1) */
+  .os .stage[data-stage="cabling"] { transform: translateY(calc(var(--lift-cabling, 0) * -140px)); }
+  .os .stage[data-stage="av"] { transform: translateY(calc(var(--lift-av, 0) * -110px)); }
+  .os .stage[data-stage="security"] { transform: translateY(calc(var(--lift-security, 0) * -90px)); }
+  .os .stage[data-stage="network"] { transform: translateY(calc(var(--lift-network, 0) * -60px)); }
+  .os .stage[data-stage="perimeter"] { transform: translateY(calc(var(--lift-perimeter, 0) * -30px)); }
   .os .stage.is-off * { animation: none; } /* SVG keeps style (and animations) under display:none */
 
   /* ---------- stage progress (scroll) ---------- */

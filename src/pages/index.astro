@@ -35,7 +35,7 @@ const featured = (await getProjects()).filter((p) => p.data.featured).map((p, i)
   dark
 >
   <section class="hero">
-    <DuskMesh />
+    <div class="hero__bg"><DuskMesh /></div>
     <div class="hero__in">
       <div class="hero__copy">
         <h1>Your office runs on systems. We make them work as one.</h1>
@@ -87,9 +87,14 @@ const featured = (await getProjects()).filter((p) => p.data.featured).map((p, i)
 <style>
   /* the hero is exactly one screen: the header floats over it, the copy and the drawing share what's left */
   .hero {
-    position: relative; isolation: isolate; overflow: hidden; background: var(--dusk-base); color: var(--on-dark);
+    position: relative; z-index: 2; isolation: isolate; background: var(--dusk-base); color: var(--on-dark);
     min-block-size: 100svh; display: flex; flex-direction: column;
   }
+  /* the background stays clipped to the hero; the drawing may travel out of it into the story (scene-client.js) */
+  .hero__bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; isolation: isolate; }
+  .hero__scene { transform-origin: 0 0; }
+  .hero__scene.is-travelling { pointer-events: none; }
+  .hero__scene.is-travelling .hero-pill { opacity: 0 !important; }
   /* copy and drawing both sit inside the page's content edges, like the header and every other section. The drawing
      is the larger column and slides partly under the copy (--under) on wide screens: its left side is the faded road,
      and the copy stays on top, so the drawing can be big without leaving the page grid */
@@ -120,6 +125,7 @@ const featured = (await getProjects()).filter((p) => p.data.featured).map((p, i)
   }
   .hero__next svg { animation: nudge 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
   .hero__next:hover { color: var(--on-dark); }
+  .hero__next { transition: opacity 0.3s; } :global(html.scrolled) .hero__next { opacity: 0; pointer-events: none; } /* gone once the drawing starts to travel */
   @keyframes nudge { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(4px); } }
   @media (prefers-reduced-motion: reduce) { .hero__next svg { animation: none; } }
   @media (max-height: 640px), (max-width: 860px) { .hero__next { display: none; } }

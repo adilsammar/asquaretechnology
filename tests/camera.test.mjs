@@ -106,3 +106,36 @@ test('the camera re-measures the frame lazily (a resize or a motion setting chan
 test('the story counts as pinned from the moment the frame sticks under the header', () => {
   assert.match(readFileSync('src/scripts/scene-client.js', 'utf8'), /r\.top <= pinTop/);
 });
+
+// ---------- the hero → story handoff and the dissect (docs/site/SYSTEM-ANIMATION.md §10.2) ----------
+test('handoff: the hero drawing starts where it is, lands exactly on the story office, cross-fades at the end', async () => {
+  const { handoff } = await import('../src/lib/scene.js');
+  const S = { x: 760, y: 200, w: 730, h: 511 }, T = { x: 520, y: 140, w: 820, h: 575 }, Y1 = 900;
+  const a = handoff(S, T, 0, 0);
+  assert.deepEqual([a.x, a.y, a.k, a.hero, a.story], [0, 0, 1, 1, 0]);
+  const b = handoff(S, T, 1, Y1); // pinned: the natural spot has scrolled up by Y1, the drawing sits on T
+  assert.ok(Math.abs(S.x + b.x - T.x) < 1e-9 && Math.abs(S.y - Y1 + b.y - T.y) < 1e-9 && Math.abs(S.w * b.k - T.w) < 1e-9, 'lands on T');
+  assert.equal(b.hero, 1); assert.equal(b.story, 0); // still the hero's drawing: the story's office is exactly under it now
+  const after = handoff(S, T, 1.06, Y1 * 1.06); // the cross-fade runs only once both sit on T (after the pin)
+  assert.ok(after.hero > 0 && after.hero < 1 && after.story > 0 && after.story < 1);
+  assert.ok(Math.abs(S.y - Y1 * 1.06 + after.y - T.y) < 1e-9, 'held on T while it fades');
+  const done = handoff(S, T, 1.12, Y1 * 1.12); assert.equal(done.hero, 0); assert.equal(done.story, 1);
+  for (const u of [0.5, 0.8, 0.95, 0.999]) { const m = handoff(S, T, u, u * Y1); assert.ok(m.hero === 1 && m.story === 0, `no fade before the pin (${u})`); }
+  const mid = handoff(S, T, 0.5, Y1 / 2);
+  assert.ok(mid.hero === 1 && mid.story === 0, 'no double office mid-way');
+  let prev = handoff(S, T, 0, 0);
+  for (let u = 0.01; u <= 1.0001; u += 0.01) { const c = handoff(S, T, u, u * Y1); assert.ok(Math.abs(c.k - prev.k) < 0.05, `scale jumps at ${u}`); prev = c; }
+});
+test('dissect: the story opens on the complete office, the layers lift apart in the intro and drop back one step at a time', async () => {
+  const { liveStages, STAGES, STARTS } = await import('../src/lib/scene.js');
+  const at0 = liveStages(0), intro = liveStages(STARTS[0] - 0.001), end = liveStages(1);
+  for (const s of STAGES) {
+    assert.equal(at0.shown[s], 1, `${s} complete at the start`); assert.equal(at0.lift[s], 0);
+    assert.ok(intro.shown[s] < 0.01 && intro.lift[s] > 0.99, `${s} lifted away by the end of the intro`);
+    assert.equal(end.shown[s], 1); assert.equal(end.lift[s], 0);
+  }
+  const mid = liveStages(STARTS[2] + 0.075); // perimeter mid-window: cabling and network back, perimeter halfway down
+  assert.equal(mid.lift.cabling, 0); assert.equal(mid.lift.network, 0);
+  assert.ok(Math.abs(mid.lift.perimeter - 0.5) < 1e-9 && Math.abs(mid.shown.perimeter - 0.5) < 1e-9);
+  assert.equal(mid.lift.av, 1);
+});

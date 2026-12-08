@@ -1,0 +1,53 @@
+# Build, test and upload the site to Hostinger (public_html) on every push to main, or by hand (Actions → Run workflow).
+#
+# Repository settings → Secrets and variables → Actions:
+#   secrets   FTP_SERVER, FTP_USERNAME, FTP_PASSWORD  (an hPanel FTP account whose folder is public_html)
+#   variables PUBLIC_FORM_ENDPOINT  optional: the contact form's endpoint (without it the form shows WhatsApp/phone)
+#             FTP_PROTOCOL          optional: ftps (default) or ftp
+#             FTP_SERVER_DIR        optional: the remote folder, relative to the FTP account's home (default ./)
+# Until the secrets exist the job still builds and tests, and skips the upload with a warning.
+name: Deploy to Hostinger
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-hostinger
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      PUBLIC_FORM_ENDPOINT: ${{ vars.PUBLIC_FORM_ENDPOINT }}
+      HAS_FTP: ${{ secrets.FTP_SERVER != '' && secrets.FTP_USERNAME != '' && secrets.FTP_PASSWORD != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+
+      # Uploads only what changed since the last run (it keeps a .ftp-deploy-sync-state.json on the server, which
+      # .htaccess blocks from the web). Files it never uploaded, such as an old site, are left alone.
+      - name: Upload to Hostinger
+        if: env.HAS_FTP == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          local-dir: ./dist/
+          server-dir: ${{ vars.FTP_SERVER_DIR || './' }}
+
+      - name: Upload skipped
+        if: env.HAS_FTP != 'true'
+        run: echo "::warning::Built and tested, not uploaded. Add FTP_SERVER, FTP_USERNAME and FTP_PASSWORD as repository secrets to deploy."

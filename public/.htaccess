@@ -2,6 +2,11 @@
 # Upload with the site into public_html. Pages are folders with an index.html (trailingSlash: 'always').
 
 Options -Indexes
+
+# the deploy workflow's sync record (GitHub Actions FTP upload) is not for the web
+<Files ".ftp-deploy-sync-state.json">
+Require all denied
+</Files>
 DirectoryIndex index.html
 ErrorDocument 404 /404.html
 

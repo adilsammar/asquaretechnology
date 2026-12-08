@@ -96,3 +96,11 @@ test('services overview lists every service and the CTA', async () => {
   for (const s of services) assert.ok(html.includes(`href="/${s.slug}/"`), s.slug);
   assert.match(html, /Not sure what you need\?/);
 });
+
+test('hosting (Apache/LiteSpeed, e.g. Hostinger): .htaccess ships with the site', () => {
+  const ht = readFileSync('dist/.htaccess', 'utf8');
+  assert.match(ht, /^ErrorDocument 404 \/404\.html$/m, 'the site\'s own 404 page');
+  assert.match(ht, /RewriteCond %\{HTTP_HOST\} \^asquaretechnologies\\\.ae\$ \[NC\]\nRewriteRule \^ https:\/\/www\.asquaretechnologies\.ae%\{REQUEST_URI\} \[L,R=301\]/, 'bare domain → www (only for the real domain, so a temporary preview address still works)');
+  assert.match(ht, /mod_deflate/); assert.match(ht, /Options -Indexes/);
+  assert.match(readFileSync('dist/_astro/.htaccess', 'utf8'), /max-age=31536000, immutable/, 'hashed assets cached for a year');
+});

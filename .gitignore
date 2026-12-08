@@ -29,3 +29,6 @@ dist-ssr
 .env.*
 !.env.example
 .superpowers/
+
+# upload packages (npm run build, then zip of dist)
+deploy/

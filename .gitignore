@@ -32,3 +32,6 @@ dist-ssr
 
 # upload packages (npm run build, then zip of dist)
 deploy/
+
+# local review screenshots (kept on disk, never in git)
+docs/site/review/

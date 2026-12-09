@@ -14,6 +14,7 @@ import { brands } from '../data/brands.js';
 import { getProjects, cardProps } from '../lib/projects.js';
 import { contact } from '../data/facts.js';
 import { getInsights, fmtDate } from '../lib/insights.js';
+import { graph, serviceNode } from '../lib/schema.js';
 
 export function getStaticPaths() {
   return services.map((service) => ({ params: { service: service.slug }, props: { service } }));
@@ -21,10 +22,11 @@ export function getStaticPaths() {
 const { service } = Astro.props;
 const related = (await getProjects()).filter((p) => p.data.services.includes(service.slug)).map(cardProps);
 const svcBrands = service.brands.map((id: string) => brands.find((b) => b.id === id)).filter(Boolean);
-const schema = service.faqs?.length ? {
-  '@context': 'https://schema.org', '@type': 'FAQPage',
+const origin = Astro.site!.origin;
+const schema = graph(serviceNode(service, origin), service.faqs?.length && {
+  '@type': 'FAQPage',
   mainEntity: service.faqs.map((f: { q: string; a: string }) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
-} : undefined;
+});
 const insights = (await getInsights()).filter((p) => p.data.service === service.slug);
 import Illus from '../components/Illus.astro';
 import { illusFor } from '../lib/illus.js';

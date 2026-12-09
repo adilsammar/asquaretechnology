@@ -104,3 +104,7 @@ test('hosting (Apache/LiteSpeed, e.g. Hostinger): .htaccess ships with the site'
   assert.match(ht, /mod_deflate/); assert.match(ht, /Options -Indexes/);
   assert.match(readFileSync('dist/_astro/.htaccess', 'utf8'), /max-age=31536000, immutable/, 'hashed assets cached for a year');
 });
+test('robots.txt, llms.txt and the sitemap are never cached for long (the CDN honours Expires)', () => {
+  const ht = readFileSync('dist/.htaccess', 'utf8');
+  for (const t of ['text/plain', 'application/xml', 'text/html']) assert.match(ht, new RegExp(`ExpiresByType ${t} "access plus 0 seconds"`), t);
+});

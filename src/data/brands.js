@@ -1,8 +1,6 @@
 // logo: path under src/assets, resolved in components with import.meta.glob('/src/assets/**/*.{svg,png,webp}')
-// ponytail: Avalon has no official file yet (which Avalon is unconfirmed) and still uses the client's square webp
-const webp = new Set(['avalon']);
 const png = new Set(['suprema', 'yealink', 'grandstream', 'commscope', 'norden', 'techlogiks-canada']);
-const b = (id, name, category) => ({ id, name, category, logo: `brands/${id}.${webp.has(id) ? 'webp' : png.has(id) ? 'png' : 'svg'}` });
+const b = (id, name, category) => ({ id, name, category, logo: `brands/${id}.${png.has(id) ? 'png' : 'svg'}` });
 export const brands = [
   b('hikvision', 'Hikvision', 'security'),
   b('dahua', 'Dahua', 'security'),
